@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Silk &amp; Handloom Sarees | KPP Silks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="store.css">
+  <style>
+    .saree-type-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0 8px;
+    }
+    .saree-type-tab {
+      padding: 10px 20px;
+      border: 1px solid #dcd1c4;
+      background: #fff;
+      color: var(--wine);
+      font-size: 12px;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      font-weight: 600;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .saree-type-tab:hover, .saree-type-tab.is-active {
+      background: var(--wine);
+      color: #fff;
+      border-color: var(--wine);
+    }
+    @media (max-width: 640px) {
+      .saree-type-tabs {
+        gap: 8px;
+        margin: 14px 0 4px;
+      }
+      .saree-type-tab {
+        padding: 8px 14px;
+        font-size: 11px;
+        letter-spacing: .05em;
+      }
+      #columnsSelect {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="store-header">
+    <button class="mobile-toggle" aria-label="Open menu" onclick="document.getElementById('mobileMenu').classList.add('open')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a class="store-brand" href="index.html">KPP SILKS</a>
+    <nav class="store-links">
+      <a href="index.html">Home</a>
+      <a href="collection.html" style="color:var(--wine);font-weight:700">Sarees</a>
+      <a href="collection.html?sort=newest">New arrivals</a>
+      <a href="index.html#festivalEdit">Wedding edit</a>
+      <a href="index.html#collections">Collections</a>
+      <a href="index.html#tryon">Virtual fitting</a>
+      <a href="stories.html">Stories</a>
+    </nav>
+    <div class="store-actions">
+      <a class="customer-signin" data-account-link href="javascript:void(0)" aria-label="My account">
+        <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M4.8 20c.5-3.6 3.3-5.7 7.2-5.7s6.7 2.1 7.2 5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="account-label">Sign in</span>
+      </a>
+      <button aria-label="Search" data-open-panel="search" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.7"/>
+          <path d="m15.7 15.7 4.1 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button aria-label="Wishlist" data-open-panel="wishlist" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+        <sup data-wishlist-count>0</sup>
+      </button>
+      <button aria-label="Shopping bag" data-open-panel="cart" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 8h14l1 13H4L5 8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <sup data-cart-count>0</sup>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" onclick="document.getElementById('mobileMenu').classList.remove('open')" aria-label="Close menu">&times;</button>
+    <a href="index.html">Home</a>
+    <a href="collection.html">All sarees</a>
+    <a href="collection.html?sort=newest">New arrivals</a>
+    <a href="index.html#festivalEdit">Wedding edit</a>
+    <a href="index.html#collections">Collections</a>
+    <a href="index.html#tryon">Virtual fitting</a>
+    <a href="stories.html">Stories</a>
+    <div class="mobile-menu-divider"></div>
+    <a class="mobile-sub-link" href="javascript:void(0)" data-account-link onclick="document.getElementById('mobileMenu').classList.remove('open')">&#128100; My Account &amp; Orders</a>
+    <a class="mobile-sub-link" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" target="_blank" rel="noopener">&#128172; WhatsApp Help</a>
+  </nav>
+
+  <main class="store-wrap">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / Sarees</div>
+    <div class="collection-heading">
+      <div class="eyebrow">KPP Silks &middot; Direct Master Weavers</div>
+      <h1 id="collectionTitle">All sarees</h1>
+      <p>Explore authentic handwoven pure silks, handloom linen, and breathable soft silk sarees direct from master pit looms.</p>
+
+      <div class="saree-type-tabs" id="sareeTypeTabs">
+        <button type="button" class="saree-type-tab is-active" data-type="">All Sarees</button>
+        <button type="button" class="saree-type-tab" data-type="Silk Saree">Silk Sarees (Kanchipuram &amp; Bridal)</button>
+        <button type="button" class="saree-type-tab" data-type="Normal Saree">Normal Sarees (Cotton &amp; Soft Silks)</button>
+      </div>
+    </div>
+
+    <div class="mobile-filterbar">
+      <button type="button" data-open-filter>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+        </svg>
+        Filter
+      </button>
+      <button type="button" onclick="document.getElementById('sortSelect').focus()">Sort by</button>
+    </div>
+
+    <div class="collection-toolbar">
+      <div class="toolbar-left">
+        <button type="button" class="toolbar-btn" data-open-filter>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+          </svg>
+          Filters
+        </button>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+      <div class="toolbar-right">
+        <label class="result-count" for="sortSelect">Sort</label>
+        <select class="toolbar-select" id="sortSelect">
+          <option value="featured">Featured</option>
+          <option value="newest">New arrivals</option>
+          <option value="name">Alphabetically, A – Z</option>
+          <option value="price-low">Price, low to high</option>
+          <option value="price-high">Price, high to low</option>
+        </select>
+        <select class="toolbar-select" id="columnsSelect" aria-label="Products per row">
+          <option value="4">4 columns</option>
+          <option value="3">3 columns</option>
+          <option value="2">2 columns</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="products-layout">
+      <aside class="filter-sidebar" id="filters">
+        <div class="filter-title">Filters</div>
+
+        <details class="filter-group" open>
+          <summary>Weave Edition <span class="filter-chevron">&#9662;</span></summary>
+          <div class="filter-options" id="sareeTypeRadioFilters">
+            <label><input type="radio" name="sareeTypeRadio" value="" checked> All Sarees</label>
+            <label><input type="radio" name="sareeTypeRadio" value="Silk Saree"> Silk Sarees (Kanchipuram &amp; Bridal)</label>
+            <label><input type="radio" name="sareeTypeRadio" value="Normal Saree"> Normal Sarees (Cotton &amp; Soft Silks)</label>
+          </div>
+        </details>
+
+        <details class="filter-group" open>
+          <summary>Availability <span class="filter-chevron">&#9662;</span></summary>
+          <div class="filter-options">
+            <label><input type="checkbox" id="inStock"> In stock</label>
+          </div>
+        </details>
+        <details class="filter-group" open>
+          <summary>Price <span class="filter-chevron">&#9662;</span></summary>
+          <div class="filter-options">
+            <div class="price-row">
+              <label>&#8377; <input id="minPrice" type="number" min="0" placeholder="From"></label>
+              <label>&#8377; <input id="maxPrice" type="number" min="0" placeholder="To"></label>
+            </div>
+            <small>Direct weaver prices guaranteed.</small>
+          </div>
+        </details>
+        <details class="filter-group" open>
+          <summary>Colour <span class="filter-chevron">&#9662;</span></summary>
+          <div class="filter-options color-options" id="colorFilters"></div>
+        </details>
+        <details class="filter-group" open>
+          <summary>Category <span class="filter-chevron">&#9662;</span></summary>
+          <div class="filter-options" id="categoryFilters"></div>
+        </details>
+        <details class="filter-group" open>
+          <summary>Collection <span class="filter-chevron">&#9662;</span></summary>
+          <div class="filter-options" id="collectionFilters"></div>
+        </details>
+        <div class="filter-actions">
+          <button type="button" class="filter-reset" id="resetFilters">Clear filters</button>
+          <button type="button" class="filter-done" id="filterDone">Done</button>
+        </div>
+      </aside>
+
+      <section>
+        <div class="product-grid" id="productGrid"></div>
+        <div class="no-products hide" id="noProducts">
+          <span id="noProductsMsg">No sarees match these filters.</span>
+          <button type="button" class="filter-reset" id="clearEmpty" style="margin-left:8px">Clear filters</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <a class="whatsapp-float" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" aria-label="Contact KPP Silks on WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
+      <path d="M20.2 11.7a8.3 8.3 0 0 1-12.3 7.2L3 20l1.2-4.7A8.3 8.3 0 1 1 20.2 11.7Z" stroke="white" stroke-width="1.8"/>
+      <path d="M8.2 7.8c.3-.5.7-.4.9-.1l1 1.6c.2.3.1.6-.1.8l-.5.6c.7 1.3 1.5 2.1 2.8 2.7l.6-.6c.2-.2.5-.3.8-.1l1.6.9c.3.2.4.5.2.8-.4.8-1.2 1.2-2.1 1.1-2.6-.4-5.8-3.3-6.2-5.9-.1-.7.3-1.4 1-1.8Z" fill="white"/>
+    </svg>
+  </a>
+
+  <div class="store-panel" id="search" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close search"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Find a silk</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="search"></div>
+    </aside>
+  </div>
+
+  <div class="store-panel" id="cart" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close cart"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Shopping bag</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="cart"></div>
+    </aside>
+  </div>
+
+  <div class="store-panel" id="wishlist" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close wishlist"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Saved drapes</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="wishlist"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="catalog.js"></script>
+  <script src="storefront.js"></script>
+  <script src="customer-account.js"></script>
+  <script src="buy-now-modal.js"></script>
+  <script src="collection.js"></script>
+</body>
+</html>

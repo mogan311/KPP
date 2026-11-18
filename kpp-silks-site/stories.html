@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#24120f">
+  <title>Stories Worth Passing On | KPP Silks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="store.css">
+  <style>
+    :root {
+      --wine: #4a1720;
+      --gold: #b78a4d;
+      --cream: #faf7f0;
+      --ink: #271d18;
+      --muted: #81756b;
+      --line: #e9e1d6;
+      --serif: 'Playfair Display', Georgia, serif;
+      --sans: 'DM Sans', Arial, sans-serif;
+    }
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+      margin: 0;
+      line-height: 1.7;
+    }
+    .stories-hero {
+      background: linear-gradient(0deg, rgba(20,13,11,0.85), rgba(20,13,11,0.45)), url('assets/kpp-hero-temple.jpg') center/cover;
+      color: #fff;
+      padding: clamp(80px, 12vh, 140px) 6% clamp(50px, 8vh, 90px);
+      text-align: center;
+    }
+    .stories-hero .kicker {
+      color: #e4c99b;
+      font-size: 11px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 14px;
+    }
+    .stories-hero h1 {
+      font: 500 clamp(36px, 5.5vw, 68px)/1.1 var(--serif);
+      margin: 0 0 18px;
+      color: #fff;
+    }
+    .stories-hero p {
+      max-width: 660px;
+      margin: 0 auto;
+      font-size: clamp(14px, 1.4vw, 17px);
+      color: #f1e2d3;
+      line-height: 1.8;
+    }
+    .story-nav-bar {
+      background: #fffdfa;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 78px;
+      z-index: 15;
+      display: flex;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 36px);
+      padding: 0 16px;
+      overflow-x: auto;
+    }
+    .story-nav-bar a {
+      padding: 16px 8px;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #7a6a5d;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color .2s, border-color .2s;
+    }
+    .story-nav-bar a:hover, .story-nav-bar a.is-active {
+      color: var(--wine);
+      border-color: var(--wine);
+    }
+    .story-container {
+      max-width: 1100px;
+      margin: auto;
+      padding: clamp(50px, 8vw, 90px) clamp(18px, 4vw, 40px);
+    }
+    .story-article {
+      scroll-margin-top: 140px;
+      margin-bottom: clamp(60px, 10vw, 110px);
+      padding-bottom: clamp(50px, 8vw, 90px);
+      border-bottom: 1px solid var(--line);
+    }
+    .story-article:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .story-header {
+      margin-bottom: 32px;
+    }
+    .story-tag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #9c7547;
+      margin-bottom: 8px;
+    }
+    .story-header h2 {
+      font: 500 clamp(30px, 4vw, 46px)/1.15 var(--serif);
+      color: var(--wine);
+      margin: 6px 0 14px;
+    }
+    .story-header .lead {
+      font-size: clamp(15px, 1.3vw, 18px);
+      color: #55443a;
+      line-height: 1.8;
+      max-width: 860px;
+    }
+    .story-banner-image {
+      width: 100%;
+      height: clamp(280px, 45vh, 480px);
+      object-fit: cover;
+      border-radius: 6px;
+      box-shadow: 0 10px 35px rgba(39, 29, 24, 0.1);
+      margin: 28px 0 36px;
+      display: block;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin: 32px 0;
+    }
+    .step-card {
+      background: #fffdfa;
+      border: 1px solid #ebd9c7;
+      padding: 24px;
+      border-radius: 6px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    }
+    .step-number {
+      display: inline-block;
+      padding: 3px 10px;
+      background: var(--wine);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      border-radius: 14px;
+      margin-bottom: 12px;
+    }
+    .step-card h3 {
+      font: 500 20px var(--serif);
+      color: var(--wine);
+      margin: 0 0 10px;
+    }
+    .step-card p {
+      font-size: 13px;
+      color: #635348;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .quote-callout {
+      background: #fbf3ea;
+      border-left: 4px solid var(--gold);
+      padding: 28px 34px;
+      margin: 40px 0;
+      border-radius: 0 6px 6px 0;
+    }
+    .quote-callout blockquote {
+      margin: 0;
+      font: italic clamp(17px, 1.8vw, 22px)/1.6 var(--serif);
+      color: #4a2f26;
+    }
+    .quote-callout cite {
+      display: block;
+      margin-top: 12px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #9c7547;
+      font-style: normal;
+      font-weight: 600;
+    }
+    .quality-checks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 32px 0;
+    }
+    .quality-check-item {
+      background: #fffdfa;
+      border: 1px solid #ebd9c7;
+      padding: 22px;
+      border-radius: 6px;
+    }
+    .quality-check-item h4 {
+      font: 500 18px var(--serif);
+      color: var(--wine);
+      margin: 0 0 8px;
+    }
+    .quality-check-item p {
+      font-size: 12px;
+      color: #66554a;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .badge-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+    }
+    .badge-pill {
+      padding: 8px 16px;
+      background: #f3e6d8;
+      color: var(--wine);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .heirloom-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+      margin: 32px 0;
+    }
+    .heirloom-split img {
+      width: 100%;
+      height: 380px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .heirloom-copy h3 {
+      font: 500 28px var(--serif);
+      color: var(--wine);
+      margin: 0 0 14px;
+    }
+    .heirloom-copy p {
+      font-size: 14px;
+      color: #55443a;
+      line-height: 1.8;
+    }
+    .stories-cta {
+      background: #241411;
+      color: #fff;
+      padding: clamp(60px, 8vw, 90px) 6%;
+      text-align: center;
+    }
+    .stories-cta h2 {
+      font: 500 clamp(32px, 4vw, 48px) var(--serif);
+      color: #f7dfbe;
+      margin: 0 0 14px;
+    }
+    .stories-cta p {
+      color: #dfd0c2;
+      max-width: 600px;
+      margin: 0 auto 28px;
+      font-size: 15px;
+    }
+    .stories-cta .btn {
+      background: #b78a4d;
+      color: #fff;
+      border: 0;
+      padding: 15px 32px;
+      font-weight: 600;
+    }
+    .stories-cta .btn:hover {
+      background: #cba062;
+    }
+    @media(max-width: 1024px) {
+      .story-nav-bar { top: 68px; justify-content: flex-start; }
+    }
+    @media(max-width: 860px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .quality-checks-grid { grid-template-columns: 1fr; }
+      .heirloom-split { grid-template-columns: 1fr; }
+      .heirloom-split img { height: 260px; }
+    }
+    @media(max-width: 640px) {
+      .story-nav-bar { top: 64px; padding: 0 10px; gap: 14px; }
+      .story-nav-bar a { font-size: 11px; padding: 12px 4px; }
+      .story-article { scroll-margin-top: 120px; }
+    }
+    /* Footer Styling */
+    footer {
+      background: #241411;
+      color: #dfd2c4;
+      padding: 58px 6% 25px;
+      margin-top: auto;
+    }
+    .footer-grid {
+      max-width: 1260px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 44px;
+    }
+    .footer-brand {
+      font: 25px var(--serif);
+      letter-spacing: .1em;
+      color: #e0c18e;
+      margin-bottom: 8px;
+    }
+    .footer-grid h4 {
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: #e0c18e;
+      font-weight: 600;
+      margin: 0 0 16px;
+    }
+    .footer-grid p, .footer-grid a {
+      font-size: 12px;
+      line-height: 2;
+      color: #baaca0;
+    }
+    .footer-links {
+      display: grid;
+      gap: 4px;
+    }
+    .footer-links a:hover {
+      color: #e0c18e;
+    }
+    .copyright {
+      max-width: 1260px;
+      margin: 35px auto 0;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      font-size: 10px;
+      color: #887970;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media(max-width: 760px) {
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      .footer-grid > div:first-child {
+        grid-column: 1 / -1;
+      }
+      .copyright {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="store-header">
+    <button class="mobile-toggle" aria-label="Open menu" onclick="document.getElementById('mobileMenu').classList.add('open')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a class="store-brand" href="index.html">KPP SILKS</a>
+    <nav class="store-links">
+      <a href="index.html">Home</a>
+      <a href="collection.html">Sarees</a>
+      <a href="index.html#festivalEdit">Wedding edit</a>
+      <a href="index.html#collections">Collections</a>
+      <a href="index.html#tryon">Virtual fitting</a>
+      <a href="stories.html" style="color:var(--wine);font-weight:700">Stories</a>
+    </nav>
+    <div class="store-actions">
+      <a class="customer-signin" data-account-link href="javascript:void(0)" aria-label="My account">
+        <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M4.8 20c.5-3.6 3.3-5.7 7.2-5.7s6.7 2.1 7.2 5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="account-label">Sign in</span>
+      </a>
+      <button aria-label="Wishlist" data-open-panel="wishlist" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+        <sup data-wishlist-count>0</sup>
+      </button>
+      <button aria-label="Shopping bag" data-open-panel="cart" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 8h14l1 13H4L5 8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <sup data-cart-count>0</sup>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" onclick="document.getElementById('mobileMenu').classList.remove('open')" aria-label="Close menu">&times;</button>
+    <a href="index.html">Home</a>
+    <a href="collection.html">All sarees</a>
+    <a href="collection.html?sort=newest">New arrivals</a>
+    <a href="index.html#festivalEdit">Wedding edit</a>
+    <a href="index.html#tryon">Virtual fitting</a>
+    <a href="stories.html">Stories</a>
+    <div class="mobile-menu-divider"></div>
+    <a class="mobile-sub-link" href="javascript:void(0)" data-account-link onclick="document.getElementById('mobileMenu').classList.remove('open')">&#128100; My Account &amp; Orders</a>
+    <a class="mobile-sub-link" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" target="_blank" rel="noopener">&#128172; WhatsApp Help</a>
+  </nav>
+
+  <!-- Hero Banner -->
+  <section class="stories-hero">
+    <span class="kicker">Notes on the Weave</span>
+    <h1>Stories Worth Passing On</h1>
+    <p>A closer look at the master artisans, centuries-old traditions, zero-defect verification, and the emotional heirloom bonds behind every KPP drape.</p>
+  </section>
+
+  <!-- Story Quick Navigation -->
+  <nav class="story-nav-bar" aria-label="Story topics">
+    <a href="#story1">1. How a Saree is Made</a>
+    <a href="#story2">2. Quality Verification &amp; Zero Defects</a>
+    <a href="#story3">3. Generational Bridal Bonds</a>
+  </nav>
+
+  <!-- Main Story Content -->
+  <main class="story-container">
+    
+    <!-- STORY 1 (In-House Manufacturing Process: Cocoon to Handloom) -->
+    <article class="story-article" id="story1">
+      <div class="story-header">
+        <span class="story-tag">IN-HOUSE MANUFACTURING PROCESS &middot; 8-STAGE ARTISAN JOURNEY</span>
+        <h2>How a KPP Saree is Made: From Cocoon to Handloom</h2>
+        <p class="lead">
+          Our in-house fabric manufacturing process starts from pure raw mulberry silk cocoons and tested zari, completed entirely in-house using specialized machinery and master wooden pit looms to guarantee quality and zero defects at every single stage.
+        </p>
+      </div>
+
+      <div class="quote-callout" style="background:#faf1f2;border-color:var(--wine)">
+        <blockquote>
+          "A powerloom can churn out six synthetic sarees in a day, but a handloom master invests three weeks of his heart, hands, and prayers into one. That devotion is what breathes life into a KPP drape."
+        </blockquote>
+        <cite>K.P. Paramathman &middot; Founder &amp; Master Weaver</cite>
+      </div>
+
+      <div class="heirloom-split">
+        <img src="assets/story-silk-gathering.png" alt="Silk artisans hand-winding natural mulberry filaments">
+        <div class="heirloom-copy">
+          <h3>From Cocoon Filaments to Warping Beams</h3>
+          <p>
+            The manufacturing journey begins with certified natural mulberry silk filaments and pure tested silver-gold electroplated zari. Everything is managed entirely in-house across our Kilpattu workshops to maintain strict quality control and eliminate impure synthetic blends.
+          </p>
+          <p>
+            Over 200 grams of silk yarn are precision-wound onto individual bobbins with synchronized gearbox mechanisms, ensuring uniform density and eliminating strand friction. Specialized twisting machinery with a 3,200-spindle capacity imparts maximum tensile strength before 400-spindle creels align over 6,000 delicate warp threads across the loom frame with zero misalignment.
+          </p>
+        </div>
+      </div>
+
+      <div class="heirloom-split">
+        <div class="heirloom-copy">
+          <h3>The Sacred Rhythms of the Pit Loom</h3>
+          <p>
+            Equipped with authentic wooden Korvai drop-box and pick-and-pick looms, master artisans sit side-by-side to weave contrasting borders directly into the body. Using traditional warp stop and weft filler mechanisms, intricate Dobby and Jacquard temple spires emerge shuttle pass by shuttle pass.
+          </p>
+          <p>
+            Following weaving, every square inch is painstakingly examined and mended by hand. Processed in our dedicated facility with environmentally safe, certified Azo-free dyes, deep color penetration guarantees generational vibrancy that never bleeds. Three weeks of masterly devotion culminate in an heirloom drape of unmatched majesty.
+          </p>
+        </div>
+        <img src="assets/kpp-fabric-texture.png" alt="Intricate Korvai handloom weaving on authentic wooden pit loom">
+      </div>
+    </article>
+
+    <!-- STORY 2 (Quality Verification & Zero Defect Promise) -->
+    <article class="story-article" id="story2">
+      <div class="story-header">
+        <span class="story-tag">AUTHENTICITY &middot; ZERO DEFECT GUARANTEE</span>
+        <h2>The KPP Quality Promise: How We Verify Silk &amp; Zari</h2>
+        <p class="lead">
+          KPP Silks (K.P. Paramathman &amp; Brothers) are direct master manufacturers rooted in the renowned weaving belt of Kilpattu, Polur / Arani. Because we weave our own sarees from yarn to pallu, we eliminate middlemen markups and enforce an uncompromising 5-point quality protocol.
+        </p>
+      </div>
+
+      <div class="badge-bar">
+        <span class="badge-pill">&#10003; 100% Pure Mulberry Silk Mark</span>
+        <span class="badge-pill">&#10003; Tested Pure Silver Zari</span>
+        <span class="badge-pill">&#10003; Direct Manufacturer Fair Pricing</span>
+        <span class="badge-pill">&#10003; Zero Defect Replacement Promise</span>
+      </div>
+
+      <div class="quote-callout" style="background:#faf1f2;border-color:var(--wine)">
+        <blockquote>
+          "Purity is not an afterthought at KPP—it is our generational honor. We verify every single gram of silver zari and burn-test our mulberry silk to ensure zero synthetic compromises reach our families."
+        </blockquote>
+        <cite>The KPP Quality Standard</cite>
+      </div>
+
+      <div class="heirloom-split">
+        <img src="assets/kpp-hero-temple.jpg" alt="Traditional temple setting reflecting KPP Silks heritage and purity testing">
+        <div class="heirloom-copy">
+          <h3>Silk Mark Certification &amp; The Purity Burn Test</h3>
+          <p>
+            Every authentic KPP saree carries the certified government Silk Mark label, validating 100% natural mulberry silk filament purity. When burned, pure silk yarn burns slowly with the characteristic organic aroma of burnt hair and leaves soft, crushable black ash. Synthetic fabrics melt into toxic, hard plastic beads.
+          </p>
+          <p>
+            Our zari is rigorously tested for real silver and gold electroplating. True silver-gilt zari never peels, tarnishes, or turns copper-red—it mellows with time into a cherished, antique champagne luster that gleams through family ceremonies across half a century.
+          </p>
+        </div>
+      </div>
+
+      <div class="heirloom-split">
+        <div class="heirloom-copy">
+          <h3>The 5-Point Zero Defect Examination</h3>
+          <p>
+            Before any drape leaves our weavers' care, it undergoes daylight magnification inspection. Master craftsmen examine the entire length across specialized grading tables, stress-testing Korvai joints, verifying tension uniformity across every millimeter, and weighing the drape to guarantee generous, balanced silk grammage.
+          </p>
+          <p>
+            Because we are direct master manufacturers without intermediaries, every saree comes with our unwavering Zero Defect Guarantee. If you ever detect an authentic manufacturing anomaly, KPP Silks provides immediate artisan replacement or resolution with complete transparency and respect.
+          </p>
+        </div>
+        <img src="assets/kpp-legacy-duo.png" alt="Master artisans conducting 5-point zero defect quality examination">
+      </div>
+    </article>
+
+    <!-- STORY 3 (Requirement 14) -->
+    <article class="story-article" id="story3">
+      <div class="story-header">
+        <span class="story-tag">HERITAGE &middot; EMOTIONAL HEIRLOOM BONDS</span>
+        <h2>Woven with Blessings: The Bridal Bond Across Generations</h2>
+        <p class="lead">
+          Why do families return to KPP Silks generation after generation? Because at KPP Silks, a wedding saree is never just fabric—it is an auspicious blessing, connecting the emotion of lifelong marital bonds with sacred heritage.
+        </p>
+      </div>
+
+      <div class="quote-callout" style="background:#faf1f2;border-color:var(--wine)">
+        <blockquote>
+          "Couples who bought their bridal sarees from KPP Silks decades ago remain happily together to this day. Our customers tell us that a KPP saree carries the positive energy, pure prayers, and heartfelt devotion woven into every single thread."
+        </blockquote>
+        <cite>The KPP Bridal Heritage</cite>
+      </div>
+
+      <div class="heirloom-split">
+        <img src="assets/story-kanchipuram.png" alt="Bridal Kanchipuram silk saree with timeless gold border">
+        <div class="heirloom-copy">
+          <h3>Heirlooms Passed Mother to Daughter</h3>
+          <p>
+            Because we use pure, high-density mulberry silk and authentic silver zari, KPP sarees never lose their structural elegance. Grandmothers proudly pass their KPP bridal Kanjivarams down to their daughters, and daughters wear them on their own wedding days 30 years later.
+          </p>
+          <p>
+            When a young bride wears her grandmother's wedding drape, she feels the warm embrace of generations of blessings. That sacred emotional connection cannot be replicated by mass-produced garments.
+          </p>
+        </div>
+      </div>
+
+      <div class="heirloom-split">
+        <div class="heirloom-copy">
+          <h3>Why We Have Lifelong Regular Customers</h3>
+          <p>
+            Families who purchased their first bridal saree from us in the 1990s return today for every daughter, niece, and granddaughter in the family. They know that when they buy from KPP, they are dealing directly with master weavers who value purity and integrity above all else.
+          </p>
+          <p>
+            We celebrate every couple's milestone anniversaries as our own. A KPP saree becomes part of your family history—treasured, cherished, and forever beloved.
+          </p>
+        </div>
+        <img src="assets/kpp-festival-editorial.png" alt="Generations celebrating weddings in pure KPP silks">
+      </div>
+    </article>
+
+  </main>
+
+  <section class="stories-cta">
+    <h2>Find the Drape of Your Story</h2>
+    <p>Explore our masterwoven collections of Kanchipuram, Banarasi, Soft silks, Paithani, Bridal silks, and Linen Sarees.</p>
+    <a class="btn" href="collection.html">Explore All Sarees &rarr;</a>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">KPP SILKS</div>
+        <p>Woven with care. Chosen to be cherished.<br>Direct Handloom Manufacturers of Pure Silk Sarees.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <div class="footer-links">
+          <a href="collection.html">All sarees</a>
+          <a href="collection.html?sort=newest">New arrivals</a>
+          <a href="index.html#wedding">Wedding edit</a>
+          <a href="index.html#collections">Handloom collections</a>
+        </div>
+      </div>
+      <div>
+        <h4>Our world</h4>
+        <div class="footer-links">
+          <a href="index.html#craft">Our weavers</a>
+          <a href="stories.html">The journal</a>
+          <a href="index.html#tryon">Virtual fitting</a>
+        </div>
+      </div>
+      <div>
+        <h4>Here to help</h4>
+        <div class="footer-links">
+          <a href="https://wa.me/918778725741" target="_blank" rel="noopener">WhatsApp us: +91 8778725741</a>
+          <a href="#">Shipping &amp; returns</a>
+          <a href="#">Authenticity &amp; Silk Mark</a>
+          <a href="https://maps.app.goo.gl/VmR8LzZPF4qMEDxAA?g_st=ac" target="_blank" rel="noopener">📍 Location: Arani / Polur</a>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>&copy; 2026 KPP Silks &middot; K.P. Paramathman &amp; Brothers. Direct Master Weavers.</span>
+      <span>Authentic Handloom &nbsp;&middot;&nbsp; Silk Mark Certified</span>
+    </div>
+  </footer>
+
+  <a class="whatsapp-float" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" aria-label="Contact KPP Silks on WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
+      <path d="M20.2 11.7a8.3 8.3 0 0 1-12.3 7.2L3 20l1.2-4.7A8.3 8.3 0 1 1 20.2 11.7Z" stroke="white" stroke-width="1.8"/>
+      <path d="M8.2 7.8c.3-.5.7-.4.9-.1l1 1.6c.2.3.1.6-.1.8l-.5.6c.7 1.3 1.5 2.1 2.8 2.7l.6-.6c.2-.2.5-.3.8-.1l1.6.9c.3.2.4.5.2.8-.4.8-1.2 1.2-2.1 1.1-2.6-.4-5.8-3.3-6.2-5.9-.1-.7.3-1.4 1-1.8Z" fill="white"/>
+    </svg>
+  </a>
+
+  <!-- Panels for Search, Wishlist, Bag -->
+  <div class="store-panel" id="search" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close search"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Find a silk</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="search"></div>
+    </aside>
+  </div>
+  <div class="store-panel" id="wishlist" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close wishlist"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Your wishlist</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="wishlist"></div>
+    </aside>
+  </div>
+  <div class="store-panel" id="cart" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close bag"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Your bag</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="cart"></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="catalog.js"></script>
+  <script src="storefront.js"></script>
+  <script src="customer-account.js"></script>
+  <script src="buy-now-modal.js"></script>
+</body>
+</html>

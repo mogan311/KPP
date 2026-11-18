@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Checkout | KPP Silks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine: #541e29;
+      --wine-dark: #3e141d;
+      --gold: #b78a4d;
+      --text: #1a1a1a;
+      --muted: #666666;
+      --border: #d9d9d9;
+      --border-focus: #1a1a1a;
+      --bg-right: #fafafa;
+      --green-bg: #edf8ef;
+      --green-border: #99dbab;
+      --green-text: #166534;
+      --radius: 6px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      background: #ffffff;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    .checkout-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 36px;
+      border-bottom: 1px solid #ebebeb;
+      background: #ffffff;
+    }
+    .brand-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1.5px solid var(--wine);
+      border-radius: 4px;
+      color: var(--wine);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .brand-badge:hover {
+      background: var(--wine);
+      color: #ffffff;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .bag-icon-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      text-decoration: none;
+      padding: 6px;
+    }
+    .bag-count-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: var(--wine);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 2-Column Split Grid Layout */
+    .checkout-container {
+      display: flex;
+      min-height: calc(100vh - 65px);
+    }
+
+    /* Left Column (Forms) */
+    .checkout-main {
+      flex: 1.15;
+      padding: 36px 56px 60px 80px;
+      max-width: 680px;
+      margin-left: auto;
+    }
+
+    /* Right Column (Summary) */
+    .checkout-sidebar {
+      flex: 0.95;
+      background: var(--bg-right);
+      border-left: 1px solid #e6e6e6;
+      padding: 36px 80px 60px 48px;
+      max-width: 580px;
+      margin-right: auto;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #111111;
+      letter-spacing: -0.01em;
+    }
+    .signin-link {
+      font-size: 13px;
+      color: var(--wine);
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    /* Form Fields */
+    .field-group {
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field-row-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 1.4fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .input-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .input-field, .select-field {
+      width: 100%;
+      height: 48px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 14px;
+      color: #111111;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-field:focus, .select-field:focus {
+      border-color: #222222;
+      box-shadow: 0 0 0 1px #222222;
+    }
+    .input-field::placeholder {
+      color: #767676;
+    }
+
+    /* Icons inside inputs */
+    .trailing-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #767676;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .flag-icon {
+      font-size: 16px;
+      margin-left: 4px;
+    }
+    .field-helper {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* Checkbox rows */
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 16px;
+      font-size: 13px;
+      color: #333333;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--wine);
+      cursor: pointer;
+    }
+
+    /* Section divider */
+    .checkout-divider {
+      height: 1px;
+      background: #eaeaea;
+      margin: 28px 0 24px;
+    }
+
+    /* Payment Mode Radio Cards */
+    .payment-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .payment-option-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .payment-option-card:hover {
+      border-color: var(--gold);
+    }
+    .payment-option-card.is-selected {
+      border-color: var(--wine);
+      background: #fdf9f7;
+    }
+    .payment-option-card input[type="radio"] {
+      accent-color: var(--wine);
+    }
+    .payment-option-text strong {
+      display: block;
+      font-size: 13px;
+      color: #111111;
+    }
+    .payment-option-text small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Complete Order Button */
+    .submit-order-btn {
+      width: 100%;
+      height: 52px;
+      background: var(--wine);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .submit-order-btn:hover {
+      background: var(--wine-dark);
+    }
+    .submit-order-btn:active {
+      transform: scale(0.99);
+    }
+    .submit-order-btn:disabled {
+      background: #b8b8b8;
+      cursor: not-allowed;
+    }
+
+    /* Right Column: Items List */
+    .checkout-items-list {
+      margin-bottom: 22px;
+    }
+    .order-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .item-thumb-wrap {
+      position: relative;
+      width: 64px;
+      height: 76px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1px solid #e3e3e3;
+      background: #ffffff;
+      overflow: visible;
+    }
+    .item-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+    }
+    .item-qty-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #555555;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    .item-details {
+      flex: 1;
+    }
+    .item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #111111;
+      line-height: 1.35;
+      margin-bottom: 3px;
+    }
+    .item-meta {
+      font-size: 11.5px;
+      color: #777777;
+    }
+    .item-price {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    /* Promo code box */
+    .discount-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .discount-input {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13.5px;
+      outline: none;
+      background: #ffffff;
+    }
+    .discount-input:focus {
+      border-color: #222222;
+    }
+    .discount-apply-btn {
+      height: 44px;
+      padding: 0 18px;
+      background: #f0f0f0;
+      color: #444444;
+      border: 1px solid #d4d4d4;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .discount-apply-btn:hover {
+      background: #e2e2e2;
+      color: #111111;
+    }
+
+    /* Price breakdown rows */
+    .summary-table {
+      border-top: 1px solid #ebebeb;
+      padding-top: 16px;
+      margin-bottom: 22px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      color: #444444;
+      margin-bottom: 9px;
+    }
+    .summary-row.total-row {
+      border-top: 1px solid #e2e2e2;
+      padding-top: 14px;
+      margin-top: 10px;
+      color: #111111;
+    }
+    .total-label {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .total-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .total-currency {
+      font-size: 11px;
+      font-weight: 600;
+      color: #666666;
+    }
+    .total-figure {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    /* Green Alert Box (COD Refund Policy per Screenshot 3) */
+    .cod-alert-box {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .alert-check-icon {
+      color: var(--green-text);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .alert-content strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-text);
+      margin-bottom: 6px;
+    }
+    .alert-content p {
+      font-size: 12px;
+      color: #1f5130;
+      line-height: 1.5;
+    }
+
+    /* Status message */
+    .checkout-status-msg {
+      font-size: 13px;
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .checkout-status-msg.error { color: #c0392b; }
+    .checkout-status-msg.success { color: #166534; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .checkout-container {
+        flex-direction: column-reverse;
+      }
+      .checkout-main, .checkout-sidebar {
+        max-width: 100%;
+        padding: 24px 20px;
+        margin: 0;
+      }
+      .checkout-sidebar {
+        border-left: none;
+        border-bottom: 1px solid #e6e6e6;
+      }
+      .field-row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="checkout-topbar">
+    <a class="brand-badge" href="index.html">KPP SILKS</a>
+    <div class="topbar-right">
+      <a class="bag-icon-link" href="collection.html" aria-label="Shopping bag">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 7h12l1 13H5L6 7Z" stroke-linejoin="round"/>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+        </svg>
+        <span class="bag-count-badge" id="headerBagCount">1</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- 2-Column Split Checkout -->
+  <div class="checkout-container">
+    
+    <!-- LEFT: Contact & Delivery Form -->
+    <main class="checkout-main">
+      <form id="checkoutForm" novalidate>
+        
+        <!-- Contact Section -->
+        <div class="section-head">
+          <h2 class="section-title">Contact</h2>
+          <button type="button" class="signin-link" id="contactSignInBtn">Sign in</button>
+        </div>
+
+        <div class="field-group">
+          <div class="input-wrap">
+            <input type="email" class="input-field" id="contactEmail" name="email" placeholder="Email" required>
+            <span class="trailing-icon" title="Order updates and e-receipt will be sent here">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="newsOffersCheckbox" checked>
+          <span>Email me with news and offers</span>
+        </label>
+
+        <div class="field-group">
+          <label style="font-size:12px;font-weight:600;color:#333;margin-bottom:4px;display:block">Mobile phone number</label>
+          <div class="input-wrap">
+            <input type="tel" class="input-field" id="contactPhone" name="phone" placeholder="90808 46985" required maxlength="10">
+            <span class="trailing-icon">
+              <span class="flag-icon" title="India (+91)">🇮🇳</span>
+            </span>
+          </div>
+          <span class="field-helper">Buyers mobile number</span>
+        </div>
+
+        <div class="checkout-divider"></div>
+
+        <!-- Delivery Section -->
+        <div class="section-head">
+          <h2 class="section-title">Delivery</h2>
+          <button type="button" class="signin-link" id="autoFillLocBtn" style="font-size:12px">Use GPS location</button>
+        </div>
+
+        <div class="field-group">
+          <select class="select-field" id="delivCountry" name="country">
+            <option value="India" selected>India</option>
+          </select>
+        </div>
+
+        <div class="field-row-2">
+          <div class="input-wrap">
+            <input type="text" class="input-field" id="delivFirstName" name="first_name" placeholder="First name (optional)">
+          </div>
+          <div class="input-wrap">
+            <input type="text" class="input-field" id="delivLastName" name="last_name" placeholder="Last name" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="input-wrap">
+            <input type="text" class="input-field" id="delivAddress" name="address" placeholder="Address" required>
+            <span class="trailing-icon" title="Search address">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="input-wrap">
+            <input type="text" class="input-field" id="delivSuite" name="suite" placeholder="Apartment, suite, etc. (optional)">
+          </div>
+        </div>
+
+        <div class="field-row-3">
+          <div class="input-wrap">
+            <input type="text" class="input-field" id="delivCity" name="city" placeholder="City" required>
+          </div>
+          <div class="input-wrap">
+            <select class="select-field" id="delivState" name="state" required>
+              <option value="" disabled selected>State</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="West Bengal">West Bengal</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Rajasthan">Rajasthan</option>
+              <option value="Other">Other State</option>
+            </select>
+          </div>
+          <div class="input-wrap">
+            <input type="text" class="input-field" id="delivPincode" name="pincode" placeholder="PIN code" required maxlength="6" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="input-wrap">
+            <input type="tel" class="input-field" id="delivPhone" name="alt_phone" placeholder="Phone" maxlength="10">
+            <span class="trailing-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px">
+                <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+              <span class="flag-icon">🇮🇳</span>
+            </span>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="saveInfoCheckbox" checked>
+          <span>Save this information for next time</span>
+        </label>
+
+        <div class="checkout-divider"></div>
+
+        <!-- Payment Mode Selection -->
+        <div class="section-head">
+          <h2 class="section-title">Payment Method</h2>
+        </div>
+
+        <div class="payment-options-grid">
+          <label class="payment-option-card is-selected" id="cardRazorpay">
+            <input type="radio" name="paymentMethod" value="razorpay" checked>
+            <div class="payment-option-text">
+              <strong>Online Payment (Razorpay / UPI)</strong>
+              <small>Cards, UPI, NetBanking (Fastest)</small>
+            </div>
+          </label>
+          <label class="payment-option-card" id="cardCod">
+            <input type="radio" name="paymentMethod" value="cod">
+            <div class="payment-option-text">
+              <strong>Cash on Delivery (COD)</strong>
+              <small>Pay upon package inspection</small>
+            </div>
+          </label>
+        </div>
+
+        <button type="submit" class="submit-order-btn" id="submitOrderBtn">
+          <span>Complete Order &amp; Pay</span>
+          <span id="btnAmountTag">INR ₹0.00</span>
+        </button>
+
+        <p class="checkout-status-msg" id="checkoutStatusMsg" role="status"></p>
+      </form>
+    </main>
+
+    <!-- RIGHT: Order Summary & Green Notice Box -->
+    <aside class="checkout-sidebar">
+      
+      <!-- Items List -->
+      <div class="checkout-items-list" id="checkoutItemsContainer">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Discount Code / Gift Card -->
+      <div class="discount-box">
+        <input type="text" class="discount-input" id="discountInput" placeholder="Discount code or gift card">
+        <button type="button" class="discount-apply-btn" id="applyDiscountBtn">Apply</button>
+      </div>
+      <div id="discountFeedback" style="font-size:12px;margin:-14px 0 16px;color:#166534;font-weight:600;display:none"></div>
+
+      <!-- Price Breakdown -->
+      <div class="summary-table">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong id="summarySubtotal">₹0.00</strong>
+        </div>
+        <div class="summary-row">
+          <span>Shipping <span title="Insured Blue Dart Handloom Delivery" style="cursor:help">ⓘ</span></span>
+          <span id="summaryShipping">₹92.00</span>
+        </div>
+        <div class="summary-row" id="discountRow" style="display:none;color:#166534">
+          <span>Discount Applied</span>
+          <strong id="summaryDiscount">-₹0.00</strong>
+        </div>
+        <div class="summary-row total-row">
+          <span class="total-label">Total</span>
+          <div class="total-amount">
+            <span class="total-currency">INR</span>
+            <span class="total-figure" id="summaryTotal">₹0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Green Policy Alert Box (Screenshot 3 Match) -->
+      <div class="cod-alert-box">
+        <div class="alert-check-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="alert-content">
+          <strong>Dear Valued and Loyal Customers,</strong>
+          <p>Refunds for all Cash on Delivery (COD) orders will be issued exclusively as e-vouchers. E-Vouchers are valid for one year from the date of issuance and can be redeemed on the KPP Silks website within the validity period. Bank transfer refunds are not available for COD orders.</p>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="catalog.js"></script>
+  <script src="storefront.js"></script>
+  <script src="customer-account.js"></script>
+  <script src="checkout.js"></script>
+</body>
+</html>

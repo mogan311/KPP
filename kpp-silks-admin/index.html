@@ -1,0 +1,3036 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>KPP Silks &middot; Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="store.css">
+  <style>
+    .admin-header-meta {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+    .admin-header-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--wine);
+      white-space: nowrap;
+      border-bottom: 1px solid currentColor;
+      padding-bottom: 2px;
+    }
+    .select-picker {
+      padding: 10px;
+      border: 1px solid #d9cec0;
+      background: #fff;
+      color: #33261e;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .select-helper-note {
+      font-size: 11px;
+      color: #8b7968;
+      margin-top: 4px;
+      display: block;
+    }
+    .migration-alert {
+      background: #fff4e5;
+      border: 1px solid #e6a23c;
+      border-left: 4px solid #d48806;
+      color: #613d07;
+      padding: 14px 16px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .migration-alert code {
+      background: rgba(0, 0, 0, 0.06);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 12px;
+    }
+    .collections-check-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .collections-check-item {
+      display: flex !important;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #faf6f0;
+      border: 1px solid #e2d5c4;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: #33261e;
+      font-weight: 500 !important;
+      transition: border-color .15s, background .15s;
+    }
+    .collections-check-item:hover {
+      border-color: var(--wine);
+      background: #fdf9f3;
+    }
+    .collections-check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--wine);
+      flex: none;
+    }
+    .color-select-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .color-select-row select {
+      flex: 1;
+      min-width: 0;
+    }
+    .color-preview-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #d5cabd;
+      flex: none;
+      box-shadow: inset 0 0 0 2px #fff;
+    }
+    .color-create-panel {
+      background: #faf5ed;
+      border: 1px dashed var(--gold);
+      border-radius: 6px;
+      padding: 16px;
+      margin-top: 4px;
+    }
+    .color-create-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 10px;
+    }
+    .mrp-preview-bar {
+      background: #faf5ee;
+      border: 1px solid #e7d8c4;
+      border-radius: 5px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .showcase-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .showcase-check-card {
+      display: flex !important;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      background: #faf6f0;
+      border: 1px solid #e2d5c4;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .showcase-check-card.is-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background: #f3eee8;
+    }
+    .showcase-check-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--wine);
+      flex: none;
+    }
+    .slot-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #f0e3d1;
+      color: var(--wine);
+    }
+    .slot-pill.is-full {
+      background: #fbeae7;
+      color: #a62c22;
+    }
+    .catalog-manage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .catalog-admin-item {
+      background: #faf6f0;
+      border: 1px solid #e5dacf;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .catalog-admin-item img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      object-position: center 20%;
+      background: #eee5d9;
+      display: block;
+    }
+    .catalog-admin-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .catalog-admin-body h4 {
+      margin: 0;
+      font: 500 15px/1.3 var(--serif);
+      color: var(--wine);
+    }
+    .catalog-admin-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .catalog-mini-badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: #f0e4d5;
+      color: #5b4534;
+      font-weight: 600;
+    }
+    .catalog-mini-badge.is-top8 { background: #e8efe6; color: #245c2a; }
+    .catalog-mini-badge.is-draft { background: #fbeae7; color: #9e2a20; }
+    .catalog-admin-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid #ebdfd1;
+    }
+    .mini-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: 1px solid #d5c5b4;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--wine); color: var(--wine); }
+    .mini-btn.edit-primary {
+      background: #fdf6ec;
+      border-color: #c8a26a;
+      color: var(--wine);
+    }
+    .mini-btn.edit-primary:hover {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #fff;
+    }
+    .mini-btn.danger { color: #b22c21; border-color: #ebc4bf; }
+    .mini-btn.danger:hover { background: #fbeae7; }
+    .sku-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sku-input-wrap input { flex: 1; }
+    .sku-auto-pill {
+      padding: 9px 11px;
+      border-radius: 4px;
+      background: #f4ebe0;
+      border: 1px solid #dfd0bc;
+      color: var(--wine);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: .04em;
+    }
+    .editing-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fdf5e8;
+      border: 1.5px solid #c9a56d;
+      color: #47251d;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .existing-photos-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .existing-photos-strip img {
+      width: 56px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #d5c4b1;
+      background: #eee5d9;
+    }
+    .catalog-filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .catalog-filter-bar input,
+    .catalog-filter-bar select {
+      padding: 9px 12px;
+      border: 1px solid #d8c8b6;
+      border-radius: 4px;
+      background: #fff;
+      font-size: 13px;
+      min-width: 0;
+    }
+    .catalog-filter-bar input { flex: 1 1 200px; }
+    .catalog-admin-item.is-editing {
+      border-color: var(--wine);
+      box-shadow: 0 0 0 2px rgba(84, 30, 41, 0.14);
+    }
+    .showcase-slot-list {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .showcase-slot-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #faf6f0;
+      border: 1px solid #e5dacf;
+      border-radius: 6px;
+      padding: 10px 14px;
+    }
+    .showcase-slot-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--wine);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex: none;
+    }
+    .showcase-slot-row img {
+      width: 54px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      flex: none;
+    }
+    .showcase-slot-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .showcase-slot-info strong {
+      display: block;
+      font-size: 14px;
+      color: var(--wine);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .showcase-slot-info small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .showcase-slot-controls {
+      display: flex;
+      gap: 6px;
+      flex: none;
+    }
+    .showcase-add-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #faf5ed;
+      border: 1px dashed #d4bfa9;
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin: 18px 0;
+    }
+    .showcase-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 18px 0;
+    }
+    .showcase-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin: 18px 0;
+    }
+    .showcase-card-admin {
+      background: #faf6f0;
+      border: 1px solid #e5dacf;
+      border-radius: 6px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .showcase-card-admin h3 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--wine, #541e29);
+      border-bottom: 1px solid #eedecb;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .showcase-preview-thumb {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #eee5d9;
+      border-radius: 4px;
+      border: 1px solid #e0d4c5;
+    }
+    .upload-box {
+      border: 1.5px dashed #cfb9a5;
+      background: #fff;
+      border-radius: 4px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .upload-box:hover {
+      background: #fdfaf6;
+      border-color: var(--wine, #541e29);
+    }
+    .upload-box input[type="file"] { display: none; }
+    .upload-btn-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--wine, #541e29);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .console-section-title {
+      font-size: 17px;
+      color: var(--wine, #541e29);
+      margin: 28px 0 6px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #ecdac7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .console-section-title:first-of-type { margin-top: 10px; }
+    .console-section-desc { font-size: 12px; color: #7b6a5c; margin: 0 0 16px; }
+    .console-actions-bar {
+      position: sticky;
+      bottom: 20px;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid #d9c7b4;
+      border-radius: 8px;
+      padding: 14px 20px;
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      z-index: 10;
+    }
+    .custom-colors-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .custom-color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #decbbe;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+    .custom-color-chip i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.2);
+      display: inline-block;
+    }
+    .custom-color-chip button {
+      background: none;
+      border: 0;
+      color: #a62c22;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+    @media (max-width: 1024px) {
+      .collections-check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .catalog-manage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .showcase-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 650px) {
+      .admin-header-meta { display: none; }
+      .collections-check-grid,
+      .showcase-check-grid,
+      .catalog-manage-grid,
+      .color-create-grid,
+      .showcase-grid,
+      .showcase-grid-3,
+      .showcase-grid-2 { grid-template-columns: 1fr; }
+      .showcase-slot-row { flex-wrap: wrap; }
+      .showcase-slot-controls { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+      .catalog-filter-bar { flex-direction: column; align-items: stretch; }
+      .catalog-filter-bar input, .catalog-filter-bar select { width: 100%; flex: none; }
+      .console-actions-bar { flex-direction: column; align-items: stretch; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="store-header">
+    <a class="store-brand" data-store-href="index.html" href="../kpp-silks-site/index.html">KPP SILKS</a>
+    <span class="admin-header-meta">Direct Manufacturer Store Administration</span>
+    <a class="admin-header-link" data-store-href="index.html" href="../kpp-silks-site/index.html" target="_blank" rel="noopener">View storefront &rarr;</a>
+  </header>
+
+  <main class="admin-page">
+    <!-- Admin Sign In Section (Strictly Authenticated via Supabase + kpp_admin_members) -->
+    <section class="admin-card" id="loginCard">
+      <h1>Admin sign in</h1>
+      <p>Sign in with your authorized KPP administrator Supabase account so every saree, image, colour, and Site Console edit syncs live to the storefront.</p>
+      <form class="admin-form" id="loginForm">
+        <label>Admin Email
+          <input name="email" id="loginEmailInput" type="email" autocomplete="username" placeholder="e.g. kalaivanan28901@gmail.com" required>
+        </label>
+        <label>Password
+          <div style="position:relative;display:flex;align-items:center;">
+            <input name="password" id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Enter your Supabase password" style="width:100%;padding-right:45px;" required>
+            <button type="button" id="togglePasswordBtn" style="position:absolute;right:10px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:12px;font-weight:600;padding:4px;">SHOW</button>
+          </div>
+        </label>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:-6px;margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--muted)">Authorized owners: kalaivanan28901 / moganjana711</span>
+          <button type="button" id="forgotPasswordBtn" style="background:none;border:none;color:var(--wine);font-size:12px;text-decoration:underline;cursor:pointer;padding:0;">Forgot password?</button>
+        </div>
+        <button class="admin-button wide" type="submit" id="loginSubmitBtn">Sign in to Admin Desk</button>
+      </form>
+      <div class="account-notice hide" id="adminSecureNotice"></div>
+      <div class="admin-status" id="loginStatus" role="status"></div>
+    </section>
+
+    <!-- Main Admin Application -->
+    <div id="adminApp" class="hide">
+      <div class="migration-alert hide" id="schemaMigrationBanner">
+        <strong>One-Time Database Update Needed:</strong> Your Supabase project has not yet applied the latest migration script (<code>kpp_site_config</code> / extended saree pricing &amp; showcase columns). Please open your <strong>Supabase Dashboard &rarr; SQL Editor</strong>, run <code>kpp-silks-site/supabase/migrations/20261110_admin_cms_and_catalog.sql</code>, and then refresh this page.
+      </div>
+
+      <section class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h1 style="margin-bottom:5px">KPP Store Desk</h1>
+            <p id="adminEmail" style="color:var(--muted);font-size:13px;margin:0"></p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="admin-button secondary" type="button" id="refreshAllAdminBtn">Sync DB</button>
+            <button class="admin-button" id="signOut">Sign out</button>
+          </div>
+        </div>
+        <div class="admin-tabs">
+          <button class="active" data-tab="productPanel">Upload &amp; Manage Sarees</button>
+          <button data-tab="categoriesPanel">Categories (4 Weaves)</button>
+          <button data-tab="siteConsolePanel">Site Console Edits</button>
+          <button data-tab="ordersPanel">Customer orders</button>
+          <a class="admin-tab-link" href="invoice.html" target="_blank" rel="noopener">Invoice workspace &rarr;</a>
+          <button data-tab="invoicePanel">Invoice archive</button>
+        </div>
+      </section>
+
+      <!-- Panel 1: Upload & Manage Sarees -->
+      <section class="admin-card" id="productPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <h2 id="productFormHeading" style="margin-bottom:4px">Upload a Saree</h2>
+            <p style="margin:0;color:var(--muted);font-size:13px">Add pure silk or handwoven linen &amp; soft silk sarees directly to Supabase with MRP discount calculation, custom colour swatches, and homepage showcase placement.</p>
+          </div>
+          <button type="button" class="admin-button secondary hide" id="cancelEditBtn">Cancel Editing</button>
+        </div>
+
+        <div class="editing-banner hide" id="editingModeBanner">
+          <div>
+            <strong style="color:var(--wine)">Editing Saree:</strong>
+            <span id="editingBannerName"></span>
+            <small id="editingBannerSku" style="color:var(--muted);margin-left:6px"></small>
+          </div>
+          <button type="button" class="mini-btn" id="editingBannerCancelBtn">Back to Upload New</button>
+        </div>
+
+        <form class="admin-form" id="productForm" style="margin-top:20px">
+          <input type="hidden" id="editingProductId" value="">
+
+          <label>Saree Type *
+            <select name="saree_type" id="productSareeType" required>
+              <option value="Silk Saree">Silk Saree (Kanchipuram &amp; Bridal)</option>
+              <option value="Normal Saree">Normal Saree (Cotton &amp; Soft Silks)</option>
+            </select>
+          </label>
+
+          <label>Category (Weave) *
+            <select name="category" id="productCategory" required>
+              <optgroup label="Silk Sarees">
+                <option value="Kanchipuram silk saree">Kanchipuram silk saree</option>
+                <option value="Bridal silks">Bridal silks</option>
+              </optgroup>
+              <optgroup label="Normal Sarees">
+                <option value="Cotton sarees">Cotton silks (Cotton sarees)</option>
+                <option value="Soft silks">Soft silks</option>
+              </optgroup>
+            </select>
+          </label>
+
+          <label>Product name *
+            <input name="name" id="productNameInput" placeholder="e.g. Royal Korvai Pure Silk Saree" required>
+          </label>
+          <label>SKU (Auto 1 &rarr; &infin;) *
+            <div class="sku-input-wrap">
+              <input name="sku" id="productSkuInput" value="1" readonly required title="Automatically increments 1, 2, 3... for every new saree">
+              <span class="sku-auto-pill" id="skuAutoBadge">Auto #1</span>
+            </div>
+          </label>
+
+          <!-- Multi-Select Collection Checkboxes (Requirement 1) -->
+          <div class="wide">
+            <span style="display:block;font-size:12px;color:#5b4d44;font-weight:500;margin-bottom:6px">Collections * (Tick one or more)</span>
+            <div class="collections-check-grid" id="productCollectionsGroup">
+              <label class="collections-check-item"><input type="checkbox" name="collections" value="Premium Collection" checked> Premium Collection</label>
+              <label class="collections-check-item"><input type="checkbox" name="collections" value="Bridal Collection"> Bridal Collection</label>
+              <label class="collections-check-item"><input type="checkbox" name="collections" value="Festive Heritage Collection"> Festive Heritage Collection</label>
+              <label class="collections-check-item"><input type="checkbox" name="collections" value="Master Weaver Heirloom Edition"> Master Weaver Heirloom Edition</label>
+              <label class="collections-check-item"><input type="checkbox" name="collections" value="Pure Handlooms"> Pure Handlooms</label>
+              <label class="collections-check-item"><input type="checkbox" name="collections" value="Linen & Soft Silk Edit"> Linen &amp; Soft Silk Edit</label>
+            </div>
+          </div>
+
+          <!-- MRP + Discount % -> Auto-Calculated Selling Price (Requirement 8) -->
+          <label>Original MRP in INR (&#8377;) *
+            <input name="mrp_inr" id="productMrpInput" type="number" min="1" step="1" placeholder="e.g. 28000" required>
+          </label>
+          <label>Discount (%)
+            <input name="discount_percent" id="productDiscountInput" type="number" min="0" max="99" step="0.5" value="0" placeholder="e.g. 15">
+          </label>
+
+          <label class="wide">Calculated Selling Price in INR (&#8377;)
+            <input name="price_inr" id="productSellingInput" type="number" min="0" step="1" readonly placeholder="Calculated automatically from MRP & Discount">
+            <div class="mrp-preview-bar" id="mrpPreviewBar">
+              <span>Storefront Preview:</span>
+              <span id="mrpPreviewHtml" class="kpp-price-wrap"><strong class="kpp-price-selling">&#8377;0</strong></span>
+            </div>
+          </label>
+
+          <!-- Colour Dropdown + Conditional Create New Color -> Colour Swatch (Requirement 2) -->
+          <div class="wide">
+            <label style="margin-bottom:0">Colour *
+              <div class="color-select-row">
+                <select id="productColorSelect" class="select-picker" required></select>
+                <span class="color-preview-dot" id="selectedColorPreviewDot" title="Selected colour hex"></span>
+              </div>
+            </label>
+            <input type="hidden" name="colour" id="productColorNameHidden">
+            <input type="hidden" name="colour_hex" id="productColorHexHidden">
+
+            <div class="color-create-panel hide" id="createNewColorBox">
+              <strong style="font-size:12px;color:var(--wine);text-transform:uppercase;letter-spacing:.08em">Colour swatch</strong>
+              <span class="select-helper-note" style="margin-top:2px">Name this custom saree shade and choose its swatch colour. It will immediately appear in the site filter sidebar.</span>
+              <div class="color-create-grid">
+                <label>New Colour Name *
+                  <input type="text" id="newColorNameInput" placeholder="e.g. Peacock Magenta">
+                </label>
+                <label>Colour Swatch
+                  <input type="color" id="newColorHexInput" value="#8b3154" style="height:42px;padding:4px">
+                </label>
+                <button type="button" class="admin-button" id="btnAddCustomColor">Add Colour Swatch</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Homepage 8-Slot Showcase Checkboxes (Requirements 6 & 7) -->
+          <div class="wide">
+            <span style="display:block;font-size:12px;color:#5b4d44;font-weight:500;margin-bottom:6px">Homepage Showcase Placement (Max 8 slots each)</span>
+            <div class="showcase-check-grid">
+              <label class="showcase-check-card" id="lblChkTop8">
+                <input type="checkbox" id="chkTop8" name="show_in_top8">
+                <span>
+                  <strong style="font-size:13px;color:var(--wine)">Top 8 Showcase</strong>
+                  <span class="slot-pill" id="top8SlotsBadge">0/8 used</span>
+                  <small style="display:block;color:var(--muted);margin-top:2px">Features this saree in "Find your story in every weave" on the homepage.</small>
+                </span>
+              </label>
+
+              <label class="showcase-check-card" id="lblChkHandloom8">
+                <input type="checkbox" id="chkHandloom8" name="show_in_handloom8">
+                <span>
+                  <strong style="font-size:13px;color:var(--wine)">Handwoven Linen &amp; Soft Silk Showcase</strong>
+                  <span class="slot-pill" id="handloom8SlotsBadge">0/8 used</span>
+                  <small style="display:block;color:var(--muted);margin-top:2px">Features this saree in "Handwoven Linen &amp; Soft Silk Sarees" on the homepage.</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <label>Material
+            <input name="material" id="productMaterialInput" value="100% Pure Mulberry Silk">
+          </label>
+          <label>Weave
+            <input name="weave" id="productWeaveInput" value="Traditional Handloom Korvai Pit Loom">
+          </label>
+          <label>Saree length
+            <input name="saree_length" id="productLengthInput" value="6.3 metres (including 0.8m blouse piece)">
+          </label>
+          <label>Blouse details
+            <input name="blouse_details" id="productBlouseInput" value="Included matching unstitched blouse piece with zari border">
+          </label>
+          <label>Stock quantity
+            <input name="stock_count" id="productStockInput" type="number" min="0" value="1">
+          </label>
+          <label style="justify-content:end">
+            <span style="display:flex;align-items:center;gap:8px;padding:10px 0">
+              <input name="is_published" id="productPublishedInput" type="checkbox" checked style="width:17px;height:17px;accent-color:var(--wine)">
+              Publish immediately to storefront
+            </span>
+          </label>
+          <label class="wide">
+            <span style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff5f5;border:1px solid #fca5a5;border-radius:4px;color:#991b1b;font-weight:600">
+              <input name="is_out_of_stock" id="productOutOfStockInput" type="checkbox" style="width:17px;height:17px;accent-color:#b91c1c">
+              Mark as Out of Stock (Replaces "Buy Now" &amp; "Add to Bag" with "Notify Me" on website)
+            </span>
+          </label>
+
+          <!-- About This Saree -->
+          <label class="wide">About this saree (Select highlight)
+            <select id="aboutSareeSelect" class="select-picker">
+              <option value="">-- Choose one of the 10 saree highlights --</option>
+              <option value="Handwoven Pure Kanchipuram Silk with traditional Korvai temple borders and rich antique gold zari pallu.">1. Handwoven Pure Kanchipuram with Korvai temple borders &amp; gold zari</option>
+              <option value="Exquisite Banarasi Katan Silk featuring intricate floral jaal weaving and kadhwa craftsmanship.">2. Exquisite Banarasi Katan Silk with kadhwa floral jaal</option>
+              <option value="Featherlight Soft Silk saree with subtle shimmer, fluid drape, and contemporary dual-tone border.">3. Featherlight Soft Silk with fluid drape &amp; dual-tone border</option>
+              <option value="Heritage Paithani Silk with signature peacock and lotus motifs handwoven on a pure gold zari pallu.">4. Heritage Paithani Silk with peacock &amp; lotus motifs on gold pallu</option>
+              <option value="Bridal Heirloom Pure Kanjivaram in auspicious bridal tones with heavy brocade and unbroken zari work.">5. Bridal Heirloom Pure Kanjivaram with unbroken heavy brocade</option>
+              <option value="Pure Organic Linen Silk saree with breathable weave, artistic contrast border, and effortless elegance.">6. Pure Organic Linen Silk with breathable weave &amp; contrast border</option>
+              <option value="Royal Mysore Crepe Silk with delicate gold buttas and butter-soft featherweight drape.">7. Royal Mysore Crepe Silk with delicate gold buttas</option>
+              <option value="Traditional Ikkat Silk weave celebrating geometric precision, tie-dyed yarn, and rich cultural roots.">8. Traditional Ikkat Silk with tie-dye geometric motifs</option>
+              <option value="Vintage Antique Zari Tissue Silk saree designed for grand weddings and milestone anniversary celebrations.">9. Vintage Antique Zari Tissue Silk for milestone weddings</option>
+              <option value="Master Weaver Signature Silk saree with authentic Silk Mark certification and heirloom longevity.">10. Master Weaver Signature Silk with Silk Mark certified longevity</option>
+            </select>
+          </label>
+
+          <label class="wide">Product description *
+            <textarea name="description" id="aboutSareeText" required placeholder="Select a highlight above or write description"></textarea>
+          </label>
+
+          <!-- Product Notes -->
+          <label class="wide">Product notes (Select note)
+            <select id="productNotesSelect" class="select-picker">
+              <option value="">-- Choose one of the 10 product notes --</option>
+              <option value="Silk Mark Certified: 100% pure natural silk with lab-tested authenticity guarantee.">1. Silk Mark Certified: 100% pure natural silk guarantee</option>
+              <option value="Authentic Handloom Piece: Woven manually on traditional wooden pit looms by master artisans.">2. Authentic Handloom Piece: Woven manually on wooden pit looms</option>
+              <option value="Pure Zari Weave: Tested silver thread electroplated with 24k gold for heirloom luster.">3. Pure Zari Weave: Tested silver thread with 24k gold flash</option>
+              <option value="Includes Unstitched Matching Blouse Piece (approx. 0.8m) with matching zari border.">4. Includes unstitched matching blouse piece with zari border</option>
+              <option value="Zero-Defect Inspected: Hand-verified by KPP quality masters before cataloging and packing.">5. Zero-Defect Inspected: Hand-verified by KPP quality masters</option>
+              <option value="Dry Clean Only: Store wrapped in muslin cloth to preserve natural silk fibers and zari shine.">6. Dry Clean Only: Store wrapped in breathable muslin cloth</option>
+              <option value="Direct Manufacturer Guarantee: Authentic pricing with zero intermediary markup.">7. Direct Manufacturer Guarantee: Zero intermediary markup</option>
+              <option value="Bridal Edition: Specially sanctified and packaged in luxury keepsake heirloom box.">8. Bridal Edition: Specially sanctified &amp; packaged in keepsake box</option>
+              <option value="Color Fastness Guaranteed: Natural and azo-free dyes crafted to remain vibrant for generations.">9. Color Fastness Guaranteed: Azo-free dyes crafted for generations</option>
+              <option value="Custom Tassels &amp; Fall Included: Finished with traditional handcrafted pallu kuchu and saree fall.">10. Custom Tassels &amp; Fall Included: Handcrafted pallu kuchu</option>
+            </select>
+          </label>
+
+          <label class="wide">Product notes details
+            <textarea name="care_instructions" id="productNotesText" placeholder="Select a product note above or write details"></textarea>
+          </label>
+
+          <label class="wide">Saree Photos (1 to 4 photos: Full drape, pallu, pleats &amp; zari &mdash; leave empty when editing to keep existing photos)
+            <div class="existing-photos-strip hide" id="existingPhotosPreview"></div>
+            <input name="images" id="productImagesInput" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+          </label>
+
+          <!-- Dedicated Blouse Image Upload -->
+          <div class="wide" style="background:#fdf9f5;border:1.5px dashed var(--gold);padding:14px;border-radius:6px;margin:8px 0 16px">
+            <label style="font-weight:700;color:var(--wine);display:block;margin-bottom:4px">
+              Blouse Photo (Dedicated Upload &mdash; Badged as &ldquo;BLOUSE&rdquo; on Website)
+            </label>
+            <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px">Upload the matching / contrast blouse piece separately. This will be titled and badged &ldquo;BLOUSE&rdquo; on the product page.</p>
+            <div id="existingBlousePreview" class="hide" style="margin-bottom:8px"></div>
+            <input name="blouse_image" id="productBlouseImageInput" type="file" accept="image/png,image/jpeg,image/webp">
+            <input type="hidden" id="productBlouseImageUrlHidden" value="">
+          </div>
+
+          <button class="admin-button wide" type="submit" id="saveProductBtn">Save Saree to Database</button>
+        </form>
+        <div class="admin-status" id="productStatus" role="status"></div>
+
+        <!-- Live Catalog Manager (DB Products + Reset DB) -->
+        <div style="margin-top:34px;padding-top:22px;border-top:1px solid var(--line)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <div>
+              <h3 style="margin:0;color:var(--wine);font:500 22px var(--serif)">Live Database Catalog (<span id="catalogTotalCount">0</span> sarees)</h3>
+              <p style="margin:4px 0 0;font-size:12px;color:var(--muted)">Search any saree, click <strong>&#9998; Edit Saree</strong> to modify details/photos/MRP, toggle publish status, or delete.</p>
+            </div>
+            <button type="button" class="mini-btn danger" id="btnResetDatabase">Delete All DB Sarees</button>
+          </div>
+          <div class="catalog-filter-bar">
+            <input type="search" id="adminCatalogSearch" placeholder="Search by saree name, SKU #, colour, or weave...">
+            <select id="adminCatalogCategoryFilter">
+              <option value="">All Categories (4 Weaves)</option>
+              <option value="Kanchipuram silk saree">Kanchipuram silk saree</option>
+              <option value="Bridal silks">Bridal silks</option>
+              <option value="Cotton sarees">Cotton silks (Cotton sarees)</option>
+              <option value="Soft silks">Soft silks</option>
+            </select>
+          </div>
+          <div class="catalog-manage-grid" id="adminCatalogList">
+            <p style="color:var(--muted);font-size:13px">Loading catalog...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Dedicated Categories (4 Weaves) Panel -->
+      <section class="admin-card hide" id="categoriesPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ebd9c8;padding-bottom:14px;margin-bottom:16px">
+          <div>
+            <h2 style="margin:0 0 4px">Store Categories &middot; "For the forever moments" (4 Core Weaves)</h2>
+            <p style="margin:0;color:var(--muted);font-size:13px">Official active categories: <strong>Kanchipuram silk</strong>, <strong>Bridal silks</strong>, <strong>Cotton silks</strong>, and <strong>Soft silks</strong>. Upload weave cover images, customize taglines, and sync directly to Supabase.</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button type="button" class="admin-button" id="saveDedicatedCategoriesBtn" style="padding:10px 24px">&#128190; Save &amp; Sync Categories</button>
+          </div>
+        </div>
+
+        <div class="admin-status" id="categoriesPanelStatus" role="status" style="margin-bottom:14px"></div>
+
+        <div class="showcase-grid-2" id="dedicatedCategoriesGrid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));gap:18px">
+          <!-- Populated dynamically by renderDedicatedCategoriesManager() -->
+        </div>
+      </section>
+
+      <!-- Panel 3: Site Console Edits -->
+      <section class="admin-card hide" id="siteConsolePanel">
+        <h2>Site Console Edits (Live Storefront Manager)</h2>
+        <p>Manage homepage 8-saree showcases (edit, reorder, or remove items), hero &amp; festival banners, category images, custom colours, craft story, and manufacturing steps. All media uploads to Supabase Storage and syncs live to customers.</p>
+
+        <div class="showcase-add-bar" id="consoleQuickEditBar" style="margin-top:14px">
+          <strong style="font-size:12px;color:var(--wine);white-space:nowrap">Quick Edit Any Saree:</strong>
+          <select id="consoleQuickEditSelect" class="select-picker" style="flex:1;min-width:220px"></select>
+          <button type="button" class="admin-button" id="consoleQuickEditBtn">&#9998; Edit Selected Saree</button>
+        </div>
+
+        <!-- 1. Top 8 Showcase Manager (DB-backed Reorder & Delete -> Re-enables Upload Checkbox) -->
+        <h3 class="console-section-title">
+          <span>1. Top 8 Showcase &middot; "Find your story in every weave"</span>
+          <span class="slot-pill" id="consoleTop8Count">0/8</span>
+        </h3>
+        <p class="console-section-desc">Move sarees up/down to set homepage order, or click Remove to take a saree off this showcase (automatically re-enables its checkbox in Upload a Saree).</p>
+        <div class="showcase-add-bar" id="consoleTop8AddBar">
+          <select id="consoleTop8AddSelect" class="select-picker" style="flex:1;min-width:220px"></select>
+          <button type="button" class="admin-button" id="consoleTop8AddBtn">+ Add to Top 8</button>
+        </div>
+        <div class="showcase-slot-list" id="consoleTop8List"></div>
+
+        <!-- 2. Handwoven Linen & Soft Silk Sarees 8 Manager -->
+        <h3 class="console-section-title">
+          <span>2. Handwoven Linen &amp; Soft Silk Sarees Showcase</span>
+          <span class="slot-pill" id="consoleHandloom8Count">0/8</span>
+        </h3>
+        <p class="console-section-desc">Manage the 8 saree cards shown in the "Handwoven Linen &amp; Soft Silk Sarees" homepage grid and customize its wording.</p>
+        <div class="showcase-add-bar" id="consoleHandloom8AddBar">
+          <select id="consoleHandloom8AddSelect" class="select-picker" style="flex:1;min-width:220px"></select>
+          <button type="button" class="admin-button" id="consoleHandloom8AddBtn">+ Add to Handwoven 8</button>
+        </div>
+        <div class="showcase-slot-list" id="consoleHandloom8List"></div>
+
+        <form id="siteConsoleForm">
+          <!-- Handwoven Section Wording -->
+          <div class="showcase-grid-2" style="margin-bottom:24px">
+            <label>Handwoven Section Kicker
+              <input id="handloomKickerVal" value="Pure Handlooms · Linen & Soft Silks" style="width:100%;padding:10px;border:1px solid #d9cec0;border-radius:4px">
+            </label>
+            <label>Handwoven Section Heading
+              <input id="handloomTitleVal" value="Handwoven Linen & Soft Silk Sarees" style="width:100%;padding:10px;border:1px solid #d9cec0;border-radius:4px">
+            </label>
+          </div>
+
+          <!-- 3. Top Hero Media -->
+          <h3 class="console-section-title">3. Hero Film &amp; Poster (Top of Website)</h3>
+          <p class="console-section-desc">Customize the introductory video and cover poster at the very top of the homepage.</p>
+          <div class="showcase-grid-2">
+            <div class="showcase-card-admin">
+              <h3>Hero Video Poster Image</h3>
+              <img id="heroPosterPreview" class="showcase-preview-thumb" src="../kpp-silks-site/assets/kpp-hero-temple.jpg" alt="Hero Poster">
+              <div class="upload-box">
+                <label class="upload-btn-label">
+                  <span>Upload Poster Photo</span>
+                  <input type="file" accept="image/*" id="heroPosterUpload">
+                </label>
+              </div>
+              <input type="hidden" id="heroPosterVal" value="assets/kpp-hero-temple.jpg">
+            </div>
+
+            <div class="showcase-card-admin">
+              <h3>Hero Video Source</h3>
+              <label>Video URL or Asset Path
+                <input id="heroVideoSrcVal" value="assets/kpp-intro-film-16.mp4" style="width:100%;padding:10px;border:1px solid #d9cec0;border-radius:4px">
+              </label>
+              <div class="upload-box">
+                <label class="upload-btn-label">
+                  <span>Upload MP4 Video (up to 20MB)</span>
+                  <input type="file" accept="video/mp4" id="heroVideoUpload">
+                </label>
+              </div>
+              <span class="select-helper-note">Plays automatically in muted loop at the top of the homepage.</span>
+            </div>
+          </div>
+
+          <!-- 4. Festival Banner -->
+          <h3 class="console-section-title">4. Festival Banner &middot; "A beginning wrapped in tradition."</h3>
+          <p class="console-section-desc">Customize the festival editorial image, badge, headline, and button.</p>
+          <div class="showcase-grid-2">
+            <div class="showcase-card-admin">
+              <h3>Festival Showcase Image</h3>
+              <img id="festImagePreview" class="showcase-preview-thumb" src="../kpp-silks-site/assets/kpp-festival-editorial.png" alt="Festival Showcase">
+              <div class="upload-box">
+                <label class="upload-btn-label">
+                  <span>Upload Festival Image</span>
+                  <input type="file" accept="image/*" id="festImageUpload">
+                </label>
+              </div>
+              <input type="hidden" id="festImageVal" value="assets/kpp-festival-editorial.png">
+            </div>
+
+            <div class="showcase-card-admin">
+              <h3>Festival Text &amp; Button</h3>
+              <label>Kicker / Festival Badge
+                <input id="festBadgeVal" value="FESTIVAL EDIT · AUSPICIOUS CELEBRATIONS" required style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+              </label>
+              <label>Heading Title *
+                <input id="festTitleVal" value="A beginning wrapped in tradition." required style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+              </label>
+              <label>Festival Description
+                <textarea id="festDescVal" rows="3" required style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px"></textarea>
+              </label>
+              <label>Button Label
+                <input id="festBtnTextVal" value="Explore Festive Edit →" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+              </label>
+              <label>Button Link
+                <input id="festBtnLinkVal" value="collection.html?category=Bridal+silks" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+              </label>
+            </div>
+          </div>
+
+          <!-- 5. Offers Section (Requirement 4) -->
+          <h3 class="console-section-title">
+            <span>Offers Section &middot; "For the forever moments"</span>
+            <span class="slot-pill" id="offersStatusBadge">OFF</span>
+          </h3>
+          <p class="console-section-desc">Turn the Offers Section ON to display it directly before Kanchipuram silk saree on the homepage. Turn OFF to hide it completely (site displays standard 4 categories). Add sarees to the offers list with combined discount calculation.</p>
+          
+          <div class="showcase-card-admin" style="background:#fffcf7;border:1.5px solid #d4be9f;border-radius:6px;padding:16px;margin-bottom:24px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #eedecb;padding-bottom:12px;margin-bottom:14px">
+              <label style="display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:14px;color:var(--wine)">
+                <input type="checkbox" id="offersToggleVal" style="width:20px;height:20px;accent-color:var(--wine)">
+                <span>Enable Offers Section (Displays directly before Kanchipuram silks)</span>
+              </label>
+              <span id="offersActiveStatusText" style="font-size:12px;font-weight:700;color:#c0392b;padding:4px 10px;background:#fde8e8;border-radius:12px">OFF &mdash; Hidden on Site</span>
+            </div>
+
+            <div class="showcase-grid-2" style="margin-bottom:14px">
+              <div>
+                <label>Offer Section Name
+                  <input id="offersNameVal" value="Special Offers" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+                </label>
+                <label style="margin-top:8px">Offer Subtitle / Tagline
+                  <input id="offersSubtitleVal" value="Curated discounts on pure handlooms" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+                </label>
+                <label style="margin-top:8px">Offer Card Image Path / URL
+                  <input id="offersImageVal" value="assets/kpp-banarasi-edit.jpg" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+                </label>
+                <div class="upload-box" style="margin-top:6px">
+                  <label class="upload-btn-label">
+                    <span>Upload Offer Card Image</span>
+                    <input type="file" accept="image/*" id="offersImageUpload">
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label>Offer Card Preview</label>
+                <img id="offersImagePreview" class="showcase-preview-thumb" style="height:150px;object-fit:cover" src="../kpp-silks-site/assets/kpp-banarasi-edit.jpg" alt="Offers">
+                <label style="margin-top:8px">Default Offer Discount (%)
+                  <input type="number" id="offersDefaultDiscountVal" min="1" max="90" value="30" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+                </label>
+              </div>
+            </div>
+
+            <!-- Offers Sarees List CRUD -->
+            <div style="border-top:1px dashed #d8c8b6;padding-top:14px;margin-top:10px">
+              <strong style="color:var(--wine);font-size:13px;display:block;margin-bottom:8px">Sarees in the Special Offers List:</strong>
+              <div class="showcase-add-bar" style="margin-bottom:12px">
+                <select id="offersAddSelect" class="select-picker" style="flex:1;min-width:220px"></select>
+                <input type="number" id="offersAddDiscount" placeholder="Offer Disc %" value="30" min="1" max="90" style="width:115px;padding:8px;border:1px solid #d9cec0;border-radius:4px" title="Extra offer discount % added to real discount">
+                <button type="button" class="admin-button" id="offersAddBtn">+ Add to Offers</button>
+              </div>
+              <div id="offersItemsList" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </div>
+
+          <!-- 6. "For the forever moments" Categories (4 Categories) -->
+          <h3 class="console-section-title">6. Category Grid &middot; "For the forever moments" (4 Categories)</h3>
+          <p class="console-section-desc">Change the background image and tagline for the 4 weave categories (Kanchipuram, Bridal, Cotton, Soft silks) on the homepage.</p>
+          <div class="showcase-grid-3" id="categoryCardsContainer"></div>
+
+          <!-- 6. Craft Section Video -->
+          <h3 class="console-section-title">6. Craft Section &middot; "Made slowly. Worn for a lifetime."</h3>
+          <p class="console-section-desc">Manage the craft story headline, video, and poster.</p>
+          <div class="showcase-grid-2">
+            <div class="showcase-card-admin">
+              <h3>Right-Hand Craft Video Poster</h3>
+              <img id="craftPosterPreview" class="showcase-preview-thumb" src="../kpp-silks-site/assets/kpp-legacy-duo.png" alt="Craft Video Poster">
+              <div class="upload-box">
+                <label class="upload-btn-label">
+                  <span>Upload Video Poster</span>
+                  <input type="file" accept="image/*" id="craftPosterUpload">
+                </label>
+              </div>
+              <input type="hidden" id="craftPosterVal" value="assets/kpp-legacy-duo.png">
+            </div>
+
+            <div class="showcase-card-admin">
+              <h3>Craft Video Source &amp; Copy</h3>
+              <label>Video URL or Asset Path
+                <input id="craftVideoSrcVal" value="assets/kpp-intro-film-16.mp4" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+              </label>
+              <div class="upload-box">
+                <label class="upload-btn-label">
+                  <span>Upload Craft MP4 Video (up to 20MB)</span>
+                  <input type="file" accept="video/mp4" id="craftVideoUpload">
+                </label>
+              </div>
+              <label>Headline Title
+                <input id="craftTitleVal" value="Made slowly. Worn for a lifetime." style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px">
+              </label>
+              <label>Story Description
+                <textarea id="craftDescVal" rows="3" style="width:100%;padding:9px;border:1px solid #d9cec0;border-radius:4px"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <!-- 7. Custom Colour Swatches Manager -->
+          <h3 class="console-section-title">7. Custom Colour Swatches (Storefront Colour Filter)</h3>
+          <p class="console-section-desc">Add or remove custom saree color swatches. Colors immediately sync to the storefront collection filters and the upload color dropdown.</p>
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;background:#faf6f0;padding:12px;border:1px dashed #d8c6b2;border-radius:6px">
+            <input type="text" id="consoleNewColorName" placeholder="New colour name (e.g. Peacock Blue)" style="padding:8px 12px;border:1px solid #d9cec0;border-radius:4px;font-size:13px;width:240px">
+            <input type="color" id="consoleNewColorHex" value="#8b3154" style="height:36px;width:44px;padding:2px;border:1px solid #d9cec0;border-radius:4px;cursor:pointer" title="Pick colour shade">
+            <button type="button" class="admin-button" id="consoleAddColorBtn" style="padding:8px 16px;font-size:12px">+ Add Colour Swatch</button>
+          </div>
+          <div class="custom-colors-chips" id="consoleCustomColorsList"></div>
+
+          <!-- Sticky Bottom Actions -->
+          <div class="console-actions-bar">
+            <div>
+              <strong>Live Database Sync:</strong> Saving pushes updates immediately to Supabase &amp; all live storefront visitors.
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="admin-button secondary" type="button" id="resetDefaultsBtn">Reset Texts/Media to Defaults</button>
+              <button class="admin-button" type="submit" id="saveSiteConsoleBtn" style="padding:12px 28px;font-size:13px">Save All Site Console Edits</button>
+            </div>
+          </div>
+        </form>
+        <div class="admin-status" id="siteConsoleStatus" role="status" style="margin-top:16px"></div>
+      </section>
+
+      <!-- Panel 3: Customer Orders -->
+      <section class="admin-card hide" id="ordersPanel">
+        <h2>Customer orders</h2>
+        <p>View delivery details and update each order's fulfilment status.</p>
+        <div class="admin-status" id="ordersStatus"></div>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Order</th><th>Date</th><th>Customer</th><th>Delivery</th><th>Total</th><th>Status</th></tr>
+            </thead>
+            <tbody id="adminOrderRows">
+              <tr><td colspan="6">Loading customer orders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Panel 4: Invoices -->
+      <section class="admin-card hide" id="invoicePanel">
+        <h2>Invoice archive</h2>
+        <p>Search archived bills from Supabase and open the invoice workspace to generate new GST bills.</p>
+        <div class="invoice-tools">
+          <a href="invoice.html">Open invoice workspace &rarr;</a>
+          <label>Search bills <input id="invoiceSearch" type="search" placeholder="Bill no., customer or date"></label>
+        </div>
+        <div class="admin-status" id="invoiceStatus" role="status"></div>
+        <div class="table-scroll">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Bill no.</th><th>Date</th><th>Customer</th><th>Total</th><th>Keep until</th><th>Source</th></tr>
+            </thead>
+            <tbody id="invoiceRows">
+              <tr><td colspan="6">Loading invoices...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const status = (el, msg) => { if (el) el.textContent = msg; };
+    const safeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+    const money = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Number(n || 0));
+
+    const ESSENTIAL_COLORS = [
+      ['Red', '#b72632'], ['Crimson', '#9e1b32'], ['Maroon', '#6d1026'], ['Wine', '#541e29'],
+      ['Pink', '#cf7d9b'], ['Rose', '#c87888'], ['Magenta', '#a82068'], ['Orange', '#da762d'],
+      ['Coral', '#e06855'], ['Peach', '#efb296'], ['Yellow', '#d4b400'], ['Mustard', '#c39318'],
+      ['Gold', '#b18b52'], ['Green', '#39704d'], ['Emerald', '#1e6b4a'], ['Olive', '#6b7a59'],
+      ['Mint', '#8ec5a8'], ['Teal', '#348b8b'], ['Peacock Blue', '#1e6478'], ['Blue', '#4365a0'],
+      ['Royal Blue', '#24468e'], ['Navy', '#273657'], ['Sky Blue', '#7aa9cf'], ['Purple', '#8060a0'],
+      ['Lavender', '#a78ec3'], ['Brown', '#80533e'], ['Bronze', '#8c5a32'], ['Beige', '#d9c7a7'],
+      ['Cream', '#f3ebd9'], ['Ivory', '#f8f3e9'], ['Black', '#282422'], ['Grey', '#7f7d79'],
+      ['Silver', '#c0c2c9'], ['White', '#ffffff']
+    ];
+
+    const DEFAULT_SITE_CONFIG = {
+      hero: {
+        videoSrc: 'assets/kpp-intro-film-16.mp4',
+        poster: 'assets/kpp-hero-temple.jpg'
+      },
+      festival: {
+        badge: 'FESTIVAL EDIT · AUSPICIOUS CELEBRATIONS',
+        title: 'A beginning wrapped in tradition.',
+        description: 'Embrace the auspicious festival spirit with handwoven KPP silks. Masterfully woven on wooden pit looms with pure Silk Mark certified mulberry yarns and real gold-tested zari, honoring our century-old handloom heritage.',
+        image: 'assets/kpp-festival-editorial.png',
+        buttonText: 'Explore Festive Edit →',
+        buttonLink: 'collection.html?category=Bridal+silks'
+      },
+      handloomSection: {
+        kicker: 'Pure Handlooms · Linen & Soft Silks',
+        title: 'Handwoven Linen & Soft Silk Sarees'
+      },
+      categories: [
+        { name: 'Kanchipuram silk saree', subtitle: 'Heirloom Korvai Masterpiece', image: 'assets/story-kanchipuram.png', link: 'collection.html?category=Kanchipuram+silk+saree' },
+        { name: 'Bridal silks', subtitle: 'Made for eternal vows', image: 'assets/kpp-festival-editorial.png', link: 'collection.html?category=Bridal+silks' },
+        { name: 'Cotton sarees', subtitle: 'Everyday elegance, every thread', image: 'assets/kpp-banarasi-edit.jpg', link: 'collection.html?category=Cotton+sarees' },
+        { name: 'Soft silks', subtitle: 'Light as a lovely thought', image: 'assets/kpp-modern-sarees.jpg', link: 'collection.html?category=Soft+silks' }
+      ],
+      offers: {
+        enabled: false,
+        name: 'Special Offers',
+        subtitle: 'Curated discounts on pure handlooms',
+        image: 'assets/kpp-banarasi-edit.jpg',
+        link: 'collection.html?offers=true',
+        defaultDiscount: 30,
+        items: []
+      },
+      craft: {
+        title: 'Made slowly.\nWorn for a lifetime.',
+        description: 'There is a sacred rhythm to the handloom: the steady click-clack of the wooden shuttle, the gentle tension of silk threads, and the unbroken legacy of master weavers who have perfected their art over generations.',
+        videoSrc: 'assets/kpp-intro-film-16.mp4',
+        poster: 'assets/kpp-legacy-duo.png'
+      }
+    };
+
+    let client = null;
+    let currentUser = null;
+    let adminRole = '';
+    let catalogProducts = [];
+    let customColors = [];
+    let activeSiteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+    let archivedInvoices = [];
+    let migrationReady = true;
+
+    try {
+      if (window.KPP_SUPABASE && window.supabase) {
+        client = window.supabase.createClient(KPP_SUPABASE.url, KPP_SUPABASE.anonKey);
+      }
+    } catch (e) {
+      console.warn('Supabase initialization failed:', e);
+    }
+
+    const STOREFRONT_BASE = (window.location.port === '5501')
+      ? `${window.location.protocol}//${window.location.hostname}:5500/`
+      : '../kpp-silks-site/';
+
+    document.querySelectorAll('[data-store-href]').forEach(el => {
+      el.setAttribute('href', STOREFRONT_BASE + el.getAttribute('data-store-href'));
+    });
+
+    function resolveImgSrc(path) {
+      if (!path) return STOREFRONT_BASE + 'assets/edit-one-model.png';
+      if (path.startsWith('data:') || path.startsWith('http://') || path.startsWith('https://')) return path;
+      return STOREFRONT_BASE + path.replace(/^\/+/, '');
+    }
+
+    function broadcastSync(type, payload = {}) {
+      try {
+        const bc = new BroadcastChannel('kpp_sync_channel');
+        bc.postMessage({ type, ...payload });
+        bc.close();
+      } catch (e) {}
+    }
+
+    // Compress image into JPEG Blob for reliable Supabase Storage upload
+    function compressImageToBlob(file, maxWidth = 1100, quality = 0.82) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob(blob => resolve(blob || file), 'image/jpeg', quality);
+          };
+          img.onerror = () => resolve(file);
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadMediaToBucket(file, folder = 'site-console') {
+      if (!client) throw new Error('Supabase client not initialized.');
+      const isVideo = String(file.type || '').startsWith('video/');
+      const uploadBody = isVideo ? file : await compressImageToBlob(file);
+      const ext = isVideo ? 'mp4' : 'jpg';
+      const safeName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 40) || 'media';
+      const path = `${folder}/${Date.now()}-${safeName}.${ext}`;
+
+      const { error } = await client.storage
+        .from('kpp-product-media')
+        .upload(path, uploadBody, {
+          upsert: true,
+          contentType: isVideo ? 'video/mp4' : 'image/jpeg'
+        });
+
+      if (error) throw new Error(error.message || 'Media upload failed');
+      return client.storage.from('kpp-product-media').getPublicUrl(path).data.publicUrl;
+    }
+
+    // -------------------------------------------------------------
+    // 1. Admin Auth & Verification against public.kpp_admin_members
+    // -------------------------------------------------------------
+    const KNOWN_ADMIN_EMAILS = ['kalaivanan28901@gmail.com', 'moganjana711@gmail.com'];
+
+    async function verifyAndEnterAdmin(sessionUser) {
+      if (!client || !sessionUser) return false;
+      const userEmail = String(sessionUser.email || '').toLowerCase().trim();
+      let role = null;
+
+      try {
+        const { data: member, error } = await client
+          .from('kpp_admin_members')
+          .select('role,email')
+          .eq('user_id', sessionUser.id)
+          .maybeSingle();
+
+        if (member?.role && ['owner', 'admin', 'staff'].includes(member.role)) {
+          role = member.role;
+        }
+      } catch (err) {
+        console.warn('Admin member verification error:', err);
+      }
+
+      // Fallback for designated store owner accounts if member record isn't attached yet
+      if (!role && KNOWN_ADMIN_EMAILS.includes(userEmail)) {
+        role = 'owner';
+        // Auto-register membership in database if possible
+        client.from('kpp_admin_members').insert({
+          user_id: sessionUser.id,
+          email: sessionUser.email,
+          role: 'owner'
+        }).then(() => {}).catch(() => {});
+      }
+
+      if (!role) {
+        await client.auth.signOut().catch(() => {});
+        const notice = $('#adminSecureNotice');
+        if (notice) {
+          notice.classList.remove('hide');
+          notice.innerHTML = `Account <strong>${safeHtml(sessionUser.email)}</strong> is signed in to Supabase, but is not authorized in <code>kpp_admin_members</code>.<br><br>To grant access, run the SQL in <code>kpp-silks-site/supabase/admin-attach.sql</code> inside your Supabase SQL Editor.`;
+        }
+        status($('#loginStatus'), 'Access denied: not an authorized KPP admin member.');
+        return false;
+      }
+
+      $('#adminSecureNotice')?.classList.add('hide');
+      currentUser = sessionUser;
+      adminRole = role;
+      $('#loginCard').classList.add('hide');
+      $('#adminApp').classList.remove('hide');
+      $('#adminEmail').textContent = `${sessionUser.email} · Role: ${role.toUpperCase()} · Live Supabase Synced`;
+
+      await refreshEverything();
+      return true;
+    }
+
+    // Toggle Password Visibility
+    const togglePwBtn = $('#togglePasswordBtn');
+    if (togglePwBtn) {
+      togglePwBtn.onclick = () => {
+        const input = $('#loginPasswordInput');
+        if (!input) return;
+        if (input.type === 'password') {
+          input.type = 'text';
+          togglePwBtn.textContent = 'HIDE';
+        } else {
+          input.type = 'password';
+          togglePwBtn.textContent = 'SHOW';
+        }
+      };
+    }
+
+    // Forgot Password Flow
+    const forgotPwBtn = $('#forgotPasswordBtn');
+    if (forgotPwBtn) {
+      forgotPwBtn.onclick = async () => {
+        const email = String($('#loginEmailInput')?.value || '').trim();
+        if (!email) {
+          status($('#loginStatus'), 'Please enter your Admin Email above first, then click Forgot password.');
+          return;
+        }
+        if (!client?.auth) {
+          status($('#loginStatus'), 'Supabase client not initialized.');
+          return;
+        }
+        status($('#loginStatus'), `Sending password reset link to ${email}...`);
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.href
+        });
+        if (error) {
+          status($('#loginStatus'), `Password reset error: ${error.message}`);
+        } else {
+          status($('#loginStatus'), `Password reset email sent to ${email}! Check your inbox/spam folder.`);
+        }
+      };
+    }
+
+    $('#loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!client?.auth) {
+        status($('#loginStatus'), 'Supabase connection unavailable. Check your internet connection.');
+        return;
+      }
+      const btn = $('#loginSubmitBtn');
+      const f = new FormData(e.target);
+      const email = String(f.get('email') || '').trim();
+      const password = String(f.get('password') || '');
+      if (btn) btn.disabled = true;
+      status($('#loginStatus'), 'Authenticating with Supabase...');
+
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (btn) btn.disabled = false;
+
+      if (error || !data?.user) {
+        let msg = error?.message || 'Invalid credentials.';
+        if (msg.toLowerCase().includes('invalid login credentials')) {
+          msg = 'Invalid email or password. Please verify your Supabase credentials or use "Forgot password?".';
+        }
+        status($('#loginStatus'), `Sign in failed: ${msg}`);
+        return;
+      }
+
+      status($('#loginStatus'), 'Verifying KPP admin permissions...');
+      await verifyAndEnterAdmin(data.user);
+    };
+
+    $('#signOut').onclick = async () => {
+      if (client?.auth) await client.auth.signOut().catch(() => {});
+      location.reload();
+    };
+
+    $('#refreshAllAdminBtn').onclick = async () => {
+      $('#refreshAllAdminBtn').textContent = 'Syncing...';
+      await refreshEverything();
+      $('#refreshAllAdminBtn').textContent = 'Sync DB';
+    };
+
+    // Paint catalog immediately from local cache or public Supabase read
+    loadCatalogProducts();
+
+    if (client?.auth) {
+      client.auth.getSession().then(({ data }) => {
+        if (data?.session?.user) {
+          verifyAndEnterAdmin(data.session.user);
+        } else {
+          loadSiteConfigFromDb();
+        }
+      }).catch(err => {
+        console.error('getSession error:', err);
+        loadSiteConfigFromDb();
+      });
+    } else {
+      loadSiteConfigFromDb();
+    }
+
+    // -------------------------------------------------------------
+    // 2. Load All DB State (Products, Site Config, Custom Colors)
+    // -------------------------------------------------------------
+    function getNextAutoSku() {
+      let maxNum = 0;
+      const existingSet = new Set();
+      catalogProducts.forEach(p => {
+        const raw = String(p?.sku ?? '').trim();
+        if (raw) existingSet.add(raw);
+        if (/^\d+$/.test(raw)) {
+          const n = Number(raw);
+          if (Number.isSafeInteger(n) && n > maxNum) maxNum = n;
+        }
+      });
+      let next = maxNum + 1;
+      if (next < 1) next = 1;
+      while (existingSet.has(String(next))) next += 1;
+      return String(next);
+    }
+
+    function refreshNextSkuField() {
+      const editingId = $('#editingProductId')?.value;
+      if (editingId) return;
+      const nextSku = getNextAutoSku();
+      const skuInput = $('#productSkuInput');
+      const badge = $('#skuAutoBadge');
+      if (skuInput) skuInput.value = nextSku;
+      if (badge) badge.textContent = `Auto #${nextSku}`;
+    }
+    refreshNextSkuField();
+
+    const SAREE_TYPE_CATEGORIES = {
+      'Silk Saree': ['Kanchipuram silk saree', 'Bridal silks'],
+      'Normal Saree': ['Cotton sarees', 'Soft silks']
+    };
+
+    function syncCategoryAndSareeType(changed = 'saree_type', preferredCat = '') {
+      const typeSelect = $('#productSareeType');
+      const catSelect = $('#productCategory');
+      if (!typeSelect || !catSelect) return;
+
+      if (changed === 'category') {
+        const cat = catSelect.value;
+        if (cat === 'Cotton sarees' || cat === 'Soft silks' || cat.toLowerCase().includes('cotton') || cat.toLowerCase().includes('soft')) {
+          typeSelect.value = 'Normal Saree';
+        } else {
+          typeSelect.value = 'Silk Saree';
+        }
+      } else if (changed === 'saree_type') {
+        const type = typeSelect.value;
+        const currentCat = catSelect.value;
+        if (type === 'Silk Saree') {
+          if (!['Kanchipuram silk saree', 'Bridal silks'].includes(currentCat)) {
+            catSelect.value = (preferredCat && ['Kanchipuram silk saree', 'Bridal silks'].includes(preferredCat))
+              ? preferredCat
+              : 'Kanchipuram silk saree';
+          }
+        } else {
+          if (!['Cotton sarees', 'Soft silks'].includes(currentCat)) {
+            catSelect.value = (preferredCat && ['Cotton sarees', 'Soft silks'].includes(preferredCat))
+              ? preferredCat
+              : 'Cotton sarees';
+          }
+        }
+      } else if (preferredCat) {
+        catSelect.value = preferredCat;
+        syncCategoryAndSareeType('category');
+      }
+    }
+
+    function updateCategoryDropdownForSareeType(preferredCat = '') {
+      syncCategoryAndSareeType('saree_type', preferredCat);
+    }
+
+    $('#productSareeType').onchange = () => syncCategoryAndSareeType('saree_type');
+    $('#productCategory').onchange = () => syncCategoryAndSareeType('category');
+
+    async function refreshEverything() {
+      try {
+        await loadSiteConfigFromDb();
+      } catch (err) {
+        console.error('loadSiteConfigFromDb failed:', err);
+      }
+      try {
+        await loadCatalogProducts();
+      } catch (err) {
+        console.error('loadCatalogProducts failed:', err);
+      }
+      try { updateCategoryDropdownForSareeType(); } catch (e) { console.error(e); }
+      try { populateColorDropdown(); } catch (e) { console.error('populateColorDropdown failed:', e); }
+      try { refreshNextSkuField(); } catch (e) { console.error('refreshNextSkuField failed:', e); }
+      try { updateShowcaseCheckboxesState(); } catch (e) { console.error('updateShowcaseCheckboxesState failed:', e); }
+      try { renderCatalogManager(); } catch (e) { console.error('renderCatalogManager failed:', e); }
+      try { renderSiteConsoleShowcaseLists(); } catch (e) { console.error('renderSiteConsoleShowcaseLists failed:', e); }
+      try { renderDedicatedCategoriesManager(); } catch (e) { console.error('renderDedicatedCategoriesManager failed:', e); }
+      try { populateSiteConsoleForm(); } catch (e) { console.error('populateSiteConsoleForm failed:', e); }
+    }
+
+    async function loadSiteConfigFromDb() {
+      if (!client) return;
+      const { data, error } = await client
+        .from('kpp_site_config')
+        .select('config,custom_colors')
+        .eq('id', 'main')
+        .maybeSingle();
+
+      if (error) {
+        migrationReady = false;
+        $('#schemaMigrationBanner')?.classList.remove('hide');
+        return;
+      }
+
+      migrationReady = true;
+      $('#schemaMigrationBanner')?.classList.add('hide');
+
+      activeSiteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+      if (data?.config && typeof data.config === 'object') {
+        const src = data.config;
+        if (src.hero) Object.assign(activeSiteConfig.hero, src.hero);
+        if (src.festival) Object.assign(activeSiteConfig.festival, src.festival);
+        if (src.handloomSection) Object.assign(activeSiteConfig.handloomSection, src.handloomSection);
+        
+        // Strict category cleanup: Filter out Paithani and Linen Saree, rename Banarasi -> Cotton sarees
+        if (Array.isArray(src.categories) && src.categories.length) {
+          const cleanCats = src.categories
+            .filter(c => {
+              const n = String(c?.name || '').toLowerCase();
+              return !n.includes('paithani') && !n.includes('linen');
+            })
+            .map(c => {
+              const n = String(c?.name || '').toLowerCase();
+              if (n.includes('banaras')) {
+                return {
+                  ...c,
+                  name: 'Cotton sarees',
+                  subtitle: c.subtitle === 'Poetry in every thread' ? 'Everyday elegance, every thread' : (c.subtitle || 'Everyday elegance, every thread'),
+                  link: 'collection.html?category=Cotton+sarees'
+                };
+              }
+              return c;
+            });
+
+          const canon = DEFAULT_SITE_CONFIG.categories;
+          activeSiteConfig.categories = canon.map(def => {
+            const found = cleanCats.find(c => String(c?.name || '').toLowerCase() === def.name.toLowerCase());
+            return found ? { ...def, ...found, name: def.name } : def;
+          });
+
+          // Auto-persist the cleaned 4 categories to Supabase if legacy categories existed
+          if (cleanCats.length !== src.categories.length || src.categories.some(c => String(c.name).toLowerCase().includes('banaras'))) {
+            if (client && migrationReady) {
+              try {
+                await client.from('kpp_site_config').upsert({
+                  id: 'main',
+                  config: activeSiteConfig,
+                  updated_at: new Date().toISOString()
+                });
+              } catch (e) {
+                console.warn('Could not auto-persist site config:', e);
+              }
+            }
+          }
+        }
+
+        if (src.offers) Object.assign(activeSiteConfig.offers, src.offers);
+        if (src.craft) Object.assign(activeSiteConfig.craft, src.craft);
+      }
+
+      customColors = Array.isArray(data?.custom_colors) ? data.custom_colors : [];
+      try {
+        localStorage.setItem('kpp-site-console-config', JSON.stringify(activeSiteConfig));
+        localStorage.setItem('kpp-custom-colors', JSON.stringify(customColors));
+      } catch (e) {}
+    }
+
+    async function loadCatalogProducts() {
+      // Paint from local cache first if available
+      try {
+        const cached = JSON.parse(localStorage.getItem('kpp-cached-products') || '[]');
+        if (Array.isArray(cached) && cached.length && !catalogProducts.length) {
+          catalogProducts = cached;
+          const countEl = $('#catalogTotalCount');
+          if (countEl) countEl.textContent = catalogProducts.length;
+          renderCatalogManager();
+        }
+      } catch (e) {}
+
+      if (!client) return;
+      try {
+        const { data, error } = await client
+          .from('kpp_products')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.warn('Could not load catalog from Supabase:', error);
+          status($('#productStatus'), `Could not load catalog: ${error.message}`);
+          return;
+        }
+        catalogProducts = Array.isArray(data) ? data : [];
+        try { localStorage.setItem('kpp-cached-products', JSON.stringify(catalogProducts)); } catch (e) {}
+        const countEl = $('#catalogTotalCount');
+        if (countEl) countEl.textContent = catalogProducts.length;
+        refreshNextSkuField();
+        renderCatalogManager();
+      } catch (err) {
+        console.error('loadCatalogProducts exception:', err);
+      }
+    }
+
+    async function persistCustomColorsToDb() {
+      try { localStorage.setItem('kpp-custom-colors', JSON.stringify(customColors)); } catch (e) {}
+      if (!client) throw new Error('Supabase client unavailable.');
+      if (!migrationReady) throw new Error('Run SQL migration (kpp_site_config) first for global storefront sync.');
+      const { error } = await client
+        .from('kpp_site_config')
+        .upsert({
+          id: 'main',
+          config: activeSiteConfig,
+          custom_colors: customColors,
+          updated_at: new Date().toISOString(),
+          updated_by: currentUser?.id || null
+        }, { onConflict: 'id' });
+      if (error) throw new Error(error.message);
+      broadcastSync('SITE_CONSOLE_UPDATED');
+    }
+
+    // -------------------------------------------------------------
+    // 3. Pricing Auto-Calculation (MRP + Discount % -> Selling Price)
+    // -------------------------------------------------------------
+    function updatePricingCalculation() {
+      const mrp = Math.max(0, Number($('#productMrpInput').value || 0));
+      let disc = Number($('#productDiscountInput').value || 0);
+      if (!Number.isFinite(disc) || disc < 0) disc = 0;
+      if (disc > 99) disc = 99;
+      const selling = mrp > 0 ? Math.round(mrp * (1 - disc / 100)) : 0;
+      $('#productSellingInput').value = selling;
+
+      const previewEl = $('#mrpPreviewHtml');
+      if (!previewEl) return;
+      if (mrp > selling && disc > 0) {
+        const savings = mrp - selling;
+        const pctStr = Number.isInteger(disc) ? disc : disc.toFixed(1).replace(/\.0$/, '');
+        previewEl.innerHTML = `
+          <strong class="kpp-price-selling">${money(selling)}</strong>
+          <del class="kpp-price-mrp">${money(mrp)}</del>
+          <span class="kpp-price-off">${pctStr}% OFF &middot; Save ${money(savings)}</span>
+        `;
+      } else {
+        previewEl.innerHTML = `<strong class="kpp-price-selling">${money(selling)}</strong>`;
+      }
+    }
+    $('#productMrpInput').addEventListener('input', updatePricingCalculation);
+    $('#productDiscountInput').addEventListener('input', updatePricingCalculation);
+    updatePricingCalculation();
+
+    // -------------------------------------------------------------
+    // 4. Colour Dropdown + Conditional "+ Create new color" Swatch
+    // -------------------------------------------------------------
+    function getAllAvailableColors() {
+      const map = new Map();
+      ESSENTIAL_COLORS.forEach(([name, hex]) => map.set(name.toLowerCase(), { name, hex }));
+      customColors.forEach(c => {
+        const name = Array.isArray(c) ? c[0] : c?.name;
+        const hex = Array.isArray(c) ? c[1] : c?.hex;
+        if (name) map.set(name.toLowerCase(), { name: name.trim(), hex: hex || '#8b3154' });
+      });
+      return [...map.values()];
+    }
+
+    function populateColorDropdown(preferredColorName = '') {
+      const select = $('#productColorSelect');
+      if (!select) return;
+      const colors = getAllAvailableColors();
+      const targetName = preferredColorName || $('#productColorNameHidden').value || colors[0]?.name || 'Red';
+
+      select.innerHTML = colors.map(c => `
+        <option value="${safeHtml(c.name)}" data-hex="${safeHtml(c.hex)}">${safeHtml(c.name)}</option>
+      `).join('') + `<option value="__CREATE_NEW__">+ Create new color</option>`;
+
+      const matched = colors.find(c => c.name.toLowerCase() === String(targetName).toLowerCase());
+      if (matched) {
+        select.value = matched.name;
+      } else if (preferredColorName) {
+        // Add temporary option for a product color not yet in palette
+        const hex = $('#productColorHexHidden').value || '#8b3154';
+        const opt = document.createElement('option');
+        opt.value = preferredColorName;
+        opt.dataset.hex = hex;
+        opt.textContent = preferredColorName;
+        select.insertBefore(opt, select.lastElementChild);
+        select.value = preferredColorName;
+      }
+      syncSelectedColorState();
+    }
+
+    function syncSelectedColorState() {
+      const select = $('#productColorSelect');
+      const createBox = $('#createNewColorBox');
+      const dot = $('#selectedColorPreviewDot');
+      const val = select.value;
+
+      if (val === '__CREATE_NEW__') {
+        createBox.classList.remove('hide');
+        dot.style.background = $('#newColorHexInput').value || '#8b3154';
+        $('#newColorNameInput').focus();
+      } else {
+        createBox.classList.add('hide');
+        const chosenOpt = select.options[select.selectedIndex];
+        const hex = chosenOpt?.dataset?.hex || '#8b3154';
+        $('#productColorNameHidden').value = val;
+        $('#productColorHexHidden').value = hex;
+        dot.style.background = hex;
+      }
+    }
+
+    $('#productColorSelect').onchange = syncSelectedColorState;
+    $('#newColorHexInput').addEventListener('input', () => {
+      if ($('#productColorSelect').value === '__CREATE_NEW__') {
+        $('#selectedColorPreviewDot').style.background = $('#newColorHexInput').value;
+      }
+    });
+
+    async function addCustomColorFromSwatchBox() {
+      const name = $('#newColorNameInput').value.trim();
+      const hex = $('#newColorHexInput').value || '#8b3154';
+      if (!name) {
+        alert('Please type a name for the new colour.');
+        $('#newColorNameInput').focus();
+        return null;
+      }
+
+      customColors = customColors.filter(c => {
+        const existingName = Array.isArray(c) ? c[0] : c?.name;
+        return String(existingName || '').toLowerCase() !== name.toLowerCase();
+      });
+      customColors.push({ name, hex });
+
+      try {
+        await persistCustomColorsToDb();
+      } catch (err) {
+        status($('#productStatus'), `Saved colour locally (run SQL migration for global storefront sync): ${err.message}`);
+      }
+
+      populateColorDropdown(name);
+      $('#newColorNameInput').value = '';
+      $('#createNewColorBox').classList.add('hide');
+      renderCustomColorsManager();
+      return { name, hex };
+    }
+
+    $('#btnAddCustomColor').onclick = async () => {
+      const btn = $('#btnAddCustomColor');
+      btn.disabled = true;
+      const added = await addCustomColorFromSwatchBox();
+      btn.disabled = false;
+      if (added) {
+        status($('#productStatus'), `Colour "${added.name}" added to swatch palette & live site filters!`);
+      }
+    };
+
+    $('#consoleAddColorBtn')?.addEventListener('click', async () => {
+      const name = $('#consoleNewColorName')?.value.trim();
+      const hex = $('#consoleNewColorHex')?.value || '#8b3154';
+      if (!name) {
+        alert('Please enter a colour name (e.g. Peacock Blue).');
+        return;
+      }
+      customColors = customColors.filter(c => {
+        const existingName = Array.isArray(c) ? c[0] : c?.name;
+        return String(existingName || '').toLowerCase() !== name.toLowerCase();
+      });
+      customColors.push({ name, hex });
+      try {
+        await persistCustomColorsToDb();
+        status($('#siteConsoleStatus'), `Colour swatch "${name}" added and synced to database!`);
+      } catch (err) {
+        status($('#siteConsoleStatus'), `Saved locally: ${err.message}`);
+      }
+      if ($('#consoleNewColorName')) $('#consoleNewColorName').value = '';
+      populateColorDropdown();
+      renderCustomColorsManager();
+    });
+
+    // -------------------------------------------------------------
+    // 5. Max-8 Showcase Checkboxes + Validation
+    // -------------------------------------------------------------
+    function updateShowcaseCheckboxesState() {
+      const editingId = $('#editingProductId').value;
+      const editingProduct = catalogProducts.find(p => p.id === editingId);
+
+      const top8List = catalogProducts.filter(p => p.show_in_top8);
+      const hand8List = catalogProducts.filter(p => p.show_in_handloom8);
+
+      const top8Count = top8List.length;
+      const hand8Count = hand8List.length;
+
+      const chkTop8 = $('#chkTop8');
+      const chkHand8 = $('#chkHandloom8');
+      const topBadge = $('#top8SlotsBadge');
+      const handBadge = $('#handloom8SlotsBadge');
+
+      const editingIsInTop8 = Boolean(editingProduct?.show_in_top8);
+      const topFull = top8Count >= 8 && !editingIsInTop8;
+      chkTop8.disabled = topFull;
+      if (topFull) chkTop8.checked = false;
+      $('#lblChkTop8').classList.toggle('is-disabled', topFull);
+      topBadge.textContent = topFull ? `8/8 full` : `${top8Count}/8 used`;
+      topBadge.classList.toggle('is-full', topFull);
+
+      const editingIsInHand8 = Boolean(editingProduct?.show_in_handloom8);
+      const handFull = hand8Count >= 8 && !editingIsInHand8;
+      chkHand8.disabled = handFull;
+      if (handFull) chkHand8.checked = false;
+      $('#lblChkHandloom8').classList.toggle('is-disabled', handFull);
+      handBadge.textContent = handFull ? `8/8 full` : `${hand8Count}/8 used`;
+      handBadge.classList.toggle('is-full', handFull);
+    }
+
+    // -------------------------------------------------------------
+    // 6. Auto-Fill Helpers & Upload / Edit Saree Handlers
+    // -------------------------------------------------------------
+    $('#aboutSareeSelect').onchange = (e) => {
+      if (e.target.value) $('#aboutSareeText').value = e.target.value;
+    };
+    $('#productNotesSelect').onchange = (e) => {
+      if (e.target.value) $('#productNotesText').value = e.target.value;
+    };
+
+    function resetProductFormToNew() {
+      $('#editingProductId').value = '';
+      $('#productFormHeading').textContent = 'Upload a Saree';
+      $('#saveProductBtn').textContent = 'Save Saree to Database';
+      $('#cancelEditBtn').classList.add('hide');
+      $('#editingModeBanner')?.classList.add('hide');
+      if ($('#editingBannerName')) $('#editingBannerName').textContent = '';
+      if ($('#editingBannerSku')) $('#editingBannerSku').textContent = '';
+      const photosStrip = $('#existingPhotosPreview');
+      if (photosStrip) {
+        photosStrip.innerHTML = '';
+        photosStrip.classList.add('hide');
+      }
+      if ($('#existingBlousePreview')) {
+        $('#existingBlousePreview').innerHTML = '';
+        $('#existingBlousePreview').classList.add('hide');
+      }
+      if ($('#productBlouseImageUrlHidden')) $('#productBlouseImageUrlHidden').value = '';
+      if ($('#productBlouseImageInput')) $('#productBlouseImageInput').value = '';
+      $('#productForm').reset();
+      if ($('#productOutOfStockInput')) $('#productOutOfStockInput').checked = false;
+      document.querySelectorAll('#productCollectionsGroup input[type="checkbox"]').forEach((cb, i) => {
+        cb.checked = i === 0;
+      });
+      updateCategoryDropdownForSareeType();
+      populateColorDropdown('Red');
+      updatePricingCalculation();
+      updateShowcaseCheckboxesState();
+      refreshNextSkuField();
+    }
+
+    $('#cancelEditBtn').onclick = () => resetProductFormToNew();
+    if ($('#editingBannerCancelBtn')) $('#editingBannerCancelBtn').onclick = () => resetProductFormToNew();
+
+    function startEditProduct(productId) {
+      const p = catalogProducts.find(item => item.id === productId);
+      if (!p) return;
+
+      switchAdminTab('productPanel');
+
+      $('#editingProductId').value = p.id;
+      $('#productFormHeading').textContent = `Edit Saree: ${p.name}`;
+      $('#saveProductBtn').textContent = 'Update Saree in Database';
+      $('#cancelEditBtn').classList.remove('hide');
+
+      $('#editingModeBanner')?.classList.remove('hide');
+      if ($('#editingBannerName')) $('#editingBannerName').textContent = p.name || 'Saree';
+      if ($('#editingBannerSku')) $('#editingBannerSku').textContent = p.sku ? `(SKU #${p.sku})` : '';
+
+      // Dedicated Saree Type (Silk Saree vs Normal Saree) & Category pairing
+      const pCat = String(p.category || '');
+      let deducedType = p.saree_type;
+      if (!deducedType || deducedType === 'Linen & Soft Silk Saree') {
+        if (pCat === 'Cotton sarees' || pCat === 'Soft silks' || pCat.toLowerCase().includes('cotton') || pCat.toLowerCase().includes('soft') || pCat.toLowerCase().includes('linen')) {
+          deducedType = 'Normal Saree';
+        } else {
+          deducedType = 'Silk Saree';
+        }
+      }
+      $('#productSareeType').value = deducedType;
+      syncCategoryAndSareeType(null, pCat || (deducedType === 'Silk Saree' ? 'Kanchipuram silk saree' : 'Cotton sarees'));
+
+      $('#productNameInput').value = p.name || '';
+      const existingSku = String(p.sku || '').trim() || getNextAutoSku();
+      $('#productSkuInput').value = existingSku;
+      if ($('#skuAutoBadge')) $('#skuAutoBadge').textContent = `SKU #${existingSku}`;
+
+
+      // Preview existing dedicated blouse photo
+      const existingBlouse = p.blouse_image_url || '';
+      const blouseBox = $('#existingBlousePreview');
+      if (blouseBox) {
+        if (existingBlouse) {
+          blouseBox.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px">
+              <img src="${resolveImgSrc(existingBlouse)}" style="width:48px;height:62px;object-fit:cover;border-radius:4px;border:1px solid #d4be9f">
+              <span style="font-size:12px;color:var(--wine);font-weight:600">Current Blouse Photo (Kept unless you upload a replacement)</span>
+            </div>
+          `;
+          blouseBox.classList.remove('hide');
+        } else {
+          blouseBox.innerHTML = '';
+          blouseBox.classList.add('hide');
+        }
+      }
+      if ($('#productBlouseImageUrlHidden')) $('#productBlouseImageUrlHidden').value = existingBlouse;
+      if ($('#productBlouseImageInput')) $('#productBlouseImageInput').value = '';
+
+
+      const pCols = Array.isArray(p.collections) && p.collections.length
+        ? p.collections
+        : [p.collection_name || 'Pure Handlooms'];
+      document.querySelectorAll('#productCollectionsGroup input[type="checkbox"]').forEach(cb => {
+        cb.checked = pCols.some(c => c.toLowerCase() === cb.value.toLowerCase());
+      });
+
+      const mrp = p.mrp_inr != null ? Number(p.mrp_inr) : Number(p.price_inr || 0);
+      $('#productMrpInput').value = mrp;
+      $('#productDiscountInput').value = p.discount_percent != null ? Number(p.discount_percent) : 0;
+      updatePricingCalculation();
+
+      $('#productColorHexHidden').value = p.colour_hex || '#8b3154';
+      populateColorDropdown(p.colour || 'Red');
+
+      $('#chkTop8').checked = Boolean(p.show_in_top8);
+      $('#chkHandloom8').checked = Boolean(p.show_in_handloom8);
+      updateShowcaseCheckboxesState();
+
+      $('#productMaterialInput').value = p.material || '100% Pure Mulberry Silk';
+      $('#productWeaveInput').value = p.weave || 'Traditional Handloom Korvai Pit Loom';
+      $('#productLengthInput').value = p.saree_length || '6.3 metres (including 0.8m blouse piece)';
+      $('#productBlouseInput').value = p.blouse_details || 'Included matching unstitched blouse piece with zari border';
+      $('#productStockInput').value = p.stock_count ?? 1;
+      if ($('#productOutOfStockInput')) $('#productOutOfStockInput').checked = Boolean(p.is_out_of_stock || (p.stock_count != null && Number(p.stock_count) <= 0));
+      $('#productPublishedInput').checked = p.is_published !== false;
+      $('#aboutSareeSelect').value = '';
+      $('#productNotesSelect').value = '';
+      $('#aboutSareeText').value = p.description || '';
+      $('#productNotesText').value = p.care_instructions || '';
+      $('#productImagesInput').value = '';
+
+      const existingImgs = Array.isArray(p.image_urls) && p.image_urls.length
+        ? p.image_urls
+        : (p.image_url ? [p.image_url] : []);
+      const photosStrip = $('#existingPhotosPreview');
+      if (photosStrip) {
+        if (existingImgs.length) {
+          photosStrip.innerHTML = existingImgs.map((src, idx) =>
+            `<img src="${resolveImgSrc(src)}" alt="Current photo ${idx + 1}" title="Current photo ${idx + 1} (kept unless you upload replacements)">`
+          ).join('');
+          photosStrip.classList.remove('hide');
+        } else {
+          photosStrip.innerHTML = '';
+          photosStrip.classList.add('hide');
+        }
+      }
+
+      renderCatalogManager();
+      $('#productPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    $('#productForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!client) {
+        status($('#productStatus'), 'Supabase client missing.');
+        return;
+      }
+
+      // If "+ Create new color" was open with text typed, create and select it first
+      if ($('#productColorSelect').value === '__CREATE_NEW__') {
+        const added = await addCustomColorFromSwatchBox();
+        if (!added) return;
+      }
+
+      const editingId = $('#editingProductId').value;
+      const existing = editingId ? catalogProducts.find(p => p.id === editingId) : null;
+
+      const selectedCollections = [...document.querySelectorAll('#productCollectionsGroup input[type="checkbox"]:checked')].map(cb => cb.value);
+      if (!selectedCollections.length) {
+        alert('Please tick at least one Collection checkbox.');
+        return;
+      }
+
+      const name = $('#productNameInput').value.trim();
+      let sku = existing ? (String(existing.sku || $('#productSkuInput').value || '').trim() || getNextAutoSku()) : getNextAutoSku();
+      if (!existing) $('#productSkuInput').value = sku;
+      const mrp = Math.max(0, Number($('#productMrpInput').value || 0));
+      let discountPct = Math.min(99, Math.max(0, Number($('#productDiscountInput').value || 0)));
+      const sellingPrice = Math.round(mrp * (1 - discountPct / 100));
+
+      const wantTop8 = $('#chkTop8').checked && !$('#chkTop8').disabled;
+      const wantHand8 = $('#chkHandloom8').checked && !$('#chkHandloom8').disabled;
+
+      const btn = $('#saveProductBtn');
+      btn.disabled = true;
+      status($('#productStatus'), 'Uploading saree media & saving to Supabase...');
+
+      try {
+        const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'saree';
+        const slug = existing?.slug || `${slugBase}-${Date.now().toString(36)}`;
+
+        // 1. Upload saree photos (1 to 4 photos)
+        const files = [...($('#productImagesInput').files || [])].filter(x => x.size > 0).slice(0, 4);
+        let urls = [];
+
+        if (files.length) {
+          for (const file of files) {
+            const pubUrl = await uploadMediaToBucket(file, `products/${slug}`);
+            urls.push(pubUrl);
+          }
+        } else if (existing) {
+          urls = Array.isArray(existing.image_urls) && existing.image_urls.length
+            ? existing.image_urls.filter(u => u !== existing.blouse_image_url).slice(0, 4)
+            : (existing.image_url ? [existing.image_url] : []);
+        }
+
+        // 2. Upload separate blouse photo if selected
+        const blouseFile = $('#productBlouseImageInput')?.files?.[0];
+        let blouseUrl = $('#productBlouseImageUrlHidden')?.value || existing?.blouse_image_url || '';
+        if (blouseFile && blouseFile.size > 0) {
+          status($('#productStatus'), 'Uploading dedicated blouse photo to Supabase storage...');
+          blouseUrl = await uploadMediaToBucket(blouseFile, `products/${slug}/blouse`);
+        }
+
+        let finalImageUrls = [...urls];
+        if (blouseUrl && !finalImageUrls.includes(blouseUrl)) {
+          finalImageUrls.push(blouseUrl);
+        }
+        const primaryImg = finalImageUrls[0] || (existing?.image_url || 'assets/edit-one-model.png');
+
+        const nextTop8Order = existing?.show_in_top8
+          ? (existing.top8_order || 1)
+          : (catalogProducts.filter(p => p.show_in_top8).reduce((m, p) => Math.max(m, Number(p.top8_order || 0)), 0) + 1);
+        const nextHand8Order = existing?.show_in_handloom8
+          ? (existing.handloom8_order || 1)
+          : (catalogProducts.filter(p => p.show_in_handloom8).reduce((m, p) => Math.max(m, Number(p.handloom8_order || 0)), 0) + 1);
+
+        const dbRow = {
+          slug,
+          sku,
+          name,
+          saree_type: $('#productSareeType').value || 'Silk Saree',
+          collection_name: selectedCollections[0],
+          collections: selectedCollections,
+          category: $('#productCategory').value,
+          mrp_inr: mrp,
+          discount_percent: discountPct,
+          price_inr: sellingPrice,
+          colour: $('#productColorNameHidden').value || 'Classic Silk',
+          colour_hex: $('#productColorHexHidden').value || '#8b3154',
+          material: $('#productMaterialInput').value.trim() || '100% Pure Mulberry Silk',
+          weave: $('#productWeaveInput').value.trim() || 'Traditional Handloom',
+          saree_length: $('#productLengthInput').value.trim() || '6.3 metres',
+          blouse_details: $('#productBlouseInput').value.trim() || 'Unstitched matching blouse piece included',
+          description: $('#aboutSareeText').value.trim(),
+          care_instructions: $('#productNotesText').value.trim() || 'Silk Mark certified pure handloom quality.',
+          stock_count: Math.max(0, Number($('#productStockInput').value || 0)),
+          is_out_of_stock: Boolean($('#productOutOfStockInput')?.checked),
+          blouse_image_url: blouseUrl || null,
+          image_url: primaryImg,
+          image_urls: finalImageUrls.length ? finalImageUrls : [primaryImg],
+          is_published: $('#productPublishedInput').checked,
+          show_in_top8: wantTop8,
+          top8_order: wantTop8 ? nextTop8Order : 0,
+          show_in_handloom8: wantHand8,
+          handloom8_order: wantHand8 ? nextHand8Order : 0,
+          updated_at: new Date().toISOString()
+        };
+
+        if (!existing) {
+          dbRow.created_by = currentUser?.id || null;
+          let { error } = await client.from('kpp_products').insert(dbRow);
+          if (error && (error.code === '23505' || /duplicate key|unique/i.test(error.message || '')) && /sku/i.test(error.message || '')) {
+            await loadCatalogProducts();
+            sku = getNextAutoSku();
+            dbRow.sku = sku;
+            const retry = await client.from('kpp_products').insert(dbRow);
+            error = retry.error;
+          }
+          if (error) throw new Error(error.message);
+        } else {
+          const { error } = await client.from('kpp_products').update(dbRow).eq('id', existing.id);
+          if (error) throw new Error(error.message);
+        }
+
+        await loadCatalogProducts();
+        updateShowcaseCheckboxesState();
+        renderSiteConsoleShowcaseLists();
+        broadcastSync('PRODUCT_UPDATED');
+
+        $('#productStatus').innerHTML = `<span style="color:#2e7d32;font-weight:600">&#10004; Saree "${safeHtml(name)}" (SKU #${safeHtml(dbRow.sku)}) ${existing ? 'updated' : 'saved'} in database (${money(sellingPrice)}${discountPct > 0 ? `, ${discountPct}% OFF MRP ${money(mrp)}` : ''})!</span> <a href="${safeHtml(STOREFRONT_BASE)}collection.html" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;font-weight:600;margin-left:8px">View live on storefront &rarr;</a>`;
+        resetProductFormToNew();
+        renderCatalogManager();
+      } catch (err) {
+        status($('#productStatus'), `Save failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // -------------------------------------------------------------
+    // 7. Catalog Management Cards & Delete All DB Sarees
+    // -------------------------------------------------------------
+    function renderCatalogManager() {
+      const container = $('#adminCatalogList');
+      if (!container) return;
+
+      $('#catalogTotalCount').textContent = catalogProducts.length;
+
+      if (!catalogProducts.length) {
+        container.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;color:var(--muted);background:#faf6f0;border:1px dashed #d8c6b2;border-radius:6px">Database is empty. Add your first real saree using the form above!</div>`;
+        return;
+      }
+
+      const q = ($('#adminCatalogSearch')?.value || '').trim().toLowerCase();
+      const catFilter = ($('#adminCatalogCategoryFilter')?.value || '').trim().toLowerCase();
+      const activeEditId = $('#editingProductId')?.value || '';
+
+      const filtered = catalogProducts.filter(p => {
+        if (catFilter) {
+          const pCat = String(p.category || '').toLowerCase();
+          if (catFilter.includes('cotton')) {
+            if (!pCat.includes('cotton') && !pCat.includes('banaras')) return false;
+          } else if (catFilter.includes('kanchi')) {
+            if (!pCat.includes('kanchi')) return false;
+          } else if (catFilter.includes('bridal')) {
+            if (!pCat.includes('bridal')) return false;
+          } else if (catFilter.includes('soft')) {
+            if (!pCat.includes('soft')) return false;
+          } else if (pCat !== catFilter) {
+            return false;
+          }
+        }
+        if (!q) return true;
+        const haystack = [
+          p.name,
+          p.sku,
+          p.colour,
+          p.category,
+          p.saree_type,
+          p.collection_name,
+          ...(Array.isArray(p.collections) ? p.collections : [])
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--muted);background:#faf6f0;border:1px dashed #d8c6b2;border-radius:6px">
+            <p style="margin:0 0 10px">No sarees match your current search or category filter.</p>
+            <button type="button" class="mini-btn" id="clearCatalogFilterBtn">Clear Search &amp; Filters</button>
+          </div>
+        `;
+        const clearBtn = $('#clearCatalogFilterBtn');
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            if ($('#adminCatalogSearch')) $('#adminCatalogSearch').value = '';
+            if ($('#adminCatalogCategoryFilter')) $('#adminCatalogCategoryFilter').value = '';
+            renderCatalogManager();
+          };
+        }
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const mrp = p.mrp_inr != null ? Number(p.mrp_inr) : Number(p.price_inr || 0);
+        const price = Number(p.price_inr || 0);
+        const disc = Number(p.discount_percent || 0);
+        const cols = Array.isArray(p.collections) && p.collections.length ? p.collections.join(', ') : p.collection_name;
+        const isEditingThis = activeEditId && p.id === activeEditId;
+        return `
+          <div class="catalog-admin-item${isEditingThis ? ' is-editing' : ''}">
+            <img src="${resolveImgSrc(p.image_url)}" alt="${safeHtml(p.name)}">
+            <div class="catalog-admin-body">
+              <h4>${safeHtml(p.name)}</h4>
+              <div style="font-size:12px;color:var(--muted)">
+                ${safeHtml(p.colour || '')} &middot; ${safeHtml(p.category || '')}<br>
+                <small>SKU #${safeHtml(p.sku)}</small>
+              </div>
+              <div style="font-size:13px">
+                <strong style="color:var(--wine)">${money(price)}</strong>
+                ${disc > 0 && mrp > price ? `<del style="color:#8c7d72;margin-left:5px">${money(mrp)}</del> <span class="kpp-price-off" style="margin-left:4px">${disc}% OFF</span>` : ''}
+              </div>
+              <div class="catalog-admin-badges">
+                ${(p.is_out_of_stock || (p.stock_count != null && Number(p.stock_count) <= 0)) ? '<span class="catalog-mini-badge" style="background:#fee2e2;color:#991b1b;border-color:#fca5a5;font-weight:700">Out of Stock &middot; "Notify Me" active</span>' : '<span class="catalog-mini-badge" style="background:#ecfdf5;color:#065f46;border-color:#a7f3d0;font-weight:600">In Stock</span>'}
+                ${p.blouse_image_url ? '<span class="catalog-mini-badge" style="background:#fef3c7;color:#92400e;border-color:#fde68a;font-weight:600">Blouse Photo Uploaded</span>' : ''}
+                ${p.is_published === false ? '<span class="catalog-mini-badge is-draft">Draft</span>' : '<span class="catalog-mini-badge">Published</span>'}
+                ${p.show_in_top8 ? `<span class="catalog-mini-badge is-top8">Top 8 #${p.top8_order || '-'}</span>` : ''}
+                ${p.show_in_handloom8 ? `<span class="catalog-mini-badge is-top8">Handwoven 8 #${p.handloom8_order || '-'}</span>` : ''}
+                ${cols ? `<span class="catalog-mini-badge">${safeHtml(cols)}</span>` : ''}
+              </div>
+              <div class="catalog-admin-actions" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                <button type="button" class="mini-btn edit-primary" data-edit-prod="${safeHtml(p.id)}">&#9998; Edit Saree</button>
+                <button type="button" class="mini-btn" data-toggle-oos="${safeHtml(p.id)}" style="${p.is_out_of_stock ? 'background:#ecfdf5;color:#065f46;border-color:#a7f3d0;font-weight:700' : 'background:#fff1f2;color:#be123c;border-color:#fecdd3;font-weight:700'}" title="Toggle Out of Stock (Replaces Buy Now with Notify Me on website)">
+                  ${p.is_out_of_stock ? '&#10004; Mark as In Stock' : '&#9888; Mark as Out of Stock'}
+                </button>
+                <a class="mini-btn" href="${safeHtml(STOREFRONT_BASE)}product.html?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">View</a>
+                <button type="button" class="mini-btn" data-toggle-pub="${safeHtml(p.id)}">${p.is_published === false ? 'Publish' : 'Unpublish'}</button>
+                <button type="button" class="mini-btn danger" data-del-prod="${safeHtml(p.id)}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-edit-prod]').forEach(btn => {
+        btn.onclick = () => startEditProduct(btn.dataset.editProd);
+      });
+
+      container.querySelectorAll('[data-toggle-oos]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.toggleOos;
+          const p = catalogProducts.find(x => x.id === id);
+          if (!p) return;
+          btn.disabled = true;
+          const newOos = !p.is_out_of_stock;
+          const { error } = await client.from('kpp_products').update({ is_out_of_stock: newOos }).eq('id', id);
+          if (error) alert(error.message);
+          await loadCatalogProducts();
+          renderCatalogManager();
+          broadcastSync('PRODUCT_UPDATED');
+        };
+      });
+
+      container.querySelectorAll('[data-toggle-pub]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.togglePub;
+          const p = catalogProducts.find(x => x.id === id);
+          if (!p) return;
+          btn.disabled = true;
+          const { error } = await client.from('kpp_products').update({ is_published: p.is_published === false }).eq('id', id);
+          if (error) alert(error.message);
+          await loadCatalogProducts();
+          renderCatalogManager();
+          broadcastSync('PRODUCT_UPDATED');
+        };
+      });
+
+      container.querySelectorAll('[data-del-prod]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delProd;
+          const p = catalogProducts.find(x => x.id === id);
+          if (!p || !confirm(`Delete "${p.name}" permanently from database?`)) return;
+          const { error } = await client.from('kpp_products').delete().eq('id', id);
+          if (error) { alert(error.message); return; }
+          if ($('#editingProductId').value === id) resetProductFormToNew();
+          await loadCatalogProducts();
+          updateShowcaseCheckboxesState();
+          renderCatalogManager();
+          renderSiteConsoleShowcaseLists();
+          broadcastSync('PRODUCT_UPDATED');
+        };
+      });
+    }
+
+    $('#adminCatalogSearch')?.addEventListener('input', renderCatalogManager);
+    $('#adminCatalogCategoryFilter')?.addEventListener('change', renderCatalogManager);
+
+    $('#btnResetDatabase').onclick = async () => {
+      if (!client) return;
+      if (!confirm('Are you sure you want to permanently DELETE ALL sarees from the database? This cannot be undone.')) return;
+      status($('#productStatus'), 'Clearing database products...');
+      const { error } = await client.from('kpp_products').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+      if (error) {
+        status($('#productStatus'), `Delete failed: ${error.message}`);
+        return;
+      }
+      await loadCatalogProducts();
+      resetProductFormToNew();
+      renderCatalogManager();
+      renderSiteConsoleShowcaseLists();
+      broadcastSync('PRODUCT_UPDATED');
+      status($('#productStatus'), 'All database sarees removed. Ready for fresh uploads!');
+    };
+
+    // -------------------------------------------------------------
+    // 8. Site Console: Top 8 & Handwoven 8 Reorder/Remove + Media Uploads
+    // -------------------------------------------------------------
+    async function reorderShowcaseGroup(kind, orderedIds) {
+      const flagCol = kind === 'top8' ? 'show_in_top8' : 'show_in_handloom8';
+      const orderCol = kind === 'top8' ? 'top8_order' : 'handloom8_order';
+      for (let i = 0; i < orderedIds.length; i++) {
+        await client.from('kpp_products')
+          .update({ [flagCol]: true, [orderCol]: i + 1 })
+          .eq('id', orderedIds[i]);
+      }
+      await loadCatalogProducts();
+      updateShowcaseCheckboxesState();
+      renderCatalogManager();
+      renderSiteConsoleShowcaseLists();
+      broadcastSync('PRODUCT_UPDATED');
+    }
+
+    async function removeFromShowcaseGroup(kind, id) {
+      const flagCol = kind === 'top8' ? 'show_in_top8' : 'show_in_handloom8';
+      const orderCol = kind === 'top8' ? 'top8_order' : 'handloom8_order';
+      await client.from('kpp_products')
+        .update({ [flagCol]: false, [orderCol]: 0 })
+        .eq('id', id);
+
+      // Re-index remaining slots 1..N
+      const remaining = catalogProducts
+        .filter(p => p.id !== id && p[flagCol])
+        .sort((a, b) => (a[orderCol] || 999) - (b[orderCol] || 999));
+      for (let i = 0; i < remaining.length; i++) {
+        await client.from('kpp_products')
+          .update({ [orderCol]: i + 1 })
+          .eq('id', remaining[i].id);
+      }
+
+      await loadCatalogProducts();
+      updateShowcaseCheckboxesState();
+      renderCatalogManager();
+      renderSiteConsoleShowcaseLists();
+      broadcastSync('PRODUCT_UPDATED');
+      status($('#siteConsoleStatus'), 'Removed from showcase & automatically re-enabled upload checkbox!');
+    }
+
+    function renderShowcaseSlotEditor(kind, listId, countId, addBarId, addSelectId) {
+      const flagCol = kind === 'top8' ? 'show_in_top8' : 'show_in_handloom8';
+      const orderCol = kind === 'top8' ? 'top8_order' : 'handloom8_order';
+
+      const activeItems = catalogProducts
+        .filter(p => p[flagCol])
+        .sort((a, b) => (a[orderCol] || 999) - (b[orderCol] || 999))
+        .slice(0, 8);
+
+      const countEl = $(countId);
+      if (countEl) {
+        countEl.textContent = `${activeItems.length}/8`;
+        countEl.classList.toggle('is-full', activeItems.length >= 8);
+      }
+
+      const unpinned = catalogProducts.filter(p => !p[flagCol]);
+      const addBar = $(addBarId);
+      const addSelect = $(addSelectId);
+      if (addBar && addSelect) {
+        addBar.classList.toggle('hide', activeItems.length >= 8 || unpinned.length === 0);
+        addSelect.innerHTML = unpinned.map(p => `<option value="${safeHtml(p.id)}">#${safeHtml(p.sku || '-')} &middot; ${safeHtml(p.name)} (${money(p.price_inr)})</option>`).join('');
+      }
+
+      const listEl = $(listId);
+      if (!listEl) return;
+      if (!activeItems.length) {
+        listEl.innerHTML = `<div style="padding:16px;background:#faf6f0;border:1px dashed #d8c7b3;border-radius:6px;color:var(--muted);font-size:13px">No sarees assigned yet (${catalogProducts.length ? 'use the dropdown above or tick the checkbox while uploading/editing a saree' : 'upload sarees first'}).</div>`;
+        return;
+      }
+
+      listEl.innerHTML = activeItems.map((p, idx) => `
+        <div class="showcase-slot-row">
+          <div class="showcase-slot-num">${idx + 1}</div>
+          <img src="${resolveImgSrc(p.image_url)}" alt="${safeHtml(p.name)}">
+          <div class="showcase-slot-info">
+            <strong>${safeHtml(p.name)}</strong>
+            <small>SKU #${safeHtml(p.sku || '-')} &middot; ${safeHtml(p.category)} &middot; ${money(p.price_inr)}</small>
+          </div>
+          <div class="showcase-slot-controls">
+            <button type="button" class="mini-btn edit-primary" data-edit-slot="${safeHtml(p.id)}" title="Edit saree details, MRP, photos or colours">&#9998; Edit</button>
+            <button type="button" class="mini-btn" data-move="up" data-kind="${kind}" data-id="${safeHtml(p.id)}" ${idx === 0 ? 'disabled' : ''}>&uarr;</button>
+            <button type="button" class="mini-btn" data-move="down" data-kind="${kind}" data-id="${safeHtml(p.id)}" ${idx === activeItems.length - 1 ? 'disabled' : ''}>&darr;</button>
+            <button type="button" class="mini-btn danger" data-remove-slot="${kind}" data-id="${safeHtml(p.id)}">Remove</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-edit-slot]').forEach(btn => {
+        btn.onclick = () => startEditProduct(btn.dataset.editSlot);
+      });
+
+      listEl.querySelectorAll('[data-move]').forEach(btn => {
+        btn.onclick = async () => {
+          const ids = activeItems.map(x => x.id);
+          const pos = ids.indexOf(btn.dataset.id);
+          const swapPos = btn.dataset.move === 'up' ? pos - 1 : pos + 1;
+          if (pos < 0 || swapPos < 0 || swapPos >= ids.length) return;
+          [ids[pos], ids[swapPos]] = [ids[swapPos], ids[pos]];
+          await reorderShowcaseGroup(kind, ids);
+        };
+      });
+
+      listEl.querySelectorAll('[data-remove-slot]').forEach(btn => {
+        btn.onclick = async () => {
+          btn.disabled = true;
+          await removeFromShowcaseGroup(kind, btn.dataset.id);
+        };
+      });
+    }
+
+    function renderSiteConsoleShowcaseLists() {
+      const quickBar = $('#consoleQuickEditBar');
+      const quickSelect = $('#consoleQuickEditSelect');
+      const quickBtn = $('#consoleQuickEditBtn');
+      if (quickBar && quickSelect) {
+        if (!catalogProducts.length) {
+          quickBar.classList.add('hide');
+          quickSelect.innerHTML = '';
+          if (quickBtn) quickBtn.disabled = true;
+        } else {
+          quickBar.classList.remove('hide');
+          quickSelect.innerHTML = catalogProducts.map(p =>
+            `<option value="${safeHtml(p.id)}">#${safeHtml(p.sku || '-')} &middot; ${safeHtml(p.name)} (${money(p.price_inr)})</option>`
+          ).join('');
+          if (quickBtn) quickBtn.disabled = false;
+        }
+      }
+
+      renderShowcaseSlotEditor('top8', '#consoleTop8List', '#consoleTop8Count', '#consoleTop8AddBar', '#consoleTop8AddSelect');
+      renderShowcaseSlotEditor('handloom8', '#consoleHandloom8List', '#consoleHandloom8Count', '#consoleHandloom8AddBar', '#consoleHandloom8AddSelect');
+      renderCustomColorsManager();
+    }
+
+    if ($('#consoleQuickEditBtn')) {
+      $('#consoleQuickEditBtn').onclick = () => {
+        const id = $('#consoleQuickEditSelect')?.value;
+        if (id) startEditProduct(id);
+      };
+    }
+
+    $('#consoleTop8AddBtn').onclick = async () => {
+      const id = $('#consoleTop8AddSelect').value;
+      if (!id) return;
+      const current = catalogProducts.filter(p => p.show_in_top8).sort((a, b) => (a.top8_order || 999) - (b.top8_order || 999)).map(x => x.id);
+      if (current.length >= 8) return;
+      current.push(id);
+      await reorderShowcaseGroup('top8', current);
+    };
+
+    $('#consoleHandloom8AddBtn').onclick = async () => {
+      const id = $('#consoleHandloom8AddSelect').value;
+      if (!id) return;
+      const current = catalogProducts.filter(p => p.show_in_handloom8).sort((a, b) => (a.handloom8_order || 999) - (b.handloom8_order || 999)).map(x => x.id);
+      if (current.length >= 8) return;
+      current.push(id);
+      await reorderShowcaseGroup('handloom8', current);
+    };
+
+    function renderCustomColorsManager() {
+      const container = $('#consoleCustomColorsList');
+      if (!container) return;
+      if (!customColors.length) {
+        container.innerHTML = `<span style="font-size:12px;color:var(--muted)">No custom colours created yet. Create one using "+ Create new color" inside Upload a Saree.</span>`;
+        return;
+      }
+      container.innerHTML = customColors.map((c, i) => {
+        const name = Array.isArray(c) ? c[0] : c?.name;
+        const hex = Array.isArray(c) ? c[1] : c?.hex;
+        return `
+          <span class="custom-color-chip">
+            <i style="background:${safeHtml(hex || '#8b3154')}"></i>
+            <span>${safeHtml(name)}</span>
+            <button type="button" data-del-color="${i}" title="Remove custom colour">&times;</button>
+          </span>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-del-color]').forEach(btn => {
+        btn.onclick = async () => {
+          const idx = Number(btn.dataset.delColor);
+          customColors.splice(idx, 1);
+          try {
+            await persistCustomColorsToDb();
+            status($('#siteConsoleStatus'), 'Custom colour removed & synced to storefront.');
+          } catch (err) {
+            status($('#siteConsoleStatus'), `Removed locally (run SQL migration for DB sync): ${err.message}`);
+          }
+          populateColorDropdown();
+          renderCustomColorsManager();
+        };
+      });
+    }
+
+    function populateSiteConsoleForm() {
+      $('#handloomKickerVal').value = activeSiteConfig.handloomSection?.kicker || 'Pure Handlooms · Linen & Soft Silks';
+      $('#handloomTitleVal').value = activeSiteConfig.handloomSection?.title || 'Handwoven Linen & Soft Silk Sarees';
+
+      $('#heroPosterPreview').src = resolveImgSrc(activeSiteConfig.hero.poster);
+      $('#heroPosterVal').value = activeSiteConfig.hero.poster;
+      $('#heroVideoSrcVal').value = activeSiteConfig.hero.videoSrc;
+
+      $('#festImagePreview').src = resolveImgSrc(activeSiteConfig.festival.image);
+      $('#festImageVal').value = activeSiteConfig.festival.image;
+      $('#festBadgeVal').value = activeSiteConfig.festival.badge;
+      $('#festTitleVal').value = activeSiteConfig.festival.title;
+      $('#festDescVal').value = activeSiteConfig.festival.description;
+      $('#festBtnTextVal').value = activeSiteConfig.festival.buttonText;
+      $('#festBtnLinkVal').value = activeSiteConfig.festival.buttonLink;
+
+      // Offers Section Form Population (Item 4)
+      if (!activeSiteConfig.offers) {
+        activeSiteConfig.offers = { enabled: false, name: 'Special Offers', subtitle: 'Curated discounts on pure handlooms', image: 'assets/kpp-banarasi-edit.jpg', link: 'collection.html?offers=true', defaultDiscount: 30, items: [] };
+      }
+      $('#offersToggleVal').checked = Boolean(activeSiteConfig.offers.enabled);
+      $('#offersNameVal').value = activeSiteConfig.offers.name || 'Special Offers';
+      $('#offersSubtitleVal').value = activeSiteConfig.offers.subtitle || 'Curated discounts on pure handlooms';
+      $('#offersImageVal').value = activeSiteConfig.offers.image || 'assets/kpp-banarasi-edit.jpg';
+      $('#offersImagePreview').src = resolveImgSrc(activeSiteConfig.offers.image || 'assets/kpp-banarasi-edit.jpg');
+      $('#offersDefaultDiscountVal').value = activeSiteConfig.offers.defaultDiscount || 30;
+      renderOffersItemsList();
+
+      $('#offersToggleVal').onchange = (e) => {
+        activeSiteConfig.offers.enabled = e.target.checked;
+        renderOffersItemsList();
+      };
+
+      $('#offersAddBtn').onclick = () => {
+        const prodId = $('#offersAddSelect').value;
+        if (!prodId) return;
+        const p = catalogProducts.find(x => x.id === prodId);
+        if (!p) return;
+        const extraDisc = Math.min(90, Math.max(1, Number($('#offersAddDiscount').value || 30)));
+        if (!Array.isArray(activeSiteConfig.offers.items)) activeSiteConfig.offers.items = [];
+        activeSiteConfig.offers.items.push({
+          id: p.id,
+          name: p.name,
+          sku: p.sku || '',
+          mrp: p.mrp_inr != null ? Number(p.mrp_inr) : Number(p.price_inr || 0),
+          baseDiscount: Number(p.discount_percent || 0),
+          offerDiscount: extraDisc,
+          image_url: p.image_url || 'assets/edit-one-model.png'
+        });
+        renderOffersItemsList();
+      };
+
+      $('#categoryCardsContainer').innerHTML = activeSiteConfig.categories.map((cat, idx) => `
+        <div class="showcase-card-admin">
+          <h3>${safeHtml(cat.name)}</h3>
+          <img id="catThumb_${idx}" class="showcase-preview-thumb" src="${resolveImgSrc(cat.image)}" alt="${safeHtml(cat.name)}">
+          <div class="upload-box">
+            <label class="upload-btn-label">
+              <span>Upload Category Image</span>
+              <input type="file" accept="image/*" class="cat-file-input" data-index="${idx}">
+            </label>
+          </div>
+          <input type="hidden" id="catImageVal_${idx}" value="${safeHtml(cat.image)}">
+          <label>Subtitle Tagline
+            <input id="catSubVal_${idx}" value="${safeHtml(cat.subtitle)}">
+          </label>
+        </div>
+      `).join('');
+
+      $('#craftPosterPreview').src = resolveImgSrc(activeSiteConfig.craft.poster);
+      $('#craftPosterVal').value = activeSiteConfig.craft.poster;
+      $('#craftVideoSrcVal').value = activeSiteConfig.craft.videoSrc;
+      $('#craftTitleVal').value = activeSiteConfig.craft.title;
+      $('#craftDescVal').value = activeSiteConfig.craft.description;
+
+      attachConsoleUploadListeners();
+    }
+
+    function renderOffersItemsList() {
+      const listEl = $('#offersItemsList');
+      const addSelect = $('#offersAddSelect');
+      const badge = $('#offersStatusBadge');
+      const statusText = $('#offersActiveStatusText');
+      const isEnabled = Boolean(activeSiteConfig.offers?.enabled);
+
+      if (badge) {
+        badge.textContent = isEnabled ? 'ON' : 'OFF';
+        badge.classList.toggle('is-full', isEnabled);
+      }
+      if (statusText) {
+        statusText.textContent = isEnabled ? 'ON — Visible on Site (Right Before Kanchipuram)' : 'OFF — Hidden on Site';
+        statusText.style.background = isEnabled ? '#ecfdf5' : '#fde8e8';
+        statusText.style.color = isEnabled ? '#065f46' : '#c0392b';
+      }
+
+      const offerItems = Array.isArray(activeSiteConfig.offers?.items) ? activeSiteConfig.offers.items : [];
+      const offerIds = new Set(offerItems.map(x => x.id));
+
+      if (addSelect) {
+        const available = catalogProducts.filter(p => !offerIds.has(p.id));
+        addSelect.innerHTML = available.length
+          ? available.map(p => `<option value="${safeHtml(p.id)}">#${safeHtml(p.sku || '-')} · ${safeHtml(p.name)} (${money(p.price_inr)})</option>`).join('')
+          : '<option value="">All sarees currently added to offers</option>';
+      }
+
+      if (!listEl) return;
+      if (!offerItems.length) {
+        listEl.innerHTML = `<div style="padding:12px;background:#fff;border:1px dashed #d8c8b6;border-radius:4px;color:var(--muted);font-size:12px;text-align:center">No sarees added to the offers list yet. Select a saree above and click "+ Add to Offers".</div>`;
+        return;
+      }
+
+      listEl.innerHTML = offerItems.map((item, idx) => {
+        const mrp = Number(item.mrp || item.mrp_inr || 0);
+        const baseDisc = Number(item.baseDiscount ?? item.discount_percent ?? 0);
+        const offerDisc = Number(item.offerDiscount || 30);
+        const totalDisc = Math.min(95, baseDisc + offerDisc);
+        const finalPrice = Math.round(mrp * (1 - totalDisc / 100));
+
+        return `
+          <div class="showcase-slot-row" style="background:#fff;border:1px solid #ebd9c8;padding:10px;border-radius:5px">
+            <div class="showcase-slot-num" style="background:#b78a4d;color:#fff">${idx + 1}</div>
+            <img src="${resolveImgSrc(item.image_url || item.image)}" alt="${safeHtml(item.name)}">
+            <div class="showcase-slot-info" style="flex:1">
+              <strong>${safeHtml(item.name)}</strong>
+              <div style="font-size:11px;color:#7a6657;margin-top:2px">
+                MRP: <strong>${money(mrp)}</strong> &middot; Base Disc: ${baseDisc}% + Offer Disc: <strong style="color:#b72632">${offerDisc}%</strong>
+              </div>
+              <div style="font-size:12px;margin-top:3px">
+                <span style="color:#b72632;font-weight:700">${totalDisc}% Total OFF</span> &rarr; Special Offer Price: <strong style="color:var(--wine);font-size:13px">${money(finalPrice)}</strong>
+              </div>
+            </div>
+            <div class="showcase-slot-controls" style="gap:8px">
+              <label style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px">
+                Offer %:
+                <input type="number" min="1" max="90" value="${offerDisc}" data-offer-disc-idx="${idx}" style="width:60px;padding:4px 6px;border:1px solid #d9cec0;border-radius:4px;font-size:12px">
+              </label>
+              <button type="button" class="mini-btn danger" data-remove-offer-idx="${idx}">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-offer-disc-idx]').forEach(input => {
+        input.onchange = () => {
+          const idx = Number(input.dataset.offerDiscIdx);
+          const val = Math.min(90, Math.max(1, Number(input.value || 30)));
+          if (activeSiteConfig.offers.items[idx]) {
+            activeSiteConfig.offers.items[idx].offerDiscount = val;
+            renderOffersItemsList();
+          }
+        };
+      });
+
+      listEl.querySelectorAll('[data-remove-offer-idx]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.removeOfferIdx);
+          activeSiteConfig.offers.items.splice(idx, 1);
+          renderOffersItemsList();
+        };
+      });
+    }
+
+    function attachConsoleUploadListeners() {
+      const bindUpload = (inputEl, hiddenValEl, previewEl, msgPrefix, folder = 'site-console') => {
+        if (!inputEl) return;
+        inputEl.onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          status($('#siteConsoleStatus'), `Uploading ${msgPrefix} to Supabase Storage...`);
+          try {
+            const url = await uploadMediaToBucket(file, folder);
+            if (hiddenValEl) hiddenValEl.value = url;
+            if (previewEl) previewEl.src = url;
+            status($('#siteConsoleStatus'), `${msgPrefix} uploaded! Click "Save All Site Console Edits" to publish live.`);
+          } catch (err) {
+            status($('#siteConsoleStatus'), `Upload failed: ${err.message}`);
+          }
+        };
+      };
+
+      bindUpload($('#heroPosterUpload'), $('#heroPosterVal'), $('#heroPosterPreview'), 'Hero poster');
+      bindUpload($('#heroVideoUpload'), $('#heroVideoSrcVal'), null, 'Hero video');
+      bindUpload($('#festImageUpload'), $('#festImageVal'), $('#festImagePreview'), 'Festival banner');
+      bindUpload($('#offersImageUpload'), $('#offersImageVal'), $('#offersImagePreview'), 'Offer card image');
+      bindUpload($('#craftPosterUpload'), $('#craftPosterVal'), $('#craftPosterPreview'), 'Craft poster');
+      bindUpload($('#craftVideoUpload'), $('#craftVideoSrcVal'), null, 'Craft video');
+
+      document.querySelectorAll('.cat-file-input').forEach(input => {
+        const idx = input.dataset.index;
+        bindUpload(input, $(`#catImageVal_${idx}`), $(`#catThumb_${idx}`), `Category #${Number(idx) + 1} image`);
+      });
+    }
+
+    $('#siteConsoleForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!client) return;
+
+      const btn = $('#saveSiteConsoleBtn');
+      btn.disabled = true;
+      status($('#siteConsoleStatus'), 'Publishing Site Console updates to Supabase...');
+
+      const config = {
+        hero: {
+          poster: $('#heroPosterVal').value.trim(),
+          videoSrc: $('#heroVideoSrcVal').value.trim()
+        },
+        festival: {
+          image: $('#festImageVal').value.trim(),
+          badge: $('#festBadgeVal').value.trim(),
+          title: $('#festTitleVal').value.trim(),
+          description: $('#festDescVal').value.trim(),
+          buttonText: $('#festBtnTextVal').value.trim(),
+          buttonLink: $('#festBtnLinkVal').value.trim()
+        },
+        offers: {
+          enabled: $('#offersToggleVal').checked,
+          name: $('#offersNameVal').value.trim() || 'Special Offers',
+          subtitle: $('#offersSubtitleVal').value.trim() || 'Curated discounts on pure handlooms',
+          image: $('#offersImageVal').value.trim() || 'assets/kpp-banarasi-edit.jpg',
+          link: 'collection.html?offers=true',
+          defaultDiscount: Number($('#offersDefaultDiscountVal').value || 30),
+          items: Array.isArray(activeSiteConfig.offers?.items) ? activeSiteConfig.offers.items : []
+        },
+        handloomSection: {
+          kicker: $('#handloomKickerVal').value.trim(),
+          title: $('#handloomTitleVal').value.trim()
+        },
+        categories: activeSiteConfig.categories.map((cat, idx) => ({
+          name: cat.name,
+          subtitle: $(`#catSubVal_${idx}`).value.trim(),
+          image: $(`#catImageVal_${idx}`).value.trim(),
+          link: cat.link
+        })),
+        craft: {
+          title: $('#craftTitleVal').value.trim(),
+          description: $('#craftDescVal').value.trim(),
+          videoSrc: $('#craftVideoSrcVal').value.trim(),
+          poster: $('#craftPosterVal').value.trim()
+        }
+      };
+
+      try {
+        const { error } = await client
+          .from('kpp_site_config')
+          .upsert({
+            id: 'main',
+            config,
+            custom_colors: customColors,
+            updated_at: new Date().toISOString(),
+            updated_by: currentUser?.id || null
+          }, { onConflict: 'id' });
+
+        if (error) throw new Error(error.message);
+        activeSiteConfig = config;
+        try {
+          localStorage.setItem('kpp-site-console-config', JSON.stringify(config));
+          localStorage.setItem('kpp-custom-colors', JSON.stringify(customColors));
+        } catch (err) {}
+        broadcastSync('SITE_CONSOLE_UPDATED');
+
+        $('#siteConsoleStatus').innerHTML = `<span style="color:#2e7d32;font-weight:600">&#10004; Site Console updates saved &amp; synced live to storefront!</span> <a href="${safeHtml(STOREFRONT_BASE)}index.html" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;font-weight:600;margin-left:8px">View Storefront Live &rarr;</a>`;
+      } catch (err) {
+        status($('#siteConsoleStatus'), `Save failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    $('#resetDefaultsBtn').onclick = async () => {
+      if (!confirm('Reset Site Console banners, copy, and category media to defaults?')) return;
+      activeSiteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+      populateSiteConsoleForm();
+      if (client && migrationReady) {
+        await client.from('kpp_site_config').upsert({
+          id: 'main',
+          config: activeSiteConfig,
+          custom_colors: customColors,
+          updated_at: new Date().toISOString(),
+          updated_by: currentUser?.id || null
+        }, { onConflict: 'id' });
+      }
+      broadcastSync('SITE_CONSOLE_UPDATED');
+      status($('#siteConsoleStatus'), 'Reset to defaults completed and synced.');
+    };
+
+    // -------------------------------------------------------------
+    // 9. Orders & Invoices Tabs
+    // -------------------------------------------------------------
+    const ORDER_STATUSES = ['placed', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
+
+    async function loadAdminOrders() {
+      if (!client || !$('#adminOrderRows')) return;
+      status($('#ordersStatus'), 'Loading customer orders...');
+      const { data, error } = await client
+        .from('kpp_orders')
+        .select('id,order_number,placed_at,status,total_inr,shipping_address')
+        .order('placed_at', { ascending: false })
+        .limit(100);
+
+      if (error) {
+        status($('#ordersStatus'), `Error loading orders: ${error.message}`);
+        return;
+      }
+      status($('#ordersStatus'), '');
+      if (!data?.length) {
+        $('#adminOrderRows').innerHTML = '<tr><td colspan="6">No customer orders yet.</td></tr>';
+        return;
+      }
+      $('#adminOrderRows').innerHTML = data.map(o => `
+        <tr>
+          <td><strong>${safeHtml(o.order_number)}</strong></td>
+          <td>${new Date(o.placed_at).toLocaleDateString('en-IN')}</td>
+          <td>${safeHtml(o.shipping_address?.full_name || 'Customer')}<br><small>${safeHtml(o.shipping_address?.phone || '')}</small></td>
+          <td>${safeHtml(o.shipping_address?.city || '')}, ${safeHtml(o.shipping_address?.state || '')}</td>
+          <td>${money(o.total_inr)}</td>
+          <td>
+            <select class="select-picker" data-order-status="${safeHtml(o.id)}" style="padding:6px 8px;font-size:12px">
+              ${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-order-status]').forEach(sel => {
+        sel.onchange = async () => {
+          const { error: upErr } = await client.from('kpp_orders').update({ status: sel.value }).eq('id', sel.dataset.orderStatus);
+          if (upErr) alert(upErr.message);
+          else status($('#ordersStatus'), `Order status updated to "${sel.value}".`);
+        };
+      });
+    }
+
+    async function loadInvoices() {
+      if (!client || !$('#invoiceRows')) return;
+      status($('#invoiceStatus'), 'Loading archived invoices...');
+      const { data, error } = await client
+        .from('kpp_invoices')
+        .select('bill_no,invoice_date,customer_name,total_inr,retention_until,source_invoice_url')
+        .order('invoice_date', { ascending: false })
+        .limit(200);
+
+      if (error) {
+        status($('#invoiceStatus'), `Error loading invoices: ${error.message}`);
+        return;
+      }
+      status($('#invoiceStatus'), '');
+      archivedInvoices = Array.isArray(data) ? data : [];
+      renderInvoiceRows(archivedInvoices);
+    }
+
+    function renderInvoiceRows(rows) {
+      const tbody = $('#invoiceRows');
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6">No archived bills yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(inv => `
+        <tr>
+          <td><strong>${safeHtml(inv.bill_no)}</strong></td>
+          <td>${safeHtml(inv.invoice_date)}</td>
+          <td>${safeHtml(inv.customer_name)}</td>
+          <td>${money(inv.total_inr)}</td>
+          <td>${safeHtml(inv.retention_until)}</td>
+          <td>${inv.source_invoice_url ? `<a href="${safeHtml(inv.source_invoice_url)}" target="_blank" rel="noopener">View</a>` : '&mdash;'}</td>
+        </tr>
+      `).join('');
+    }
+
+    $('#invoiceSearch')?.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = q
+        ? archivedInvoices.filter(i => `${i.bill_no} ${i.customer_name} ${i.invoice_date}`.toLowerCase().includes(q))
+        : archivedInvoices;
+      renderInvoiceRows(filtered);
+    });
+
+    // -------------------------------------------------------------
+    // 9B. Dedicated Categories (4 Weaves) Manager
+    // -------------------------------------------------------------
+    function renderDedicatedCategoriesManager() {
+      const container = $('#dedicatedCategoriesGrid');
+      if (!container) return;
+
+      const canon = DEFAULT_SITE_CONFIG.categories;
+      let cats = Array.isArray(activeSiteConfig.categories) && activeSiteConfig.categories.length
+        ? activeSiteConfig.categories
+        : canon;
+
+      cats = canon.map(def => {
+        const found = cats.find(c => String(c?.name || '').toLowerCase() === def.name.toLowerCase());
+        return found ? { ...def, ...found, name: def.name } : def;
+      });
+      activeSiteConfig.categories = cats;
+
+      container.innerHTML = cats.map((cat, idx) => {
+        const isSilk = cat.name.toLowerCase().includes('kanchi') || cat.name.toLowerCase().includes('bridal');
+        const typeBadge = isSilk ? 'SILK SAREE' : 'NORMAL SAREE';
+        const typeColor = isSilk ? '#8b3154' : '#1e7b6d';
+
+        // Count sarees in catalog matching this category
+        const count = catalogProducts.filter(p => {
+          const c = String(p.category || '').toLowerCase();
+          if (cat.name.toLowerCase().includes('cotton')) return c.includes('cotton') || c.includes('banaras');
+          if (cat.name.toLowerCase().includes('soft')) return c.includes('soft');
+          if (cat.name.toLowerCase().includes('bridal')) return c.includes('bridal');
+          if (cat.name.toLowerCase().includes('kanchi')) return c.includes('kanchi');
+          return c === cat.name.toLowerCase();
+        }).length;
+
+        const displayName = cat.name.toLowerCase().includes('cotton') ? 'Cotton silks (Cotton sarees)' : cat.name;
+
+        return `
+          <div class="showcase-card-admin" style="background:#fff;border:1px solid #d9cec0;border-radius:6px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span style="font-size:10px;font-weight:700;letter-spacing:.08em;color:#fff;background:${typeColor};padding:3px 8px;border-radius:10px">${typeBadge}</span>
+              <span style="font-size:12px;color:var(--muted)">Catalog: <strong>${count} sarees</strong></span>
+            </div>
+            <h3 style="margin:4px 0 10px;font:500 20px var(--serif);color:var(--wine)">${safeHtml(displayName)}</h3>
+            <div style="text-align:center;margin-bottom:12px">
+              <img id="dedCatThumb_${idx}" class="showcase-preview-thumb" src="${resolveImgSrc(cat.image)}" alt="${safeHtml(cat.name)}" style="width:100%;height:180px;object-fit:cover;border-radius:4px;border:1px solid #ebd9c8">
+            </div>
+            <div class="upload-box" style="margin-bottom:10px">
+              <label class="upload-btn-label">
+                <span>Upload New Cover Photo</span>
+                <input type="file" accept="image/*" class="ded-cat-file-input" data-index="${idx}">
+              </label>
+            </div>
+            <input type="hidden" id="dedCatImageVal_${idx}" value="${safeHtml(cat.image)}">
+            <label style="display:block;margin-top:8px;font-size:12px;font-weight:600;color:var(--wine)">Subtitle Tagline
+              <input id="dedCatSubVal_${idx}" value="${safeHtml(cat.subtitle)}" style="width:100%;padding:8px;margin-top:4px;border:1px solid #d9cec0;border-radius:4px;font-size:13px">
+            </label>
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+              <a href="${safeHtml(STOREFRONT_BASE)}${safeHtml(cat.link || `collection.html?category=${encodeURIComponent(cat.name)}`)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--gold);text-decoration:underline">Preview Collection Page &rarr;</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.ded-cat-file-input').forEach(input => {
+        const idx = input.dataset.index;
+        bindUpload(input, $(`#dedCatImageVal_${idx}`), $(`#dedCatThumb_${idx}`), `Category #${Number(idx) + 1} cover`);
+      });
+    }
+
+    $('#saveDedicatedCategoriesBtn').onclick = async () => {
+      const btn = $('#saveDedicatedCategoriesBtn');
+      if (btn) btn.disabled = true;
+      status($('#categoriesPanelStatus'), 'Saving categories and syncing live to storefront...');
+
+      const canon = DEFAULT_SITE_CONFIG.categories;
+      activeSiteConfig.categories = canon.map((cat, idx) => ({
+        name: cat.name,
+        subtitle: $(`#dedCatSubVal_${idx}`)?.value.trim() || cat.subtitle,
+        image: $(`#dedCatImageVal_${idx}`)?.value.trim() || cat.image,
+        link: cat.link
+      }));
+
+      try {
+        if (client && migrationReady) {
+          const { error } = await client
+            .from('kpp_site_config')
+            .upsert({
+              id: 'main',
+              config: activeSiteConfig,
+              custom_colors: customColors,
+              updated_at: new Date().toISOString(),
+              updated_by: currentUser?.id || null
+            }, { onConflict: 'id' });
+          if (error) throw new Error(error.message);
+        }
+
+        try {
+          localStorage.setItem('kpp-site-console-config', JSON.stringify(activeSiteConfig));
+        } catch (e) {}
+
+        broadcastSync('SITE_CONSOLE_UPDATED');
+        renderDedicatedCategoriesManager();
+        populateSiteConsoleForm();
+        $('#categoriesPanelStatus').innerHTML = `<span style="color:#2e7d32;font-weight:600">&#10004; All 4 categories (Kanchipuram, Bridal, Cotton, Soft silks) saved &amp; synced live to website!</span> <a href="${safeHtml(STOREFRONT_BASE)}index.html" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline;font-weight:600;margin-left:8px">View Storefront Live &rarr;</a>`;
+      } catch (err) {
+        status($('#categoriesPanelStatus'), `Save failed: ${err.message}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    // -------------------------------------------------------------
+    // 10. Tab Switching
+    // -------------------------------------------------------------
+    const panels = ['productPanel', 'categoriesPanel', 'siteConsolePanel', 'ordersPanel', 'invoicePanel'];
+    function switchAdminTab(tabId) {
+      if (!panels.includes(tabId)) return;
+      document.querySelectorAll('[data-tab]').forEach(x => {
+        x.classList.toggle('active', x.dataset.tab === tabId);
+      });
+      panels.forEach(id => {
+        const el = $('#' + id);
+        if (el) el.classList.toggle('hide', id !== tabId);
+      });
+      if (tabId === 'categoriesPanel') {
+        renderDedicatedCategoriesManager();
+      }
+      if (tabId === 'siteConsolePanel') {
+        renderSiteConsoleShowcaseLists();
+        populateSiteConsoleForm();
+      }
+      if (tabId === 'ordersPanel') loadAdminOrders();
+      if (tabId === 'invoicePanel') loadInvoices();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(b => {
+      b.onclick = () => switchAdminTab(b.dataset.tab);
+    });
+  </script>
+</body>
+</html>

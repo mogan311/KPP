@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Invoice workspace | KPP Silks</title>
+  <link rel="stylesheet" href="store.css">
+  <style>
+    .invoice-shell{max-width:1100px;margin:32px auto;padding:0 18px 60px}
+    .invoice-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .invoice-form label{display:grid;gap:6px;font-size:12px}
+    .seller-fixed{display:grid;gap:5px;padding:12px 14px;background:#f7f1e8;border:1px solid #e9e1d6;font-size:12px;line-height:1.5}
+    .invoice-form input,.invoice-form textarea{padding:10px;border:1px solid #d9cec0;min-width:0}
+    .lines{width:100%;border-collapse:collapse;margin:16px 0}
+    .lines th,.lines td{padding:8px;border-bottom:1px solid #ddd;text-align:left}
+    .lines input{width:100%;padding:8px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .invoice-output{background:white;padding:32px;margin-top:20px;border:1px solid #e9e1d6}
+    .muted{font-size:12px;color:#776b61}
+    @media(max-width:700px){
+      .invoice-form{grid-template-columns:1fr}
+      .invoice-output{padding:16px}
+      .lines{min-width:680px}
+      .line-wrap{overflow:auto}
+    }
+    @media print{
+      .store-header,.invoice-shell>h1,.invoice-shell>.admin-card,.no-print{display:none!important}
+      .invoice-shell{margin:0;padding:0;max-width:none}
+      .invoice-output{margin:0;padding:0;border:0}
+    }
+  </style>
+</head>
+<body>
+  <header class="store-header">
+    <a class="store-brand" href="index.html">KPP SILKS</a>
+    <span>Private Invoice Workspace</span>
+    <a href="index.html">Admin home &rarr;</a>
+  </header>
+
+  <main class="invoice-shell">
+    <h1>Invoice workspace</h1>
+    <section class="admin-card no-print">
+      <p class="muted">Create an invoice and save its record to the secured KPP archive. Seller address and GSTIN are fixed for KPPARAMTHAM &amp; BROTHERS.</p>
+      
+      <form id="invoiceForm" class="invoice-form">
+        <label>Bill number
+          <input name="bill_no" required>
+        </label>
+        <label>Invoice date
+          <input name="invoice_date" type="date" required>
+        </label>
+        <div class="seller-fixed wide">
+          <strong>Seller details (Direct Manufacturers)</strong>
+          <span>#97, Gangaiyamman Koil Street, KILPATTU-606 907 Polur Tk. (Via) Arani (Tvm. Dt.)</span>
+          <span>GSTIN: 33BMXPP5419A1ZX</span>
+        </div>
+        <label>Customer name
+          <input name="customer_name" required>
+        </label>
+        <label>Customer email
+          <input name="customer_email" type="email">
+        </label>
+        <label>Customer phone
+          <input name="customer_phone">
+        </label>
+        <label>Customer GSTIN (optional)
+          <input name="customer_gstin">
+        </label>
+        <label class="wide">Billing / delivery address
+          <textarea name="billing_address" required></textarea>
+        </label>
+      </form>
+
+      <div class="line-wrap">
+        <table class="lines">
+          <thead>
+            <tr><th>Item</th><th>SKU</th><th>Qty</th><th>Unit &#8377;</th><th>Line &#8377;</th><th></th></tr>
+          </thead>
+          <tbody id="lineRows"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button class="admin-button" id="addLine" type="button">+ Add item</button>
+        <label>Tax mode 
+          <select id="taxMode">
+            <option value="none">No tax entered</option>
+            <option value="intra">CGST + SGST (Intra-state)</option>
+            <option value="inter">IGST (Inter-state)</option>
+          </select>
+        </label>
+        <label>Tax rate % 
+          <input id="taxRate" type="number" min="0" max="100" step="0.01" value="5">
+        </label>
+      </div>
+
+      <p id="invoiceStatus" class="admin-status" role="status"></p>
+
+      <div class="actions" style="margin-top:16px">
+        <button class="admin-button" id="saveInvoice" type="button">Save to archive</button>
+        <button class="admin-button" id="printInvoice" type="button">Print / save PDF</button>
+      </div>
+    </section>
+
+    <section class="invoice-output" id="preview"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="invoice.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>My Orders | KPP Silks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="store.css">
+</head>
+<body>
+  <header class="store-header">
+    <button class="mobile-toggle" aria-label="Open menu" onclick="document.getElementById('mobileMenu').classList.add('open')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a class="store-brand" href="index.html">KPP SILKS</a>
+    <nav class="store-links">
+      <a href="collection.html">Continue shopping</a>
+      <a href="index.html">Store home</a>
+    </nav>
+    <div class="store-actions"></div>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" onclick="document.getElementById('mobileMenu').classList.remove('open')" aria-label="Close menu">&times;</button>
+    <a href="index.html">Store home</a>
+    <a href="collection.html">Continue shopping</a>
+    <a href="checkout.html">Checkout</a>
+  </nav>
+
+  <main class="store-wrap">
+    <div class="collection-heading">
+      <div class="eyebrow">KPP SILKS &middot; YOUR PURCHASES</div>
+      <h1>My orders</h1>
+      <p>Order status, delivery details, and printable purchase summaries.</p>
+    </div>
+
+    <div id="ordersStatus" class="account-status" role="status"></div>
+    <div id="orderList" class="order-list"></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="orders.js"></script>
+</body>
+</html>

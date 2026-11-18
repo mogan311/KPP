@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbf8f2">
+  <title>Saree details | KPP Silks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="store.css">
+  <style>
+    .product-view-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: start;
+    }
+    .product-interactive-gallery {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    /* Padding + flex-shrink:0 prevents ring clipping and eliminates hover wobble */
+    .gallery-thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 640px;
+      overflow-y: auto;
+      padding: 4px;
+      scrollbar-gutter: stable;
+    }
+    .gallery-thumb {
+      width: 100%;
+      flex-shrink: 0;
+      border: 2px solid transparent;
+      padding: 0;
+      background: #eee5d9;
+      cursor: pointer;
+      border-radius: 5px;
+      overflow: hidden;
+      aspect-ratio: 0.75;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .gallery-thumb:hover {
+      border-color: #bfa285;
+    }
+    .gallery-thumb.is-active {
+      border-color: var(--wine, #541e29);
+      box-shadow: 0 0 0 1px var(--wine, #541e29);
+    }
+    .gallery-stage {
+      position: relative;
+      background: #eee5d9;
+      border-radius: 6px;
+      overflow: hidden;
+      aspect-ratio: 0.78;
+      cursor: zoom-in;
+      box-shadow: 0 4px 20px rgba(39, 29, 24, 0.06);
+    }
+    .gallery-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-zoom-hint {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      background: rgba(24, 17, 13, 0.75);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      letter-spacing: .06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+    .product-notes-box {
+      background: #fbf5ed;
+      border-left: 3px solid var(--gold, #b18b52);
+      padding: 14px 16px;
+      border-radius: 0 4px 4px 0;
+      margin: 16px 0;
+    }
+    .product-notes-box label {
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #7a5f35;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .product-notes-box p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #4a3e35;
+    }
+    .product-empty-state {
+      text-align: center;
+      background: #fffdfa;
+      border: 1px solid var(--line, #e9e1d6);
+      border-radius: 8px;
+      padding: 56px 24px;
+      margin: 24px auto;
+      max-width: 680px;
+    }
+    .product-empty-state h2 {
+      font: 500 28px/1.2 var(--serif);
+      color: var(--wine, #541e29);
+      margin: 0 0 10px;
+    }
+    .product-empty-state p {
+      color: var(--muted, #80746a);
+      margin: 0 0 22px;
+      line-height: 1.6;
+    }
+    .product-empty-btn {
+      display: inline-block;
+      background: var(--wine, #541e29);
+      color: #fff;
+      padding: 13px 26px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    @media(max-width: 1024px) {
+      .product-view-layout {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 28px;
+      }
+      .product-interactive-gallery {
+        grid-template-columns: 78px minmax(0, 1fr);
+        gap: 12px;
+      }
+    }
+    @media(max-width: 900px) {
+      .product-view-layout {
+        grid-template-columns: 1fr;
+      }
+      .product-interactive-gallery {
+        grid-template-columns: 1fr;
+      }
+      .gallery-thumbs {
+        flex-direction: row;
+        order: 2;
+        overflow-x: auto;
+        padding: 4px 2px;
+      }
+      .gallery-thumb {
+        width: 72px;
+        height: 96px;
+        flex: none;
+      }
+      .gallery-stage {
+        order: 1;
+        aspect-ratio: 0.85;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="store-header">
+    <button class="mobile-toggle" aria-label="Open menu" onclick="document.getElementById('mobileMenu').classList.add('open')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a class="store-brand" href="index.html">KPP SILKS</a>
+    <nav class="store-links">
+      <a href="index.html">Home</a>
+      <a href="collection.html">Sarees</a>
+      <a href="collection.html?sort=newest">New arrivals</a>
+      <a href="index.html#festivalEdit">Wedding edit</a>
+      <a href="index.html#collections">Collections</a>
+      <a href="index.html#tryon">Virtual fitting</a>
+      <a href="stories.html">Stories</a>
+    </nav>
+    <div class="store-actions">
+      <a class="customer-signin" data-account-link href="javascript:void(0)" aria-label="My account">
+        <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M4.8 20c.5-3.6 3.3-5.7 7.2-5.7s6.7 2.1 7.2 5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="account-label">Sign in</span>
+      </a>
+      <button aria-label="Search" data-open-panel="search" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.7"/>
+          <path d="m15.7 15.7 4.1 4.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button aria-label="Wishlist" data-open-panel="wishlist" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        </svg>
+        <sup data-wishlist-count>0</sup>
+      </button>
+      <button aria-label="Shopping bag" data-open-panel="cart" class="icon-btn-header">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 8h14l1 13H4L5 8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <sup data-cart-count>0</sup>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" onclick="document.getElementById('mobileMenu').classList.remove('open')" aria-label="Close menu">&times;</button>
+    <a href="index.html">Home</a>
+    <a href="collection.html">All sarees</a>
+    <a href="collection.html?sort=newest">New arrivals</a>
+    <a href="index.html#festivalEdit">Wedding edit</a>
+    <a href="index.html#collections">Collections</a>
+    <a href="index.html#tryon">Virtual fitting</a>
+    <a href="stories.html">Stories</a>
+    <div class="mobile-menu-divider"></div>
+    <a class="mobile-sub-link" href="javascript:void(0)" data-account-link onclick="document.getElementById('mobileMenu').classList.remove('open')">&#128100; My Account &amp; Orders</a>
+    <a class="mobile-sub-link" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" target="_blank" rel="noopener">&#128172; WhatsApp Help</a>
+  </nav>
+
+  <main class="store-wrap">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / <a href="collection.html">Sarees</a> / <span id="crumbName">Loading...</span></div>
+
+    <div class="product-empty-state hide" id="productEmptyState">
+      <div class="eyebrow">KPP Silks &middot; Direct Master Weavers</div>
+      <h2 id="emptyStateTitle">Loading saree details...</h2>
+      <p id="emptyStateDesc">Please wait a moment while we fetch the handloom catalog from our master weavers.</p>
+      <a class="product-empty-btn" href="collection.html">Browse all sarees &rarr;</a>
+    </div>
+
+    <div class="product-view-layout hide" id="productViewLayout">
+      <!-- Interactive Gallery with Side Thumbnails and Full-screen Click -->
+      <div class="product-interactive-gallery">
+        <div class="gallery-thumbs" id="galleryThumbs" aria-label="Product image thumbnails"></div>
+        <div class="gallery-stage" id="galleryMainStage" title="Click to view full screen">
+          <img id="mainImage" alt="Saree preview">
+          <div class="gallery-zoom-hint">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+            </svg>
+            Click for full screen
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Information -->
+      <section class="product-info">
+        <div class="eyebrow" id="collectionName"></div>
+        <h1 id="name"></h1>
+        <p class="lead" id="subtitle"></p>
+        <div class="detail-price" id="price"></div>
+        <div class="price-foot">&#10003; Direct manufacturer price &middot; Pure handloom authentic guarantee</div>
+
+        <div class="detail-row">
+          <label>Colour</label>
+          <div class="detail-colors" id="colour"></div>
+        </div>
+
+        <div class="detail-row" id="collectionsRow" style="display:none">
+          <label>Collections</label>
+          <div class="product-tag-row" id="collectionsBadges" style="margin-bottom:0"></div>
+        </div>
+
+        <div class="detail-row">
+          <label>About this saree</label>
+          <p class="lead" id="description" style="margin-top:6px;line-height:1.7"></p>
+        </div>
+
+        <div class="detail-row">
+          <label>Handloom specifications</label>
+          <div class="detail-specs" id="detailSpecs"></div>
+        </div>
+
+        <div class="product-notes-box" id="productNotesBox">
+          <label>Product notes</label>
+          <p id="productNotesText"></p>
+        </div>
+
+        <div class="detail-actions">
+          <button type="button" class="add-button" id="addButton">Add to bag</button>
+          <button type="button" class="buy-now-button" id="buyButton" data-buy-now="">Buy now</button>
+          <button type="button" class="wish-button" id="wishButton" aria-label="Save to wishlist">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M20.8 8.8c0 5-8.8 11-8.8 11s-8.8-6-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <p class="detail-note">Every KPP saree is hand-inspected by master artisans for zero weave defects and Silk Mark compliance prior to delivery.</p>
+
+        <!-- Feature 15: Manufactured by K P Paramathman & Brothers -->
+        <div style="margin-top:16px;padding:12px 14px;background:#fbf5ed;border-left:3px solid #b78a4d;border-radius:0 4px 4px 0">
+          <small style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#7a5f35;font-weight:600;margin-bottom:4px">Manufacturer</small>
+          <p style="margin:0;font-size:13px;color:#4a3e35;font-weight:600">Manufactured by K P Paramathman &amp; Brothers</p>
+          <p style="margin:4px 0 0;font-size:11px;color:#7a6657">Direct Master Weavers &middot; Kilpattu, Polur / Arani, Tamil Nadu, India</p>
+        </div>
+
+        <!-- Feature 17: All India delivery + Replacement + Terms -->
+        <div style="margin-top:18px;border:1px solid #e9d9c7;border-radius:6px;overflow:hidden">
+          <div style="background:#f7f1e7;padding:12px 16px;border-bottom:1px solid #e9d9c7">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:16px">🚚</span>
+              <strong style="font-size:12px;color:#541e29;text-transform:uppercase;letter-spacing:.06em">All Over India &mdash; Online Purchase Available</strong>
+            </div>
+            <p style="margin:0;font-size:12px;color:#5c4333;line-height:1.6">We deliver pure handloom KPP silks to every corner of India. Secure packaging with Silk Mark certified authenticity seal enclosed. Estimated delivery: 5&ndash;8 business days across India.</p>
+          </div>
+          <div style="background:#fff;padding:12px 16px;border-bottom:1px solid #e9d9c7">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:16px">🔄</span>
+              <strong style="font-size:12px;color:#541e29;text-transform:uppercase;letter-spacing:.06em">Replacement Policy</strong>
+            </div>
+            <p style="margin:0;font-size:12px;color:#5c4333;line-height:1.6">In the rare event of a weave defect or damage during transit, we offer full <strong>replacement within 7 days of delivery</strong>. Contact us via WhatsApp with photos for a quick resolution. No-questions-asked replacement for manufacturing defects.</p>
+          </div>
+          <div style="background:#fbf5ed;padding:12px 16px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span style="font-size:16px">📋</span>
+              <strong style="font-size:12px;color:#541e29;text-transform:uppercase;letter-spacing:.06em">Terms &amp; Conditions</strong>
+            </div>
+            <ul style="margin:0;padding-left:16px;font-size:11px;color:#5c4333;line-height:1.9">
+              <li>All sarees are handwoven and may have minor variations — these are natural hallmarks of authentic handloom craft, not defects.</li>
+              <li>Colours may appear slightly different on screen due to photography lighting and monitor settings.</li>
+              <li>Replacement applicable only for manufacturing defects or transit damage — not for colour preferences.</li>
+              <li>Returns are not accepted for custom or bridal orders once confirmed.</li>
+              <li>Payment is 100% secure via Razorpay / UPI. Order confirmation sent to your registered mobile &amp; email.</li>
+              <li>Silk Mark certified authenticity card included with every saree.</li>
+              <li>For exchange, contact KPP Silks WhatsApp within 7 days with unworn, unaltered saree in original packaging.</li>
+              <li>Jurisdiction: All disputes subject to courts in Tamil Nadu, India.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Full-screen Lightbox Modal -->
+  <dialog class="collection-lightbox" id="productLightbox" aria-label="Saree image viewer">
+    <button class="lightbox-close" type="button" aria-label="Close image viewer">&times;</button>
+    <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous image">&larr;</button>
+    <div class="lightbox-content">
+      <img class="lightbox-image" alt="">
+      <p class="lightbox-caption"></p>
+      <p class="lightbox-hint">Swipe or press arrow keys to browse &middot; Click outside or press Esc to close</p>
+    </div>
+    <button class="lightbox-nav lightbox-next" type="button" aria-label="Next image">&rarr;</button>
+  </dialog>
+
+  <a class="whatsapp-float" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks%2C%20I%20am%20interested%20in%20a%20saree." aria-label="Contact KPP Silks on WhatsApp">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
+      <path d="M20.2 11.7a8.3 8.3 0 0 1-12.3 7.2L3 20l1.2-4.7A8.3 8.3 0 1 1 20.2 11.7Z" stroke="white" stroke-width="1.8"/>
+      <path d="M8.2 7.8c.3-.5.7-.4.9-.1l1 1.6c.2.3.1.6-.1.8l-.5.6c.7 1.3 1.5 2.1 2.8 2.7l.6-.6c.2-.2.5-.3.8-.1l1.6.9c.3.2.4.5.2.8-.4.8-1.2 1.2-2.1 1.1-2.6-.4-5.8-3.3-6.2-5.9-.1-.7.3-1.4 1-1.8Z" fill="white"/>
+    </svg>
+  </a>
+
+  <div class="store-panel" id="search" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close search"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Find a silk</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="search"></div>
+    </aside>
+  </div>
+  <div class="store-panel" id="wishlist" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close wishlist"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Your wishlist</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="wishlist"></div>
+    </aside>
+  </div>
+  <div class="store-panel" id="cart" aria-hidden="true">
+    <button class="panel-backdrop" data-close-panel aria-label="Close bag"></button>
+    <aside class="panel-sheet">
+      <div class="panel-head"><h2>Your bag</h2><button data-close-panel aria-label="Close">&times;</button></div>
+      <div data-panel-content="cart"></div>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="catalog.js"></script>
+  <script src="storefront.js"></script>
+  <script src="customer-account.js"></script>
+  <script src="buy-now-modal.js"></script>
+  <script>
+    let p;
+    let activeIdx = 0;
+    const viewer = document.querySelector('#productLightbox');
+    const viewerImage = viewer.querySelector('.lightbox-image');
+    const viewerCaption = viewer.querySelector('.lightbox-caption');
+    let viewerImages = [];
+    let swipeStart = null;
+
+    const escapeHtml = str => String(str ?? '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+
+    function renderProduct() {
+      const id = new URLSearchParams(location.search).get('id');
+      const all = window.KPP_GET_PRODUCTS ? window.KPP_GET_PRODUCTS() : (window.KPP_PRODUCTS || []);
+      p = id ? (all.find(x => x.id === id || x.slug === id) || all[0]) : all[0];
+
+      const viewEl = document.getElementById('productViewLayout');
+      const emptyEl = document.getElementById('productEmptyState');
+
+      if (!p) {
+        viewEl?.classList.add('hide');
+        emptyEl?.classList.remove('hide');
+        if (window.__KPP_SUPABASE_PRODUCTS_LOADED) {
+          document.getElementById('crumbName').textContent = 'Catalog';
+          document.getElementById('emptyStateTitle').textContent = 'New handloom sarees are arriving shortly';
+          document.getElementById('emptyStateDesc').textContent = 'Our master weavers are uploading fresh handloom collections in the store desk. Please check back soon or message us on WhatsApp.';
+        }
+        return;
+      }
+
+      emptyEl?.classList.add('hide');
+      viewEl?.classList.remove('hide');
+
+      document.title = `${p.name} | KPP Silks`;
+      document.querySelector('#crumbName').textContent = p.name;
+      const typeLabel = p.saree_type || 'Silk Saree';
+      const primaryCat = p.category || p.collection || 'Pure Handloom';
+      document.querySelector('#collectionName').textContent = `${typeLabel} · ${primaryCat}`;
+      document.querySelector('#name').textContent = p.name;
+      document.querySelector('#subtitle').textContent = p.subtitle || '';
+      document.querySelector('#price').innerHTML = window.KPP_PRICE_HTML
+        ? window.KPP_PRICE_HTML(p, { showSavings: true })
+        : window.KPP_FORMAT_PRICE(p.price);
+      document.querySelector('#description').textContent = p.description || '';
+      document.querySelector('#productNotesText').textContent = p.productNotes || 'Silk Mark Certified: 100% pure handwoven silk with lab-tested authenticity guarantee. Handcrafted by master weavers.';
+
+      document.querySelector('#colour').innerHTML = `
+        <button type="button" aria-pressed="true" style="padding:7px 14px;border:1px solid #d9cec0;background:#fff;border-radius:20px;cursor:default;display:inline-flex;align-items:center;gap:8px;font-size:13px">
+          <span style="display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,0.18);background:${escapeHtml(p.colourHex || '#8b3154')}"></span>
+          <span>${escapeHtml(p.colour || 'Classic Silk')}</span>
+        </button>
+      `;
+
+      const colsRow = document.querySelector('#collectionsRow');
+      const colsBadges = document.querySelector('#collectionsBadges');
+      const colList = Array.isArray(p.collections) && p.collections.length ? p.collections : (p.collection ? [p.collection] : []);
+      if (colList.length && colsRow && colsBadges) {
+        colsRow.style.display = 'block';
+        colsBadges.innerHTML = colList.map(c => `<span class="product-type-badge">${escapeHtml(c)}</span>`).join('');
+      } else if (colsRow) {
+        colsRow.style.display = 'none';
+      }
+
+      const specsEl = document.querySelector('#detailSpecs');
+      if (specsEl) {
+        specsEl.innerHTML = `
+          <div><small>Material</small>${escapeHtml(p.material || '100% Pure Mulberry Silk')}</div>
+          <div><small>Weave</small>${escapeHtml(p.weave || 'Traditional Handloom')}</div>
+          <div><small>Saree Length</small>${escapeHtml(p.saree_length || '6.3 metres (with blouse piece)')}</div>
+          <div><small>Blouse</small>${escapeHtml(p.blouse_details || 'Unstitched matching blouse piece')}</div>
+        `;
+      }
+
+      viewerImages = (p.images && p.images.length) ? [...p.images] : [p.image];
+      if (p.blouse_image_url && !viewerImages.includes(p.blouse_image_url)) {
+        viewerImages.push(p.blouse_image_url);
+      }
+      activeIdx = 0;
+
+      // Render side thumbnails
+      const thumbsContainer = document.querySelector('#galleryThumbs');
+      thumbsContainer.innerHTML = viewerImages.map((src, i) => {
+        const isBlouse = (p.blouse_image_url && src === p.blouse_image_url) || (viewerImages.length >= 2 && i === viewerImages.length - 1 && p.blouse_image_url) || (viewerImages.length === 5 && i === 4);
+        return `
+          <button type="button" class="gallery-thumb ${i === 0 ? 'is-active' : ''}" data-thumb-idx="${i}" aria-label="View ${isBlouse ? 'blouse' : `view ${i + 1}`}" style="position:relative">
+            <img src="${src}" alt="${escapeHtml(p.name)} ${isBlouse ? 'blouse' : `view ${i + 1}`}">
+            ${isBlouse ? '<span style="position:absolute;bottom:0;left:0;right:0;background:rgba(84,30,41,0.9);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-align:center;padding:3px 2px;text-transform:uppercase">BLOUSE</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      // Set main stage image
+      const mainImg = document.querySelector('#mainImage');
+      mainImg.src = viewerImages[0];
+      mainImg.alt = `${p.name} - Featured View`;
+
+      // Thumb click sets active image (zero layout shift or hover wobble)
+      thumbsContainer.querySelectorAll('.gallery-thumb').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.thumbIdx);
+          setActiveImage(idx);
+        };
+      });
+
+      document.querySelector('#addButton').onclick = () => window.KPP_STORE.add(p.id);
+      const buyBtn = document.querySelector('#buyButton');
+      buyBtn.dataset.buyNow = p.id;
+      const wishBtn = document.querySelector('#wishButton');
+      wishBtn.dataset.wishToggle = p.id;
+
+      // Feature 5: Out of Stock — hide buy/add buttons, show Notify Me
+      const addBtn = document.querySelector('#addButton');
+      let notifyMeBtn = document.querySelector('#notifyMeBtn');
+      const isOOS = p.is_out_of_stock || Number(p.stock_count) === 0;
+      if (isOOS) {
+        addBtn.style.display = 'none';
+        buyBtn.style.display = 'none';
+        if (!notifyMeBtn) {
+          notifyMeBtn = document.createElement('button');
+          notifyMeBtn.type = 'button';
+          notifyMeBtn.id = 'notifyMeBtn';
+          notifyMeBtn.style.cssText = 'flex:1;min-width:140px;padding:14px 20px;border:2px solid #541e29;background:transparent;color:#541e29;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;';
+          notifyMeBtn.textContent = '🔔 Notify Me';
+          addBtn.parentNode.insertBefore(notifyMeBtn, addBtn);
+        }
+        notifyMeBtn.style.display = '';
+        notifyMeBtn.onclick = () => window.KPP_STORE
+          ? window.KPP_STORE.notify("We'll notify you when this saree is back in stock!")
+          : alert("We'll notify you when this saree is back in stock!");
+      } else {
+        addBtn.style.display = '';
+        buyBtn.style.display = '';
+        if (notifyMeBtn) notifyMeBtn.style.display = 'none';
+      }
+
+      window.KPP_STORE?.update();
+    }
+
+    function setActiveImage(idx) {
+      if (idx < 0 || idx >= viewerImages.length) return;
+      activeIdx = idx;
+      const mainImg = document.querySelector('#mainImage');
+      mainImg.src = viewerImages[activeIdx];
+      document.querySelectorAll('#galleryThumbs .gallery-thumb').forEach((btn, i) => {
+        btn.classList.toggle('is-active', i === activeIdx);
+      });
+    }
+
+    function openFullScreen(idx) {
+      if (!viewerImages.length || !p) return;
+      activeIdx = (idx + viewerImages.length) % viewerImages.length;
+      viewerImage.src = viewerImages[activeIdx];
+      viewerImage.alt = `${p.name} - View ${activeIdx + 1}`;
+      viewerCaption.textContent = `${p.name} · ${activeIdx + 1} of ${viewerImages.length}`;
+      viewer.showModal();
+    }
+
+    document.querySelector('#galleryMainStage').addEventListener('click', () => {
+      openFullScreen(activeIdx);
+    });
+
+    viewer.querySelector('.lightbox-close').addEventListener('click', () => viewer.close());
+    viewer.querySelector('.lightbox-prev').addEventListener('click', () => openFullScreen(activeIdx - 1));
+    viewer.querySelector('.lightbox-next').addEventListener('click', () => openFullScreen(activeIdx + 1));
+
+    viewer.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); openFullScreen(activeIdx - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); openFullScreen(activeIdx + 1); }
+    });
+
+    viewer.addEventListener('touchstart', event => {
+      swipeStart = event.changedTouches[0]?.clientX ?? null;
+    }, { passive: true });
+
+    viewer.addEventListener('touchend', event => {
+      if (swipeStart === null) return;
+      const dx = event.changedTouches[0].clientX - swipeStart;
+      swipeStart = null;
+      if (Math.abs(dx) > 40) openFullScreen(activeIdx + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    viewer.addEventListener('click', event => {
+      if (event.target === viewer) viewer.close();
+    });
+
+    viewer.addEventListener('close', () => {
+      viewerImage.removeAttribute('src');
+    });
+
+    document.addEventListener('kpp:products-updated', renderProduct);
+    renderProduct();
+  </script>
+</body>
+</html>
