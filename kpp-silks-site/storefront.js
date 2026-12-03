@@ -328,7 +328,10 @@
 
   async function refreshStorefrontFromNeon() {
     try {
-      const res = await fetch('/api/storefront', { headers: { Accept: 'application/json' } });
+      const res = await fetch('/api/storefront', {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      });
       if (!res.ok) return;
       const payload = await res.json();
 
@@ -453,6 +456,9 @@
   try {
     authReady = getSignedInUser();
     refreshStorefrontFromNeon();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshStorefrontFromNeon();
+    });
   } catch (err) {
     console.warn('Neon storefront connection warning:', err);
   }

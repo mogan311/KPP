@@ -3155,6 +3155,12 @@
     document.addEventListener('kpp:site-config-updated', () => {
       syncSiteConsole();
     });
+
+    document.addEventListener('kpp:products-updated', () => {
+      renderTop8Showcase();
+      renderNormalSarees();
+      setTimeout(setupGalleryAutoScroll, 150);
+    });
   </script>
 </body>
 </html>
