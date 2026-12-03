@@ -44,33 +44,76 @@ const productionReceiptSchema = z.object({
   notes: z.string().max(300).optional().nullable()
 });
 
+const assignSareeSchema = z.object({
+  action: z.literal('assign_saree'),
+  worker_id: z.string().uuid(),
+  saree_name: z.string().trim().min(2, 'Enter the saree name').max(160),
+  product_id: z.string().uuid().optional().nullable(),
+  expected_units: z.number().int().min(1).optional().default(1),
+  agreed_rate_per_unit_inr: z.number().min(0).optional().default(0),
+  items: z
+    .array(
+      z.object({
+        material_type_id: z.string().uuid('Select a raw material from store inventory'),
+        color: z.string().max(60).optional().default(''),
+        qty: z.number().positive('Quantity given must be greater than 0')
+      })
+    )
+    .min(1, 'Select at least one raw material from store inventory'),
+  notes: z.string().max(300).optional().nullable()
+});
+
+const receiveSareeSchema = z.object({
+  action: z.literal('receive_saree'),
+  work_order_id: z.string().uuid(),
+  received_units: z.number().int().min(0, 'Sarees received cannot be negative'),
+  allocations: z
+    .array(
+      z.object({
+        allocation_id: z.string().uuid(),
+        used_qty: z.number().min(0).default(0),
+        returned_qty: z.number().min(0).default(0)
+      })
+    )
+    .default([]),
+  wage_inr: z.number().min(0).optional().nullable(),
+  mark_completed: z.boolean().optional().default(false),
+  notes: z.string().max(300).optional().nullable()
+});
+
 export async function GET() {
   const auth = await requireAdminPermission('production:read');
   if (!auth.ok) return auth.response;
 
   const db = createServiceRoleClient();
-  const [{ data: workOrders }, { data: issues }, { data: receipts }] = await Promise.all([
+  const [{ data: workOrders }, { data: issues }, { data: receipts }, { data: allocations }] = await Promise.all([
     db
       .from('kpp_work_orders')
-      .select('*, worker:kpp_workers(id, worker_code, full_name), product:kpp_products(id, sku, name)')
+      .select('*, worker:kpp_workers(id, worker_code, full_name, phone), product:kpp_products(id, sku, name)')
       .order('created_at', { ascending: false })
-      .limit(150),
+      .limit(200),
     db
       .from('kpp_material_issues')
-      .select('*, batch:kpp_raw_material_batches(batch_number), material_type:kpp_raw_material_types(name)')
+      .select('*, batch:kpp_raw_material_batches(batch_number, color, unit_type), material_type:kpp_raw_material_types(name)')
       .order('created_at', { ascending: false })
-      .limit(150),
+      .limit(200),
     db
       .from('kpp_production_receipts')
-      .select('*, worker:kpp_workers(worker_code, full_name), product:kpp_products(sku, name), work_order:kpp_work_orders(work_order_number)')
+      .select('*, worker:kpp_workers(worker_code, full_name, phone), product:kpp_products(sku, name), work_order:kpp_work_orders(work_order_number, design_name)')
       .order('created_at', { ascending: false })
-      .limit(150)
+      .limit(200),
+    db
+      .from('kpp_worker_material_allocations')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(500)
   ]);
 
   return NextResponse.json({
     workOrders: workOrders ?? [],
     materialIssues: issues ?? [],
-    productionReceipts: receipts ?? []
+    productionReceipts: receipts ?? [],
+    allocations: allocations ?? []
   });
 }
 
@@ -80,6 +123,78 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json();
   const db = createServiceRoleClient();
+
+  if (body?.action === 'assign_saree') {
+    const parsed = assignSareeSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid saree assignment' }, { status: 400 });
+    }
+    const d = parsed.data;
+
+    const { data, error } = await db.rpc('kpp_assign_saree_and_issue', {
+      p_worker_id: d.worker_id,
+      p_saree_name: d.saree_name,
+      p_product_id: d.product_id ?? null,
+      p_expected_units: d.expected_units,
+      p_agreed_rate_inr: d.agreed_rate_per_unit_inr,
+      p_items: d.items,
+      p_notes: d.notes ?? null,
+      p_actor_user_id: auth.user.id
+    });
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+    await recordAuditLog({
+      actorUserId: auth.user.id,
+      actorEmail: auth.user.email,
+      actorRole: auth.member.role,
+      action: 'production.saree_assigned',
+      entityType: 'work_order',
+      entityId: String(data?.work_order_id || ''),
+      afterData: { ...d, result: data }
+    });
+
+    return NextResponse.json({ assignment: data }, { status: 201 });
+  }
+
+  if (body?.action === 'receive_saree') {
+    const parsed = receiveSareeSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid saree receipt' }, { status: 400 });
+    }
+    const d = parsed.data;
+    const hasMaterialUpdate = d.allocations.some((a) => a.used_qty > 0 || a.returned_qty > 0);
+    if (d.received_units <= 0 && !hasMaterialUpdate && !d.mark_completed) {
+      return NextResponse.json(
+        { error: 'Enter sarees received inside, material used/returned, or mark as completed.' },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await db.rpc('kpp_receive_worker_saree', {
+      p_work_order_id: d.work_order_id,
+      p_received_units: d.received_units,
+      p_allocations: d.allocations,
+      p_wage_inr: d.wage_inr ?? null,
+      p_mark_completed: d.mark_completed,
+      p_notes: d.notes ?? null,
+      p_actor_user_id: auth.user.id
+    });
+
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+    await recordAuditLog({
+      actorUserId: auth.user.id,
+      actorEmail: auth.user.email,
+      actorRole: auth.member.role,
+      action: 'production.saree_received',
+      entityType: 'work_order',
+      entityId: d.work_order_id,
+      afterData: { ...d, result: data }
+    });
+
+    return NextResponse.json({ receipt: data }, { status: 201 });
+  }
 
   if (body?.action === 'create_work_order') {
     const parsed = createWorkOrderSchema.safeParse(body);

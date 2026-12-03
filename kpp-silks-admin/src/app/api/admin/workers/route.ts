@@ -5,9 +5,9 @@ import { createServiceRoleClient } from '@/lib/db/server';
 
 const workerSchema = z.object({
   action: z.literal('create_worker'),
-  worker_code: z.string().min(2).max(40),
-  full_name: z.string().min(2).max(120),
-  phone: z.string().max(30).optional().nullable(),
+  worker_code: z.string().trim().max(40).optional().nullable(),
+  full_name: z.string().trim().min(2, 'Enter the worker name').max(120),
+  phone: z.string().trim().min(6, 'Enter a valid mobile number').max(30),
   village_or_address: z.string().max(240).optional().nullable(),
   loom_type: z.string().max(80).default('Pit Loom'),
   specialization: z.string().max(120).optional().nullable(),
@@ -28,6 +28,15 @@ const ledgerEntrySchema = z.object({
   notes: z.string().max(300).optional().nullable()
 });
 
+function roundQty(val: number): number {
+  return Math.round(val * 1000) / 1000;
+}
+
+function normalizePhoneDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
 export async function GET() {
   const auth = await requireAdminPermission('production:read');
   if (!auth.ok) {
@@ -36,15 +45,23 @@ export async function GET() {
   }
 
   const db = createServiceRoleClient();
-  const [{ data: workers, error }, { data: ledger }] = await Promise.all([
-    db.from('kpp_workers').select('*').order('full_name', { ascending: true }),
-    db
-      .from('kpp_worker_ledger')
-      .select('*, worker:kpp_workers(id, worker_code, full_name)')
-      .order('entry_date', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(500)
-  ]);
+  const [{ data: workers, error }, { data: ledger }, { data: allocations }, { data: workOrders }] =
+    await Promise.all([
+      db.from('kpp_workers').select('*').order('created_at', { ascending: false }),
+      db
+        .from('kpp_worker_ledger')
+        .select('*, worker:kpp_workers(id, worker_code, full_name)')
+        .order('entry_date', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(500),
+      db
+        .from('kpp_worker_material_allocations')
+        .select('worker_id, material_type_id, material_name, color, unit_type, qty_outstanding')
+        .gt('qty_outstanding', 0),
+      db
+        .from('kpp_work_orders')
+        .select('id, worker_id, status, expected_units, total_received_units')
+    ]);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
@@ -72,6 +89,72 @@ export async function GET() {
     st.netPayable = Math.max(0, st.accrued - st.paid - st.advances + st.recovered);
   }
 
+  const outMap = new Map<
+    string,
+    {
+      kg: number;
+      units: number;
+      items: Array<{
+        material_type_id: string;
+        material_name: string;
+        color: string;
+        unit_type: 'kg' | 'units';
+        qty_outstanding: number;
+      }>;
+    }
+  >();
+
+  for (const alloc of allocations ?? []) {
+    const wid = alloc.worker_id;
+    if (!outMap.has(wid)) {
+      outMap.set(wid, { kg: 0, units: 0, items: [] });
+    }
+    const bucket = outMap.get(wid)!;
+    const unitType: 'kg' | 'units' = alloc.unit_type === 'units' ? 'units' : 'kg';
+    const qty = Number(alloc.qty_outstanding || 0);
+    if (unitType === 'units') {
+      bucket.units = roundQty(bucket.units + qty);
+    } else {
+      bucket.kg = roundQty(bucket.kg + qty);
+    }
+    const color = (alloc.color || '').trim();
+    const existingItem = bucket.items.find(
+      (i) =>
+        i.material_type_id === alloc.material_type_id &&
+        i.color.toLowerCase() === color.toLowerCase() &&
+        i.unit_type === unitType
+    );
+    if (existingItem) {
+      existingItem.qty_outstanding = roundQty(existingItem.qty_outstanding + qty);
+    } else {
+      bucket.items.push({
+        material_type_id: alloc.material_type_id,
+        material_name: alloc.material_name,
+        color,
+        unit_type: unitType,
+        qty_outstanding: roundQty(qty)
+      });
+    }
+  }
+
+  const orderStatsMap = new Map<
+    string,
+    { activeOrders: number; totalOrders: number; sareesReceivedInside: number }
+  >();
+
+  for (const wo of workOrders ?? []) {
+    const wid = wo.worker_id;
+    if (!orderStatsMap.has(wid)) {
+      orderStatsMap.set(wid, { activeOrders: 0, totalOrders: 0, sareesReceivedInside: 0 });
+    }
+    const os = orderStatsMap.get(wid)!;
+    os.totalOrders += 1;
+    if (wo.status !== 'completed' && wo.status !== 'cancelled') {
+      os.activeOrders += 1;
+    }
+    os.sareesReceivedInside += Number(wo.total_received_units || 0);
+  }
+
   const enrichedWorkers = (workers ?? []).map((w) => ({
     ...w,
     ledgerSummary: statsMap.get(w.id) ?? {
@@ -80,6 +163,12 @@ export async function GET() {
       advances: 0,
       recovered: 0,
       netPayable: 0
+    },
+    outSummary: outMap.get(w.id) ?? { kg: 0, units: 0, items: [] },
+    orderSummary: orderStatsMap.get(w.id) ?? {
+      activeOrders: 0,
+      totalOrders: 0,
+      sareesReceivedInside: 0
     }
   }));
 
@@ -96,12 +185,45 @@ export async function POST(req: NextRequest) {
 
     const parsed = workerSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid worker payload' }, { status: 400 });
+      return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid worker details' }, { status: 400 });
     }
+
     const { action: _a, ...rest } = parsed.data;
+    const cleanPhone = rest.phone.trim();
+    const normNewPhone = normalizePhoneDigits(cleanPhone);
+
+    // Prevent duplicate workers with the same mobile number
+    const { data: existingWorkers } = await db.from('kpp_workers').select('*');
+    const duplicate = (existingWorkers ?? []).find((w: any) => {
+      const p = String(w.phone || '').trim();
+      if (!p) return false;
+      if (p.toLowerCase() === cleanPhone.toLowerCase()) return true;
+      return normNewPhone.length >= 6 && normalizePhoneDigits(p) === normNewPhone;
+    });
+
+    if (duplicate) {
+      return NextResponse.json(
+        {
+          error: `Worker "${duplicate.full_name}" is already registered with mobile number ${duplicate.phone}.`,
+          existingWorker: duplicate
+        },
+        { status: 409 }
+      );
+    }
+
+    const workerCode =
+      rest.worker_code && rest.worker_code.trim().length >= 2
+        ? rest.worker_code.trim().toUpperCase()
+        : `WVR-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.floor(10 + Math.random() * 90)}`;
+
     const { data, error } = await db
       .from('kpp_workers')
-      .insert({ ...rest, worker_code: rest.worker_code.toUpperCase(), created_by: auth.user.id })
+      .insert({
+        ...rest,
+        phone: cleanPhone,
+        worker_code: workerCode,
+        created_by: auth.user.id
+      })
       .select('*')
       .single();
 

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ImageCropperModal } from '@/components/ImageCropperModal';
+import { NumericInput } from '@/components/NumericInput';
 import {
   CANONICAL_CATEGORIES,
   CANONICAL_COLLECTIONS,
@@ -216,6 +217,10 @@ export default function AdminCatalogPage() {
       setStatusMsg('Select at least one collection.');
       return;
     }
+    if (!Number.isFinite(mrp) || mrp < 1) {
+      setStatusMsg('Enter a valid Original MRP (INR) of at least 1.');
+      return;
+    }
 
     setSaving(true);
     setStatusMsg('Uploading media and saving saree...');
@@ -405,12 +410,12 @@ export default function AdminCatalogPage() {
 
           <label className="kpp-label">
             Original MRP (INR) *
-            <input className="kpp-input" type="number" min={1} required value={mrp} onChange={(e) => setMrp(Number(e.target.value))} />
+            <NumericInput min={1} required value={mrp} onChange={setMrp} placeholder="28000" />
           </label>
 
           <label className="kpp-label">
             Discount (%)
-            <input className="kpp-input" type="number" min={0} max={99} step={0.5} value={discountPct} onChange={(e) => setDiscountPct(Number(e.target.value))} />
+            <NumericInput allowDecimal min={0} max={99} value={discountPct} onChange={setDiscountPct} placeholder="0" />
           </label>
 
           <label className="kpp-label">
@@ -420,7 +425,7 @@ export default function AdminCatalogPage() {
 
           <label className="kpp-label">
             Unit Cost Price (INR)
-            <input className="kpp-input" type="number" min={0} value={costPrice} onChange={(e) => setCostPrice(Number(e.target.value))} />
+            <NumericInput allowDecimal min={0} value={costPrice} onChange={setCostPrice} placeholder="0" />
           </label>
 
           <label className="kpp-label">
@@ -451,12 +456,12 @@ export default function AdminCatalogPage() {
 
           <label className="kpp-label">
             Stock Quantity *
-            <input className="kpp-input" type="number" min={0} required value={stockCount} onChange={(e) => setStockCount(Number(e.target.value))} />
+            <NumericInput min={0} required value={stockCount} onChange={setStockCount} placeholder="0" />
           </label>
 
           <label className="kpp-label">
             Reorder Alert Level
-            <input className="kpp-input" type="number" min={0} value={reorderLevel} onChange={(e) => setReorderLevel(Number(e.target.value))} />
+            <NumericInput min={0} value={reorderLevel} onChange={setReorderLevel} placeholder="2" />
           </label>
 
           <label className="kpp-label">
@@ -779,47 +784,43 @@ export default function AdminCatalogPage() {
                       </td>
                       <td>{p.category}</td>
                       <td>
-                        <input
-                          type="number"
-                          className="kpp-input"
+                        <NumericInput
+                          min={1}
                           style={{ width: 92, padding: '5px 7px' }}
                           value={d.mrp}
-                          onChange={(e) =>
+                          onChange={(mrpVal) =>
                             setInlineDrafts((prev) => ({
                               ...prev,
-                              [p.id]: { ...d, mrp: Number(e.target.value) }
+                              [p.id]: { ...d, mrp: mrpVal }
                             }))
                           }
                         />
                       </td>
                       <td>
-                        <input
-                          type="number"
-                          className="kpp-input"
-                          style={{ width: 65, padding: '5px 7px' }}
+                        <NumericInput
+                          allowDecimal
                           min={0}
                           max={99}
+                          style={{ width: 65, padding: '5px 7px' }}
                           value={d.discount}
-                          onChange={(e) =>
+                          onChange={(discVal) =>
                             setInlineDrafts((prev) => ({
                               ...prev,
-                              [p.id]: { ...d, discount: Number(e.target.value) }
+                              [p.id]: { ...d, discount: discVal }
                             }))
                           }
                         />
                       </td>
                       <td><strong>{formatINR(calculateSellingPrice(d.mrp, d.discount))}</strong></td>
                       <td>
-                        <input
-                          type="number"
-                          className="kpp-input"
-                          style={{ width: 65, padding: '5px 7px' }}
+                        <NumericInput
                           min={0}
+                          style={{ width: 65, padding: '5px 7px' }}
                           value={d.stock}
-                          onChange={(e) =>
+                          onChange={(stockVal) =>
                             setInlineDrafts((prev) => ({
                               ...prev,
-                              [p.id]: { ...d, stock: Number(e.target.value) }
+                              [p.id]: { ...d, stock: stockVal }
                             }))
                           }
                         />

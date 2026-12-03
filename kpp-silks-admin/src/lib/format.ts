@@ -17,6 +17,17 @@ export function formatGrams(grams: number | string | null | undefined): string {
   return `${g.toLocaleString('en-IN')} g`;
 }
 
+export function formatMeasure(qty: number | string | null | undefined, unitType: 'kg' | 'units' | string = 'kg'): string {
+  const n = Number(qty ?? 0);
+  const clean = Number.isFinite(n)
+    ? unitType === 'units'
+      ? Math.round(n * 1000) / 1000
+      : Number(n.toFixed(3))
+    : 0;
+  const formatted = clean.toLocaleString('en-IN', { maximumFractionDigits: 3 });
+  return unitType === 'units' ? `${formatted} ${clean === 1 ? 'unit' : 'units'}` : `${formatted} kg`;
+}
+
 export function formatDateIN(iso: string | Date | null | undefined): string {
   if (!iso) return '—';
   const d = typeof iso === 'string' ? new Date(iso) : iso;

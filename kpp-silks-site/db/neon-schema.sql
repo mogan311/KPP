@@ -2092,3 +2092,362 @@ ALTER TABLE public.kpp_orders
   ADD COLUMN IF NOT EXISTS items_json jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE INDEX IF NOT EXISTS idx_kpp_orders_customer_phone ON public.kpp_orders(customer_phone, placed_at DESC);
+
+
+-- 1. Raw Material Types & Batches: Color, KG vs Units, Rate per KG/Unit
+ALTER TABLE public.kpp_raw_material_types
+  ADD COLUMN IF NOT EXISTS color text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS unit_type text NOT NULL DEFAULT 'kg',
+  ADD COLUMN IF NOT EXISTS default_rate_inr numeric(12,2) NOT NULL DEFAULT 0;
+
+UPDATE public.kpp_raw_material_types
+SET unit_type = CASE WHEN unit_of_measure IN ('pieces', 'units') THEN 'units' ELSE 'kg' END
+WHERE unit_type IS NULL OR unit_type = '';
+
+ALTER TABLE public.kpp_raw_material_batches
+  ADD COLUMN IF NOT EXISTS color text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS unit_type text NOT NULL DEFAULT 'kg',
+  ADD COLUMN IF NOT EXISTS rate_per_unit_inr numeric(12,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS received_qty numeric(14,3) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS available_qty numeric(14,3) NOT NULL DEFAULT 0;
+
+UPDATE public.kpp_raw_material_batches b
+SET unit_type = COALESCE(t.unit_type, 'kg'),
+    color = COALESCE(NULLIF(b.color, ''), t.color, ''),
+    received_qty = CASE WHEN b.received_qty = 0 THEN CASE WHEN COALESCE(t.unit_type, 'kg') = 'units' THEN b.received_qty_grams ELSE b.received_qty_grams / 1000.0 END ELSE b.received_qty END,
+    available_qty = CASE WHEN b.available_qty = 0 AND b.available_qty_grams > 0 THEN CASE WHEN COALESCE(t.unit_type, 'kg') = 'units' THEN b.available_qty_grams ELSE b.available_qty_grams / 1000.0 END ELSE b.available_qty END,
+    rate_per_unit_inr = CASE WHEN b.rate_per_unit_inr = 0 AND b.received_qty_grams > 0 THEN CASE WHEN COALESCE(t.unit_type, 'kg') = 'units' THEN round(b.purchase_cost_inr / b.received_qty_grams, 2) ELSE round(b.purchase_cost_inr / (b.received_qty_grams / 1000.0), 2) END ELSE b.rate_per_unit_inr END
+FROM public.kpp_raw_material_types t
+WHERE b.material_type_id = t.id;
+
+-- 2. Worker sequence & mobile search index
+CREATE SEQUENCE IF NOT EXISTS public.kpp_worker_code_seq START WITH 101 INCREMENT BY 1;
+CREATE INDEX IF NOT EXISTS idx_kpp_workers_phone ON public.kpp_workers(phone);
+
+-- 3. Worker Material Allocations (Tracks exact KG & Units out with each worker per assigned saree)
+CREATE TABLE IF NOT EXISTS public.kpp_worker_material_allocations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  work_order_id uuid NOT NULL REFERENCES public.kpp_work_orders(id) ON DELETE CASCADE,
+  worker_id uuid NOT NULL REFERENCES public.kpp_workers(id) ON DELETE RESTRICT,
+  batch_id uuid NOT NULL REFERENCES public.kpp_raw_material_batches(id) ON DELETE RESTRICT,
+  material_type_id uuid NOT NULL REFERENCES public.kpp_raw_material_types(id) ON DELETE RESTRICT,
+  material_name text NOT NULL,
+  color text NOT NULL DEFAULT '',
+  unit_type text NOT NULL CHECK (unit_type IN ('kg', 'units')),
+  qty_issued numeric(14,3) NOT NULL CHECK (qty_issued > 0),
+  qty_consumed numeric(14,3) NOT NULL DEFAULT 0 CHECK (qty_consumed >= 0),
+  qty_returned numeric(14,3) NOT NULL DEFAULT 0 CHECK (qty_returned >= 0),
+  qty_outstanding numeric(14,3) GENERATED ALWAYS AS (
+    GREATEST(0, qty_issued - qty_consumed - qty_returned)
+  ) STORED,
+  rate_per_unit_inr numeric(12,2) NOT NULL DEFAULT 0,
+  total_cost_inr numeric(14,2) NOT NULL DEFAULT 0,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_kpp_worker_alloc_worker ON public.kpp_worker_material_allocations(worker_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_kpp_worker_alloc_wo ON public.kpp_worker_material_allocations(work_order_id);
+
+-- 4. Relax kpp_production_receipts.product_id to nullable so custom saree names work even without a pre-linked SKU
+ALTER TABLE public.kpp_production_receipts ALTER COLUMN product_id DROP NOT NULL;
+
+-- 5. Atomic RPC: Assign Saree + Issue Multiple Raw Materials (KG or Units, Color-aware)
+CREATE OR REPLACE FUNCTION public.kpp_assign_saree_and_issue(
+  p_worker_id uuid,
+  p_saree_name text,
+  p_product_id uuid,
+  p_expected_units int,
+  p_agreed_rate_inr numeric,
+  p_items jsonb,
+  p_notes text,
+  p_actor_user_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_worker public.kpp_workers%ROWTYPE;
+  v_wo_id uuid;
+  v_wo_no text;
+  v_item jsonb;
+  v_mat_id uuid;
+  v_req_color text;
+  v_req_qty numeric(14,3);
+  v_rem_qty numeric(14,3);
+  v_batch public.kpp_raw_material_batches%ROWTYPE;
+  v_mat public.kpp_raw_material_types%ROWTYPE;
+  v_take_qty numeric(14,3);
+  v_take_grams numeric(14,2);
+  v_take_cost numeric(14,2);
+  v_total_grams numeric(14,2) := 0;
+  v_total_cost numeric(14,2) := 0;
+BEGIN
+  SELECT * INTO v_worker FROM public.kpp_workers WHERE id = p_worker_id;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Worker not found.'; END IF;
+  IF nullif(trim(coalesce(p_saree_name, '')), '') IS NULL THEN
+    RAISE EXCEPTION 'Please enter the Saree Name.';
+  END IF;
+  IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array' OR jsonb_array_length(p_items) = 0 THEN
+    RAISE EXCEPTION 'Select at least one raw material to give to the worker.';
+  END IF;
+
+  v_wo_no := 'WO-' || upper(to_hex(extract(epoch from now())::bigint)) || '-' || lpad((nextval('public.kpp_work_order_seq') % 10000)::text, 4, '0');
+
+  INSERT INTO public.kpp_work_orders (
+    work_order_number, worker_id, product_id, design_name,
+    expected_units, agreed_rate_per_unit_inr, issued_date, status, notes, created_by
+  ) VALUES (
+    v_wo_no, p_worker_id, p_product_id, trim(p_saree_name),
+    GREATEST(1, coalesce(p_expected_units, 1)), GREATEST(0, coalesce(p_agreed_rate_inr, v_worker.default_wage_per_unit_inr, 0)),
+    CURRENT_DATE, 'in_progress', p_notes, p_actor_user_id
+  ) RETURNING id INTO v_wo_id;
+
+  FOR v_item IN SELECT value FROM jsonb_array_elements(p_items) LOOP
+    v_mat_id := (v_item->>'material_type_id')::uuid;
+    v_req_color := coalesce(trim(v_item->>'color'), '');
+    v_req_qty := (v_item->>'qty')::numeric;
+
+    IF v_req_qty IS NULL OR v_req_qty <= 0 THEN
+      RAISE EXCEPTION 'Quantity given must be greater than 0.';
+    END IF;
+
+    SELECT * INTO v_mat FROM public.kpp_raw_material_types WHERE id = v_mat_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Selected raw material not found in inventory.'; END IF;
+
+    v_rem_qty := v_req_qty;
+
+    -- FIFO consume from matching batches (same material_type_id & color)
+    FOR v_batch IN
+      SELECT *
+      FROM public.kpp_raw_material_batches
+      WHERE material_type_id = v_mat_id
+        AND lower(trim(coalesce(color, ''))) = lower(v_req_color)
+        AND available_qty > 0
+      ORDER BY received_date ASC, created_at ASC
+      FOR UPDATE
+    LOOP
+      EXIT WHEN v_rem_qty <= 0;
+      v_take_qty := LEAST(v_rem_qty, v_batch.available_qty);
+      v_take_grams := CASE WHEN v_batch.unit_type = 'units' THEN v_take_qty ELSE round(v_take_qty * 1000.0, 2) END;
+      v_take_cost := round(v_take_qty * coalesce(v_batch.rate_per_unit_inr, 0), 2);
+
+      UPDATE public.kpp_raw_material_batches
+      SET available_qty = available_qty - v_take_qty,
+          available_qty_grams = GREATEST(0, available_qty_grams - v_take_grams)
+      WHERE id = v_batch.id;
+
+      INSERT INTO public.kpp_worker_material_allocations (
+        work_order_id, worker_id, batch_id, material_type_id,
+        material_name, color, unit_type, qty_issued,
+        rate_per_unit_inr, total_cost_inr
+      ) VALUES (
+        v_wo_id, p_worker_id, v_batch.id, v_mat.id,
+        v_mat.name, coalesce(NULLIF(v_batch.color, ''), v_req_color), v_batch.unit_type, v_take_qty,
+        coalesce(v_batch.rate_per_unit_inr, 0), v_take_cost
+      );
+
+      INSERT INTO public.kpp_material_issues (
+        work_order_id, batch_id, material_type_id, issued_qty_grams,
+        unit_cost_per_gram_inr, total_cost_inr, issued_date, notes, issued_by
+      ) VALUES (
+        v_wo_id, v_batch.id, v_mat.id, v_take_grams,
+        CASE WHEN v_take_grams > 0 THEN round(v_take_cost / v_take_grams, 4) ELSE 0 END,
+        v_take_cost, CURRENT_DATE,
+        'Assigned for ' || trim(p_saree_name) || CASE WHEN v_req_color <> '' THEN ' (' || v_req_color || ')' ELSE '' END,
+        p_actor_user_id
+      );
+
+      INSERT INTO public.kpp_raw_material_movements (
+        batch_id, material_type_id, movement_type, quantity_delta_grams,
+        unit_cost_per_gram_inr, value_delta_inr, reference_type, reference_id, notes, created_by
+      ) VALUES (
+        v_batch.id, v_mat.id, 'work_order_issue', -v_take_grams,
+        CASE WHEN v_take_grams > 0 THEN round(v_take_cost / v_take_grams, 4) ELSE 0 END,
+        -v_take_cost, 'work_order', v_wo_id,
+        'Issued to ' || v_worker.full_name || ' for ' || trim(p_saree_name), p_actor_user_id
+      );
+
+      v_total_grams := v_total_grams + v_take_grams;
+      v_total_cost := v_total_cost + v_take_cost;
+      v_rem_qty := v_rem_qty - v_take_qty;
+    END LOOP;
+
+    IF v_rem_qty > 0.0005 THEN
+      RAISE EXCEPTION 'Insufficient store inventory for "%"%. Short by % %.',
+        v_mat.name,
+        CASE WHEN v_req_color <> '' THEN ' (' || v_req_color || ')' ELSE '' END,
+        v_rem_qty,
+        v_mat.unit_type;
+    END IF;
+  END LOOP;
+
+  UPDATE public.kpp_work_orders
+  SET total_issued_grams = v_total_grams,
+      total_issued_cost_inr = v_total_cost,
+      updated_at = now()
+  WHERE id = v_wo_id;
+
+  RETURN jsonb_build_object('work_order_id', v_wo_id, 'work_order_number', v_wo_no, 'total_cost_inr', v_total_cost);
+END;
+$$;
+
+-- 6. Atomic RPC: Receive Finished Saree Inside & Deduct Worker Out Material
+CREATE OR REPLACE FUNCTION public.kpp_receive_worker_saree(
+  p_work_order_id uuid,
+  p_received_units int,
+  p_allocations jsonb,
+  p_wage_inr numeric,
+  p_mark_completed boolean,
+  p_notes text,
+  p_actor_user_id uuid
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_wo public.kpp_work_orders%ROWTYPE;
+  v_alloc_item jsonb;
+  v_alloc public.kpp_worker_material_allocations%ROWTYPE;
+  v_batch public.kpp_raw_material_batches%ROWTYPE;
+  v_used numeric(14,3);
+  v_ret numeric(14,3);
+  v_ret_grams numeric(14,2);
+  v_ret_cost numeric(14,2);
+  v_used_grams numeric(14,2) := 0;
+  v_ret_grams_total numeric(14,2) := 0;
+  v_receipt_no text;
+  v_receipt_id uuid;
+  v_wage numeric(14,2);
+BEGIN
+  SELECT * INTO v_wo FROM public.kpp_work_orders WHERE id = p_work_order_id FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Assigned saree work order not found.'; END IF;
+  IF coalesce(p_received_units, 0) < 0 THEN
+    RAISE EXCEPTION 'Received saree count cannot be negative.';
+  END IF;
+
+  IF p_allocations IS NOT NULL AND jsonb_typeof(p_allocations) = 'array' THEN
+    FOR v_alloc_item IN SELECT value FROM jsonb_array_elements(p_allocations) LOOP
+      SELECT * INTO v_alloc
+      FROM public.kpp_worker_material_allocations
+      WHERE id = (v_alloc_item->>'allocation_id')::uuid AND work_order_id = v_wo.id
+      FOR UPDATE;
+      IF NOT FOUND THEN CONTINUE; END IF;
+
+      v_used := GREATEST(0, coalesce((v_alloc_item->>'used_qty')::numeric, 0));
+      v_ret := GREATEST(0, coalesce((v_alloc_item->>'returned_qty')::numeric, 0));
+
+      IF v_used + v_ret > v_alloc.qty_outstanding + 0.001 THEN
+        RAISE EXCEPTION 'Used + Returned (% + %) exceeds remaining out quantity (%) for %.',
+          v_used, v_ret, v_alloc.qty_outstanding, v_alloc.material_name;
+      END IF;
+
+      -- If mark_completed is checked and user didn't account for tiny remainder, auto-consume remainder so worker out clears cleanly
+      IF coalesce(p_mark_completed, false) AND (v_used + v_ret) < v_alloc.qty_outstanding THEN
+        v_used := GREATEST(0, v_alloc.qty_outstanding - v_ret);
+      END IF;
+
+      UPDATE public.kpp_worker_material_allocations
+      SET qty_consumed = qty_consumed + v_used,
+          qty_returned = qty_returned + v_ret,
+          updated_at = now()
+      WHERE id = v_alloc.id;
+
+      v_used_grams := v_used_grams + CASE WHEN v_alloc.unit_type = 'units' THEN v_used ELSE round(v_used * 1000.0, 2) END;
+
+      IF v_ret > 0 THEN
+        v_ret_grams := CASE WHEN v_alloc.unit_type = 'units' THEN v_ret ELSE round(v_ret * 1000.0, 2) END;
+        v_ret_cost := round(v_ret * v_alloc.rate_per_unit_inr, 2);
+        v_ret_grams_total := v_ret_grams_total + v_ret_grams;
+
+        SELECT * INTO v_batch FROM public.kpp_raw_material_batches WHERE id = v_alloc.batch_id FOR UPDATE;
+        IF FOUND THEN
+          UPDATE public.kpp_raw_material_batches
+          SET available_qty = LEAST(received_qty, available_qty + v_ret),
+              available_qty_grams = LEAST(received_qty_grams, available_qty_grams + v_ret_grams)
+          WHERE id = v_batch.id;
+
+          INSERT INTO public.kpp_raw_material_movements (
+            batch_id, material_type_id, movement_type, quantity_delta_grams,
+            unit_cost_per_gram_inr, value_delta_inr, reference_type, reference_id, notes, created_by
+          ) VALUES (
+            v_batch.id, v_batch.material_type_id, 'work_order_return', v_ret_grams,
+            CASE WHEN v_ret_grams > 0 THEN round(v_ret_cost / v_ret_grams, 4) ELSE 0 END,
+            v_ret_cost, 'work_order', v_wo.id,
+            'Unused returned from ' || v_wo.work_order_number || ' (' || v_alloc.material_name || ')',
+            p_actor_user_id
+          );
+        END IF;
+      END IF;
+    END LOOP;
+  END IF;
+
+  -- If marking completed and some allocations weren't passed in payload, clear them as consumed too
+  IF coalesce(p_mark_completed, false) THEN
+    UPDATE public.kpp_worker_material_allocations
+    SET qty_consumed = qty_issued - qty_returned,
+        updated_at = now()
+    WHERE work_order_id = v_wo.id AND qty_outstanding > 0;
+  END IF;
+
+  v_wage := GREATEST(0, coalesce(p_wage_inr, coalesce(p_received_units, 0) * coalesce(v_wo.agreed_rate_per_unit_inr, 0)));
+  v_receipt_no := 'PR-' || lpad(nextval('public.kpp_prod_receipt_seq')::text, 6, '0');
+
+  INSERT INTO public.kpp_production_receipts (
+    receipt_number, work_order_id, worker_id, product_id,
+    finished_units, accepted_units, finished_weight_grams, wastage_grams, usable_leftover_grams,
+    quality_status, agreed_labor_rate_inr, total_labor_earned_inr,
+    material_cost_allocated_inr, unit_production_cost_inr, received_date, notes, received_by
+  ) VALUES (
+    v_receipt_no, v_wo.id, v_wo.worker_id, v_wo.product_id,
+    coalesce(p_received_units, 0), coalesce(p_received_units, 0), v_used_grams, 0, v_ret_grams_total,
+    'accepted', coalesce(v_wo.agreed_rate_per_unit_inr, 0), v_wage,
+    v_wo.total_issued_cost_inr,
+    CASE WHEN coalesce(p_received_units, 0) > 0 THEN round((v_wo.total_issued_cost_inr + v_wage) / p_received_units, 2) ELSE 0 END,
+    CURRENT_DATE, p_notes, p_actor_user_id
+  ) RETURNING id INTO v_receipt_id;
+
+  IF v_wo.product_id IS NOT NULL AND coalesce(p_received_units, 0) > 0 THEN
+    UPDATE public.kpp_products
+    SET stock_count = stock_count + p_received_units,
+        is_out_of_stock = false,
+        updated_at = now()
+    WHERE id = v_wo.product_id;
+
+    INSERT INTO public.kpp_stock_movements (
+      product_id, movement_type, quantity_delta, reference_type, reference_id, notes, created_by
+    ) VALUES (
+      v_wo.product_id, 'production_receipt', p_received_units, 'production_receipt', v_receipt_id,
+      'Saree received inside (' || v_receipt_no || ')', p_actor_user_id
+    );
+  END IF;
+
+  IF v_wage > 0 THEN
+    INSERT INTO public.kpp_worker_ledger (
+      worker_id, entry_type, direction, amount_inr, work_order_id, production_receipt_id, entry_date, notes, created_by
+    ) VALUES (
+      v_wo.worker_id, 'wage_accrual', 'credit', v_wage, v_wo.id, v_receipt_id,
+      CURRENT_DATE, 'Wage accrued for ' || coalesce(p_received_units, 0) || ' saree(s) (' || v_wo.design_name || ')', p_actor_user_id
+    );
+  END IF;
+
+  UPDATE public.kpp_work_orders
+  SET total_received_units = total_received_units + coalesce(p_received_units, 0),
+      total_finished_grams = total_finished_grams + v_used_grams,
+      total_returned_leftover_grams = total_returned_leftover_grams + v_ret_grams_total,
+      status = CASE
+        WHEN coalesce(p_mark_completed, false) OR NOT EXISTS (
+          SELECT 1 FROM public.kpp_worker_material_allocations WHERE work_order_id = v_wo.id AND qty_outstanding > 0
+        ) THEN 'completed'
+        ELSE 'partially_received'
+      END,
+      updated_at = now()
+  WHERE id = v_wo.id;
+
+  RETURN jsonb_build_object('receipt_number', v_receipt_no, 'work_order_number', v_wo.work_order_number, 'sarees_received', coalesce(p_received_units, 0));
+END;
+$$;

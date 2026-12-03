@@ -34,11 +34,17 @@ const RELATION_MAP: Record<string, { fk: string; targetCol: string; many: boolea
   'kpp_orders:kpp_order_items': { fk: 'order_id', targetCol: 'id', many: true },
   'kpp_journal_entries:kpp_journal_lines': { fk: 'journal_entry_id', targetCol: 'id', many: true },
   'kpp_work_orders:kpp_workers': { fk: 'worker_id', targetCol: 'id', many: false },
+  'kpp_work_orders:kpp_products': { fk: 'product_id', targetCol: 'id', many: false },
   'kpp_production_receipts:kpp_workers': { fk: 'worker_id', targetCol: 'id', many: false },
+  'kpp_production_receipts:kpp_products': { fk: 'product_id', targetCol: 'id', many: false },
+  'kpp_production_receipts:kpp_work_orders': { fk: 'work_order_id', targetCol: 'id', many: false },
   'kpp_worker_ledger:kpp_workers': { fk: 'worker_id', targetCol: 'id', many: false },
   'kpp_material_issues:kpp_raw_material_batches': { fk: 'batch_id', targetCol: 'id', many: false },
+  'kpp_material_issues:kpp_raw_material_types': { fk: 'material_type_id', targetCol: 'id', many: false },
   'kpp_raw_material_movements:kpp_raw_material_batches': { fk: 'batch_id', targetCol: 'id', many: false },
+  'kpp_raw_material_movements:kpp_raw_material_types': { fk: 'material_type_id', targetCol: 'id', many: false },
   'kpp_raw_material_batches:kpp_raw_material_types': { fk: 'material_type_id', targetCol: 'id', many: false },
+  'kpp_raw_material_batches:kpp_suppliers': { fk: 'supplier_id', targetCol: 'id', many: false },
   'kpp_cart_items:kpp_products': { fk: 'product_id', targetCol: 'id', many: false },
   'kpp_invoice_lines:kpp_invoices': { fk: 'invoice_id', targetCol: 'id', many: false }
 };
