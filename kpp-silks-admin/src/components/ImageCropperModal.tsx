@@ -23,6 +23,7 @@ export function ImageCropperModal({
   const [ratio, setRatio] = useState<'3:4' | '1:1' | 'circle'>(defaultRatio);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [imgLoadedTick, setImgLoadedTick] = useState(0);
   const dragStartRef = useRef({ x: 0, y: 0 });
 
   const drawCanvas = useCallback(() => {
@@ -75,26 +76,34 @@ export function ImageCropperModal({
     }
     ctx.stroke();
     ctx.restore();
-  }, [pan, ratio, rotation, zoom]);
+  }, [pan, ratio, rotation, zoom, imgLoadedTick]);
 
+  // Only reset controls and decode the image when `file` or `defaultRatio` changes (never on drawCanvas changes!)
   useEffect(() => {
-    if (!file) return;
+    if (!file) {
+      imgRef.current = null;
+      return;
+    }
     setRatio(defaultRatio);
     setZoom(1);
     setRotation(0);
     setPan({ x: 0, y: 0 });
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        imgRef.current = img;
-        drawCanvas();
-      };
-      img.src = String(e.target?.result || '');
+    const objectUrl = URL.createObjectURL(file);
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (cancelled) return;
+      imgRef.current = img;
+      setImgLoadedTick((t) => t + 1);
     };
-    reader.readAsDataURL(file);
-  }, [file, defaultRatio, drawCanvas]);
+    img.src = objectUrl;
+
+    return () => {
+      cancelled = true;
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [file, defaultRatio]);
 
   useEffect(() => {
     drawCanvas();
@@ -107,8 +116,8 @@ export function ImageCropperModal({
     const canvas = canvasRef.current;
     if (!img || !canvas) return;
 
-    const outW = ratio === '1:1' || ratio === 'circle' ? 1000 : 900;
-    const outH = ratio === '1:1' || ratio === 'circle' ? 1000 : 1200;
+    const outW = ratio === '1:1' || ratio === 'circle' ? 1200 : 1200;
+    const outH = ratio === '1:1' || ratio === 'circle' ? 1200 : 1600;
     const outCanvas = document.createElement('canvas');
     outCanvas.width = outW;
     outCanvas.height = outH;
@@ -151,7 +160,7 @@ export function ImageCropperModal({
         onComplete(cropped);
       },
       'image/jpeg',
-      0.9
+      0.92
     );
   };
 
@@ -208,6 +217,7 @@ export function ImageCropperModal({
             width={320}
             height={400}
             onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
               setDragging(true);
               dragStartRef.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
             }}
@@ -215,8 +225,17 @@ export function ImageCropperModal({
               if (!dragging) return;
               setPan({ x: e.clientX - dragStartRef.current.x, y: e.clientY - dragStartRef.current.y });
             }}
-            onPointerUp={() => setDragging(false)}
+            onPointerUp={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                e.currentTarget.releasePointerCapture(e.pointerId);
+              }
+              setDragging(false);
+            }}
             onPointerCancel={() => setDragging(false)}
+            onWheel={(e) => {
+              e.preventDefault();
+              setZoom((z) => Math.min(4, Math.max(0.3, Number((z - e.deltaY * 0.001).toFixed(2)))));
+            }}
             style={{ borderRadius: 8, cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }}
           />
 
@@ -225,8 +244,8 @@ export function ImageCropperModal({
               <span style={{ fontSize: 12 }}>Zoom</span>
               <input
                 type="range"
-                min="0.5"
-                max="3"
+                min="0.3"
+                max="4"
                 step="0.05"
                 value={zoom}
                 onChange={(e) => setZoom(Number(e.target.value))}
@@ -235,7 +254,7 @@ export function ImageCropperModal({
               <span style={{ fontSize: 12, color: '#c9a56d' }}>{zoom.toFixed(1)}x</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', gap: 6 }}>
                 {(['3:4', '1:1', 'circle'] as const).map((r) => (
                   <button
@@ -256,21 +275,43 @@ export function ImageCropperModal({
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => setRotation((r) => (r + 90) % 360)}
-                style={{
-                  padding: '4px 9px',
-                  fontSize: 11,
-                  borderRadius: 4,
-                  border: '1px solid #4a342a',
-                  background: '#2b1f1d',
-                  color: '#fff',
-                  cursor: 'pointer'
-                }}
-              >
-                Rotate 90&deg;
-              </button>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoom(1);
+                    setRotation(0);
+                    setPan({ x: 0, y: 0 });
+                    setRatio(defaultRatio);
+                  }}
+                  style={{
+                    padding: '4px 9px',
+                    fontSize: 11,
+                    borderRadius: 4,
+                    border: '1px solid #4a342a',
+                    background: '#2b1f1d',
+                    color: '#fff',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRotation((r) => (r + 90) % 360)}
+                  style={{
+                    padding: '4px 9px',
+                    fontSize: 11,
+                    borderRadius: 4,
+                    border: '1px solid #4a342a',
+                    background: '#2b1f1d',
+                    color: '#fff',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Rotate 90&deg;
+                </button>
+              </div>
             </div>
           </div>
         </div>

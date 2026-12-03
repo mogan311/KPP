@@ -221,8 +221,7 @@ export default function AdminCatalogPage() {
       const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30) || 'saree';
       let uploadedGallery = [...existingImages];
       if (stagedPhotos.length > 0) {
-        uploadedGallery = [];
-        for (const f of stagedPhotos.slice(0, 4)) {
+        for (const f of stagedPhotos) {
           uploadedGallery.push(await uploadFile(f, `products/${slugBase}`));
         }
       }
@@ -603,20 +602,22 @@ export default function AdminCatalogPage() {
           {/* Media Upload with Cropper */}
           <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
             <div style={{ border: '1px dashed #d5c4b1', padding: 12, borderRadius: 6 }}>
-              <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6 }}>Saree Photos (1-4, Interactive 3:4 Cropper)</div>
+              <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6 }}>Saree Photos (Unlimited, Interactive 3:4 Cropper)</div>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 multiple
                 onChange={(e) => {
-                  const files = Array.from(e.target.files || []).slice(0, 4);
+                  const files = Array.from(e.target.files || []);
+                  e.currentTarget.value = '';
                   if (!files.length) return;
-                  setStagedPhotos(files);
+                  const startIdx = stagedPhotos.length;
+                  setStagedPhotos((prev) => [...prev, ...files]);
                   setCropTarget({
                     file: files[0],
                     ratio: '3:4',
                     onDone: (cropped) => {
-                      setStagedPhotos((prev) => [cropped, ...prev.slice(1)]);
+                      setStagedPhotos((prev) => prev.map((item, i) => (i === startIdx ? cropped : item)));
                       setCropTarget(null);
                     }
                   });
@@ -629,6 +630,40 @@ export default function AdminCatalogPage() {
                   ? `${existingImages.length} existing photo(s) kept`
                   : 'No photos selected'}
               </div>
+              {stagedPhotos.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                  {stagedPhotos.map((photo, idx) => (
+                    <div key={`${photo.name}-${idx}`} style={{ border: '1px solid var(--line)', borderRadius: 4, padding: 6, background: '#faf6f0', fontSize: 11, display: 'grid', gap: 4 }}>
+                      <span style={{ maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{photo.name}</span>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCropTarget({
+                              file: photo,
+                              ratio: '3:4',
+                              onDone: (cropped) => {
+                                setStagedPhotos((prev) => prev.map((item, i) => (i === idx ? cropped : item)));
+                                setCropTarget(null);
+                              }
+                            })
+                          }
+                          style={{ padding: '2px 6px', fontSize: 10, cursor: 'pointer', border: '1px solid #d5cabd', background: '#fff', borderRadius: 3 }}
+                        >
+                          Crop
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStagedPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                          style={{ padding: '2px 6px', fontSize: 10, cursor: 'pointer', border: '1px solid #e5b7b7', background: '#fff5f5', color: '#991b1b', borderRadius: 3 }}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div style={{ border: '1px dashed var(--gold)', padding: 12, borderRadius: 6, background: '#fdf9f5' }}>
@@ -637,9 +672,10 @@ export default function AdminCatalogPage() {
               </div>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
+                  e.currentTarget.value = '';
                   if (!file) return;
                   setCropTarget({
                     file,

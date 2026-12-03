@@ -2,10 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { hasRolePermission, recordAuditLog, requireAdminPermission } from '@/lib/auth';
 import { createServiceRoleClient } from '@/lib/db/server';
 
-const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const ALLOWED_VIDEO_TYPES = new Set(['video/mp4']);
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+const ALLOWED_VIDEO_TYPES = new Set(['video/mp4', 'video/webm', 'video/quicktime']);
 
 export async function POST(req: NextRequest) {
   const auth = await requireAdminPermission('catalog:write');
@@ -28,19 +25,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing file in upload payload.' }, { status: 400 });
     }
 
-    const isImage = ALLOWED_IMAGE_TYPES.has(file.type);
-    const isVideo = ALLOWED_VIDEO_TYPES.has(file.type);
+    const mime = String(file.type || '').toLowerCase();
+    const isImage = mime.startsWith('image/');
+    const isVideo = ALLOWED_VIDEO_TYPES.has(mime) || mime.startsWith('video/');
     if (!isImage && !isVideo) {
       return NextResponse.json(
-        { error: `Unsupported file type "${file.type}". Allowed: JPEG, PNG, WebP, MP4.` },
-        { status: 400 }
-      );
-    }
-
-    const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-    if (file.size > maxBytes) {
-      return NextResponse.json(
-        { error: `File exceeds ${isVideo ? '20MB' : '8MB'} size limit.` },
+        { error: `Unsupported file type "${file.type}". Allowed: images or videos.` },
         { status: 400 }
       );
     }
@@ -52,7 +42,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden for site console media.' }, { status: 403 });
     }
 
-    const ext = file.type === 'video/mp4' ? 'mp4' : file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const origExt = (file.name.match(/\.([a-zA-Z0-9]+)$/)?.[1] || '').toLowerCase();
+    const ext = mime === 'video/mp4' ? 'mp4'
+      : mime === 'video/webm' ? 'webm'
+      : mime === 'image/png' ? 'png'
+      : mime === 'image/webp' ? 'webp'
+      : mime === 'image/gif' ? 'gif'
+      : mime === 'image/avif' ? 'avif'
+      : origExt || 'jpg';
     const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 40) || 'media';
     const path = `${safeFolder}/${Date.now()}-${baseName}.${ext}`;
 
