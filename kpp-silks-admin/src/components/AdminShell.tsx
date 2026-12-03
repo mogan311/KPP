@@ -147,9 +147,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </form>
 
           <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--line)', fontSize: 12 }}>
-            <Link href="/" style={{ color: 'var(--wine)', textDecoration: 'underline' }}>
-              &larr; Return to Customer Storefront
-            </Link>
+            <a
+              href="https://kpp-silks.moganjana711.workers.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'var(--wine)', textDecoration: 'underline' }}
+            >
+              &larr; Open Live Storefront
+            </a>
           </div>
         </div>
       </div>
@@ -222,8 +227,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             Role: {auth.adminMember.role.replace('_', ' ')}
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <Link
-              href="/"
+            <a
+              href="https://kpp-silks.moganjana711.workers.dev"
+              target="_blank"
+              rel="noopener noreferrer"
               style={{
                 flex: 1,
                 display: 'inline-flex',
@@ -238,7 +245,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               }}
             >
               <ExternalLink size={13} /> Store
-            </Link>
+            </a>
             <button
               type="button"
               onClick={signOut}
@@ -302,9 +309,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12 }}>
             <span className="kpp-badge">{auth.adminMember.role.replace('_', ' ').toUpperCase()}</span>
-            <Link href="/" style={{ color: 'var(--wine)', fontWeight: 600, textDecoration: 'underline' }}>
-              Storefront &rarr;
-            </Link>
+            <a
+              href="https://kpp-silks.moganjana711.workers.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'var(--wine)', fontWeight: 600, textDecoration: 'underline' }}
+            >
+              Live Store &rarr;
+            </a>
           </div>
         </header>
 

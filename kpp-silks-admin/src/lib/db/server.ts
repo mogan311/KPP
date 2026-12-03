@@ -452,7 +452,10 @@ export function createNeonDbClient() {
 
           getPublicUrl(path: string) {
             const clean = String(path || '').replace(/^\/+/, '');
-            return { data: { publicUrl: `/api/media/${encodeURIComponent(bucket)}/${clean}` } };
+            const rel = `/api/media/${encodeURIComponent(bucket)}/${clean}`;
+            const rawBase = (process.env.RENDER_EXTERNAL_URL || process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/+$/, '');
+            const base = rawBase && !rawBase.includes('localhost') ? rawBase : '';
+            return { data: { publicUrl: base ? `${base}${rel}` : rel } };
           }
         };
       }
