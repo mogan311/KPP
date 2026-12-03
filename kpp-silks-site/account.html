@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <meta name="theme-color" content="#541e29">
+  <title>Customer Account &amp; Dashboard | KPP Silks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="kpp-auth.js"></script>
+  <script src="msg91-config.js"></script>
+  <script>
+    // Synchronous fallback guard: guarantees window.sendKppOtp & window.verifyKppOtp are always defined functions
+    if (typeof window.sendKppOtp !== 'function') {
+      window.sendKppOtp = async function(phoneNumber) {
+        const clean = String(phoneNumber || '').replace(/\D/g, '').slice(-10);
+        if (clean.length !== 10 || !/^[6-9]\d{9}$/.test(clean)) {
+          return { success: false, error: 'Please enter a valid 10-digit Indian mobile number.' };
+        }
+        try {
+          const res = await fetch('/api/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: clean })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.success) {
+            return {
+              success: true,
+              phone: clean,
+              cooldownSec: data.cooldownSec || 45,
+              isRealSms: Boolean(data.isRealSms)
+            };
+          }
+          return { success: false, error: data.error || 'Failed to dispatch verification code.' };
+        } catch (e) {
+          return { success: false, error: 'Could not connect to server gateway. Please ensure the server is running.' };
+        }
+      };
+    }
+    if (typeof window.verifyKppOtp !== 'function') {
+      window.verifyKppOtp = async function(phoneNumber, otp) {
+        const clean = String(phoneNumber || '').replace(/\D/g, '').slice(-10);
+        try {
+          const res = await fetch('/api/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: clean, otp: String(otp || '').trim() })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.success) {
+            if (data.token) localStorage.setItem('kpp_auth_token', data.token);
+            if (data.user) localStorage.setItem('kpp-active-customer', JSON.stringify(data.user));
+            return { success: true, token: data.token, user: data.user };
+          }
+          return { success: false, error: data.error || 'Invalid verification code.' };
+        } catch (e) {
+          return { success: false, error: 'Verification failed. Please check your network connection.' };
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --wine: #541e29;
+      --wine-dark: #3a131b;
+      --wine-light: #fbf5f0;
+      --gold: #b78a4d;
+      --gold-dark: #8c6328;
+      --text: #1f1b1a;
+      --muted: #6b635f;
+      --border: #e3d7cd;
+      --bg-page: #f8f6f3;
+      --card-bg: #ffffff;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      overflow-x: hidden !important;
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg-page);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hide { display: none !important; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 36px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .brand-logo-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--wine);
+    }
+    .brand-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold-dark);
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+    }
+    .topbar-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .topbar-link {
+      font-size: 13px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .topbar-link:hover { color: var(--wine); }
+
+    /* Page Container */
+    .account-page-wrap {
+      max-width: 1180px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+      box-sizing: border-box;
+    }
+
+    /* ========================================================= */
+    /* GUEST SIGN-IN VIEW (Clean, Centered, Zero Horizontal Scroll) */
+    /* ========================================================= */
+    .auth-center-wrap {
+      max-width: 460px;
+      margin: 40px auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: 0 12px 36px rgba(84,30,41,0.06);
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--wine-light);
+      border: 1px solid #ebd9cc;
+      color: var(--wine);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .auth-center-wrap h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px;
+      color: var(--wine);
+      margin-bottom: 8px;
+    }
+    .auth-center-wrap .sub-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+    .input-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .phone-input-row {
+      display: flex;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .phone-prefix {
+      padding: 12px 14px;
+      background: #fdfaf6;
+      color: var(--wine);
+      font-weight: 700;
+      font-size: 14px;
+      border-right: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+    }
+    .phone-input {
+      flex: 1;
+      border: none;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+      font-family: inherit;
+    }
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 14px;
+      outline: none;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+    .text-input:focus, .phone-input:focus {
+      border-color: var(--wine);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      background: var(--wine);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--wine-dark); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-secondary {
+      padding: 8px 16px;
+      background: #ffffff;
+      color: var(--wine);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background: var(--wine-light);
+      border-color: var(--wine);
+    }
+
+    /* Fixed Compact OTP Row - ZERO horizontal scrolling */
+    .otp-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 16px 0 20px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .otp-digit {
+      width: 40px;
+      height: 48px;
+      max-width: 44px;
+      min-width: 0;
+      flex: 1 1 40px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      box-sizing: border-box;
+      background: #ffffff;
+      color: var(--wine);
+      padding: 0;
+    }
+    .otp-digit:focus {
+      border-color: var(--wine);
+      box-shadow: 0 0 0 2px rgba(84,30,41,0.12);
+    }
+
+    /* ========================================================= */
+    /* LOGGED-IN FLIPKART-INSPIRED DASHBOARD LAYOUT             */
+    /* ========================================================= */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Sidebar: Flipkart-inspired user greeting & nav */
+    .user-greeting-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+    .user-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--wine-light);
+      border: 1.5px solid #ebd9cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--wine);
+      flex-shrink: 0;
+    }
+    .user-greeting-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .greeting-small {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .greeting-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--wine);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Nav menu card */
+    .dash-menu-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      overflow: hidden;
+    }
+    .menu-section-title {
+      padding: 14px 18px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      border-top: 1px solid #f2ece6;
+    }
+    .menu-section-title:first-child {
+      border-top: none;
+    }
+    .dash-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .dash-menu-item:hover {
+      background: var(--wine-light);
+      color: var(--wine);
+    }
+    .dash-menu-item.is-active {
+      background: var(--wine-light);
+      color: var(--wine);
+      font-weight: 700;
+      border-left: 3px solid var(--wine);
+    }
+    .dash-menu-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dash-badge {
+      font-size: 11px;
+      background: #eef2ff;
+      color: var(--wine);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    /* Right Main Content Card */
+    .dash-content-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+      min-height: 480px;
+    }
+    .tab-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      color: var(--wine);
+      margin-bottom: 6px;
+    }
+    .tab-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+      border-bottom: 1px solid #f0e6de;
+      padding-bottom: 12px;
+    }
+
+    /* Orders List Styling */
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: #fffdfa;
+      transition: box-shadow 0.2s;
+    }
+    .order-card:hover {
+      box-shadow: 0 4px 16px rgba(84,30,41,0.06);
+    }
+    .order-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #ebd9cc;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .order-num {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--wine);
+    }
+    .order-date {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .order-status-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+    .order-items-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .order-item-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .order-thumb {
+      width: 44px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #ebd9cc;
+    }
+    .order-actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #ebd9cc;
+      padding-top: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Address Cards */
+    .addr-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .addr-default-tag {
+      font-size: 10px;
+      background: #fdf2f4;
+      color: var(--wine);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    /* Wishlist Grid */
+    .wish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    .wish-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .wish-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+    .wish-meta {
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <a href="index.html" class="brand-wrap">
+      <span class="brand-logo-text">KPP SILKS</span>
+      <span class="brand-tag">Direct Master Weavers</span>
+    </a>
+    <div class="topbar-links">
+      <a href="index.html" class="topbar-link">Home</a>
+      <a href="collection.html" class="topbar-link">Collection</a>
+      <a href="index.html#tryon" class="topbar-link">AI Drape</a>
+      <a href="checkout.html" class="topbar-link">Checkout &rarr;</a>
+    </div>
+  </header>
+
+  <div class="account-page-wrap">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: GUEST SIGN-IN (Shows when unauthenticated)       -->
+    <!-- ========================================================= -->
+    <div id="guestAuthView" class="auth-center-wrap">
+      <div class="auth-badge">
+        <span>&#10003; Official Master Weaver Store</span>
+        <span>&bull;</span>
+        <span>Silk Mark Certified Pure Silk</span>
+      </div>
+
+      <!-- Step 1: Mobile Number -->
+      <div id="authStep1">
+        <h1>Sign in to KPP Silks</h1>
+        <p class="sub-desc">Access your orders, track handloom dispatches, and download GST tax invoices directly to WhatsApp.</p>
+
+        <form id="authPhoneForm">
+          <label class="input-label" for="authPhoneInput">Mobile Number (India +91)</label>
+          <div class="phone-input-row">
+            <span class="phone-prefix">+91</span>
+            <input type="tel" id="authPhoneInput" class="phone-input" placeholder="9080846985" maxlength="10" inputmode="numeric" required autofocus>
+          </div>
+
+          <label class="input-label" for="authNameInput">Full Name (Optional for first-time sign-in)</label>
+          <input type="text" id="authNameInput" class="text-input" placeholder="e.g. MOGAN J">
+
+          <button type="submit" class="btn-primary" id="btnSendOtp">
+            <span>Send 6-Digit Verification Code</span> &rarr;
+          </button>
+        </form>
+        <div id="authStatus1" style="font-size:12px;margin-top:10px;text-align:center"></div>
+      </div>
+
+      <!-- Step 2: 6-Digit OTP Verification (Strictly Confined, Zero Side Scrolling) -->
+      <div id="authStep2" class="hide">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <span style="font-size:13px;font-weight:600;color:var(--wine)">Verification Code Sent</span>
+          <button type="button" id="btnChangeMobile" style="font-size:11.5px;color:var(--gold-dark);background:none;border:none;cursor:pointer;text-decoration:underline">Change Mobile</button>
+        </div>
+        <p class="sub-desc" style="margin-bottom:16px">
+          We sent a 6-digit SMS verification code to <strong id="otpTargetDisplay">+91 ••••••••••</strong> via DLT (KPPSLK).
+        </p>
+
+        <form id="authOtpForm">
+          <div class="otp-grid">
+            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" required autofocus>
+            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" required>
+            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" required>
+            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" required>
+            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" required>
+            <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" required>
+          </div>
+
+          <button type="submit" class="btn-primary" id="btnVerifyOtp">
+            <span>Verify Code &amp; Continue</span> &rarr;
+          </button>
+        </form>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px">
+          <span id="resendCountdown" style="color:var(--muted)">Resend in 45s</span>
+          <button type="button" id="btnResendOtp" style="background:none;border:none;color:var(--wine);font-weight:700;cursor:pointer;display:none">Resend OTP</button>
+        </div>
+        <div id="authStatus2" style="font-size:12px;margin-top:10px;text-align:center"></div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: FLIPKART-INSPIRED CUSTOMER DASHBOARD             -->
+    <!-- ========================================================= -->
+    <div id="customerDashboardView" class="dash-grid hide">
+
+      <!-- Left Sidebar: Profile Summary & Flipkart-style Navigation -->
+      <aside class="dash-sidebar">
+        <!-- User Greeting Card -->
+        <div class="user-greeting-card">
+          <div class="user-avatar" id="dashAvatarLetter">P</div>
+          <div class="user-greeting-meta">
+            <div class="greeting-small">Hello,</div>
+            <div class="greeting-name" id="dashCustomerName">Valued Patron</div>
+          </div>
+        </div>
+
+        <!-- Flipkart-inspired Menu Card -->
+        <div class="dash-menu-card">
+          <div class="menu-section-title">MY ORDERS</div>
+          <button type="button" class="dash-menu-item is-active" data-tab="tabOrders">
+            <span class="dash-menu-item-left">📦 My Orders</span>
+            <span class="dash-badge" id="dashOrderCountBadge">0</span>
+          </button>
+
+          <div class="menu-section-title">ACCOUNT SETTINGS</div>
+          <button type="button" class="dash-menu-item" data-tab="tabProfile">
+            <span class="dash-menu-item-left">👤 Profile Information</span>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tabAddresses">
+            <span class="dash-menu-item-left">📍 Manage Addresses</span>
+          </button>
+
+          <div class="menu-section-title">MY STUFF</div>
+          <button type="button" class="dash-menu-item" data-tab="tabWishlist">
+            <span class="dash-menu-item-left">🤍 My Wishlist</span>
+            <span class="dash-badge" id="dashWishCountBadge">0</span>
+          </button>
+          <button type="button" class="dash-menu-item" data-tab="tabHelp">
+            <span class="dash-menu-item-left">💬 Help &amp; Support</span>
+          </button>
+
+          <div class="menu-section-title">SESSION</div>
+          <button type="button" class="dash-menu-item" id="btnSidebarLogout" style="color:#b91c1c">
+            <span class="dash-menu-item-left">🚪 Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Main Content Panel -->
+      <main class="dash-content-card">
+
+        <!-- TAB 1: MY ORDERS & OFFICIAL GST INVOICES -->
+        <div id="tabOrders" class="dash-tab-pane">
+          <h2 class="tab-title">My Orders</h2>
+          <p class="tab-subtitle">Track dispatches, view Silk Mark certificates, and download official GST tax invoices.</p>
+          <div id="ordersListWrap">
+            <div style="padding:32px 16px;text-align:center;color:var(--muted);font-size:13.5px">
+              Loading your orders...
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PROFILE INFORMATION -->
+        <div id="tabProfile" class="dash-tab-pane hide">
+          <h2 class="tab-title">Personal Information</h2>
+          <p class="tab-subtitle">Manage your personal profile details. Your verified primary mobile number is read-only.</p>
+
+          <form id="profileEditForm" style="max-width:520px">
+            <label class="input-label" for="editFullName">Full Name</label>
+            <input type="text" id="editFullName" class="text-input" placeholder="Your Full Name" required>
+
+            <label class="input-label" for="editPrimaryPhone">Verified Mobile Number (Read-Only)</label>
+            <input type="text" id="editPrimaryPhone" class="text-input" readonly style="background:#f9f9f9;cursor:not-allowed;color:#555">
+
+            <label class="input-label" for="editEmail">Email Address (Optional for GST Invoices)</label>
+            <input type="email" id="editEmail" class="text-input" placeholder="patron@example.com">
+
+            <label class="input-label" for="editAltPhone">Alternate Phone Number (Optional)</label>
+            <input type="tel" id="editAltPhone" class="text-input" maxlength="10" placeholder="10-digit alternate mobile">
+
+            <button type="submit" class="btn-primary" id="btnSaveProfile" style="width:auto;padding:10px 24px">
+              Save Profile Changes
+            </button>
+            <span id="profileSaveStatus" style="margin-left:14px;font-size:12.5px;color:#15803d"></span>
+          </form>
+        </div>
+
+        <!-- TAB 3: MANAGE ADDRESSES -->
+        <div id="tabAddresses" class="dash-tab-pane hide">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h2 class="tab-title" style="margin-bottom:0">Manage Addresses</h2>
+            <button type="button" class="btn-secondary" id="btnToggleAddAddress">+ Add New Address</button>
+          </div>
+          <p class="tab-subtitle">Saved shipping addresses for quick checkout.</p>
+
+          <!-- Add Address Form -->
+          <div id="addAddressBox" class="hide" style="background:#fdfaf6;border:1px solid #ebd9cc;border-radius:var(--radius);padding:20px;margin-bottom:20px">
+            <h3 style="font-size:15px;color:var(--wine);margin-bottom:14px">Add A New Delivery Address</h3>
+            <form id="newAddressForm">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                <input type="text" id="addrFullName" class="text-input" placeholder="Full Name" required style="margin-bottom:0">
+                <input type="tel" id="addrPhone" class="text-input" maxlength="10" placeholder="10-digit mobile" required style="margin-bottom:0">
+              </div>
+              <textarea id="addrStreet" class="text-input" rows="2" placeholder="Street Address, House/Flat No., Landmark" required style="margin-bottom:12px"></textarea>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+                <input type="text" id="addrCity" class="text-input" placeholder="City / Town" required style="margin-bottom:0">
+                <input type="text" id="addrState" class="text-input" placeholder="State" required style="margin-bottom:0">
+              </div>
+              <input type="text" id="addrPincode" class="text-input" maxlength="6" placeholder="6-digit PIN code" required style="max-width:240px;margin-bottom:16px">
+
+              <div style="display:flex;gap:10px">
+                <button type="submit" class="btn-primary" style="width:auto;padding:9px 20px">Save Address</button>
+                <button type="button" class="btn-secondary" id="btnCancelAddAddress">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="addressesListWrap">
+            <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">
+              No saved addresses found.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MY WISHLIST -->
+        <div id="tabWishlist" class="dash-tab-pane hide">
+          <h2 class="tab-title">My Wishlist</h2>
+          <p class="tab-subtitle">Your saved pure silk sarees. Try them on in the AI Drape room or buy directly.</p>
+          <div id="wishlistGridWrap" class="wish-grid">
+            <div style="padding:24px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1">
+              Your wishlist is currently empty.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: HELP & SUPPORT -->
+        <div id="tabHelp" class="dash-tab-pane hide">
+          <h2 class="tab-title">Help &amp; Customer Care</h2>
+          <p class="tab-subtitle">Direct master weaver support for your orders, handloom verification, and returns.</p>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px;margin-top:16px">
+            <div style="border:1px solid var(--border);border-radius:var(--radius);padding:18px;background:#fffdfa">
+              <div style="font-size:24px;margin-bottom:8px">✉️</div>
+              <h3 style="font-size:15px;color:var(--wine);margin-bottom:6px">Email Support</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Official patron support desk for orders and tax invoices.</p>
+              <a href="mailto:kppsilks@gmail.com" class="btn-secondary" style="font-size:12px">kppsilks@gmail.com &rarr;</a>
+            </div>
+
+            <div style="border:1px solid var(--border);border-radius:var(--radius);padding:18px;background:#fffdfa">
+              <div style="font-size:24px;margin-bottom:8px">💬</div>
+              <h3 style="font-size:15px;color:var(--wine);margin-bottom:6px">WhatsApp Master Weaver</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px">Instant updates, video inspection, and dispatch status.</p>
+              <a href="https://wa.me/919080846985?text=Hello%20KPP%20Silks,%20I%20need%20support%20with%20my%20order." target="_blank" class="btn-secondary" style="font-size:12px">+91 90808 46985 &rarr;</a>
+            </div>
+
+            <div style="border:1px solid var(--border);border-radius:var(--radius);padding:18px;background:#fffdfa">
+              <div style="font-size:24px;margin-bottom:8px">🏛️</div>
+              <h3 style="font-size:15px;color:var(--wine);margin-bottom:6px">Handloom Cluster</h3>
+              <p style="font-size:12.5px;color:var(--muted);line-height:1.45">Kilpattu, Polur / Arani handloom weaving cluster, Tamil Nadu, India.</p>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- jsPDF for Invoice Downloads -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="catalog.js"></script>
+  <script>
+    let activePhone = '';
+    let resendTimer = null;
+
+    // -------------------------------------------------------------
+    // Session State Controller
+    // -------------------------------------------------------------
+    function checkCurrentSession() {
+      const customer = window.KPPCustomer ? window.KPPCustomer.getActive() : null;
+      if (customer && customer.phone) {
+        showDashboardView(customer);
+      } else {
+        showGuestAuthView();
+      }
+    }
+
+    function showGuestAuthView() {
+      document.getElementById('guestAuthView').classList.remove('hide');
+      document.getElementById('customerDashboardView').classList.add('hide');
+      document.getElementById('authStep1').classList.remove('hide');
+      document.getElementById('authStep2').classList.add('hide');
+      document.getElementById('authStatus1').textContent = '';
+      document.getElementById('authStatus2').textContent = '';
+    }
+
+    function showDashboardView(customer) {
+      document.getElementById('guestAuthView').classList.add('hide');
+      document.getElementById('customerDashboardView').classList.remove('hide');
+
+      const name = customer.fullName || 'Valued Patron';
+      document.getElementById('dashCustomerName').textContent = name;
+      document.getElementById('dashAvatarLetter').textContent = name.charAt(0).toUpperCase();
+
+      // Populate Profile Tab
+      document.getElementById('editFullName').value = name === 'Valued Patron' ? '' : name;
+      document.getElementById('editPrimaryPhone').value = `+91 ${customer.phone}`;
+      document.getElementById('editEmail').value = customer.email || '';
+      document.getElementById('editAltPhone').value = customer.altPhone || '';
+
+      // Load Orders & Wishlist
+      loadCustomerOrders(customer.phone);
+      loadCustomerAddresses(customer);
+      loadCustomerWishlist();
+
+      // Check URL query parameters (e.g. ?tab=orders or ?next=...)
+      const params = new URLSearchParams(window.location.search);
+      const targetTab = params.get('tab');
+      if (targetTab) {
+        switchTab(targetTab.startsWith('tab') ? targetTab : `tab${targetTab.charAt(0).toUpperCase() + targetTab.slice(1)}`);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // OTP Authentication Flow (Server-Side, Zero 123456)
+    // -------------------------------------------------------------
+    document.getElementById('authPhoneForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phoneInput = document.getElementById('authPhoneInput');
+      const clean = phoneInput.value.replace(/\D/g, '').slice(-10);
+      if (clean.length !== 10 || !/^[6-9]\d{9}$/.test(clean)) {
+        document.getElementById('authStatus1').innerHTML = '<span style="color:#b91c1c">⚠ Please enter a valid 10-digit Indian mobile number.</span>';
+        return;
+      }
+
+      activePhone = clean;
+      const btn = document.getElementById('btnSendOtp');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Sending SMS...</span>';
+      document.getElementById('authStatus1').textContent = 'Connecting to carrier gateway...';
+
+      try {
+        const res = await window.sendKppOtp(clean);
+        if (res && res.success) {
+          document.getElementById('authStep1').classList.add('hide');
+          document.getElementById('authStep2').classList.remove('hide');
+          document.getElementById('otpTargetDisplay').textContent = `+91 ${clean}`;
+          document.getElementById('authStatus1').textContent = '';
+          startCountdown(res.cooldownSec || 45);
+          setupOtpDigits();
+        } else {
+          document.getElementById('authStatus1').innerHTML = `<span style="color:#b91c1c">⚠ ${res?.error || 'Failed to send OTP'}</span>`;
+        }
+      } catch (err) {
+        document.getElementById('authStatus1').innerHTML = `<span style="color:#b91c1c">⚠ ${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Send 6-Digit Verification Code</span> &rarr;';
+      }
+    });
+
+    document.getElementById('btnChangeMobile').addEventListener('click', () => {
+      document.getElementById('authStep2').classList.add('hide');
+      document.getElementById('authStep1').classList.remove('hide');
+    });
+
+    function setupOtpDigits() {
+      const inputs = document.querySelectorAll('.otp-digit');
+      inputs.forEach((inp, idx) => {
+        inp.value = '';
+        inp.oninput = (e) => {
+          const v = e.target.value.replace(/\D/g, '');
+          e.target.value = v ? v[0] : '';
+          if (v && idx < inputs.length - 1) inputs[idx + 1].focus();
+        };
+        inp.onkeydown = (e) => {
+          if (e.key === 'Backspace' && !inp.value && idx > 0) inputs[idx - 1].focus();
+        };
+        inp.onpaste = (e) => {
+          e.preventDefault();
+          const p = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+          if (p) {
+            p.split('').forEach((d, i) => { if (inputs[i]) inputs[i].value = d; });
+            const next = Math.min(p.length, inputs.length - 1);
+            inputs[next].focus();
+          }
+        };
+      });
+      setTimeout(() => inputs[0]?.focus(), 100);
+    }
+
+    function startCountdown(sec = 45) {
+      if (resendTimer) clearInterval(resendTimer);
+      let left = sec;
+      const cdEl = document.getElementById('resendCountdown');
+      const rBtn = document.getElementById('btnResendOtp');
+      if (rBtn) rBtn.style.display = 'none';
+
+      cdEl.textContent = `Resend in ${left}s`;
+      resendTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(resendTimer);
+          resendTimer = null;
+          cdEl.textContent = '';
+          if (rBtn) rBtn.style.display = 'inline-block';
+        } else {
+          cdEl.textContent = `Resend in ${left}s`;
+        }
+      }, 1000);
+    }
+
+    document.getElementById('btnResendOtp').addEventListener('click', async () => {
+      if (!activePhone) return;
+      document.getElementById('authStatus2').textContent = 'Resending SMS...';
+      const res = await window.sendKppOtp(activePhone);
+      if (res && res.success) {
+        document.getElementById('authStatus2').innerHTML = '<span style="color:#15803d">✓ New verification code sent to your phone!</span>';
+        startCountdown(res.cooldownSec || 45);
+      } else {
+        document.getElementById('authStatus2').innerHTML = `<span style="color:#b91c1c">⚠ ${res?.error || 'Unable to resend'}</span>`;
+      }
+    });
+
+    document.getElementById('authOtpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const digits = Array.from(document.querySelectorAll('.otp-digit')).map(i => i.value.trim()).join('');
+      if (digits.length !== 6) {
+        document.getElementById('authStatus2').innerHTML = '<span style="color:#b91c1c">⚠ Please enter all 6 digits of your verification code.</span>';
+        return;
+      }
+
+      const btn = document.getElementById('btnVerifyOtp');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Verifying...</span>';
+      document.getElementById('authStatus2').textContent = 'Confirming verification with server...';
+
+      const optName = document.getElementById('authNameInput').value.trim();
+
+      try {
+        const res = await window.verifyKppOtp(activePhone, digits, { fullName: optName });
+        if (res && res.success) {
+          document.getElementById('authStatus2').innerHTML = '<span style="color:#15803d">✓ Verified! Loading dashboard...</span>';
+          
+          // Check if user should be resumed to checkout
+          const params = new URLSearchParams(window.location.search);
+          const nextUrl = params.get('next');
+          if (nextUrl) {
+            window.location.href = nextUrl;
+            return;
+          }
+
+          setTimeout(() => {
+            showDashboardView(res.user);
+          }, 400);
+        } else {
+          document.getElementById('authStatus2').innerHTML = `<span style="color:#b91c1c">⚠ ${res?.error || 'Incorrect verification code.'}</span>`;
+        }
+      } catch (err) {
+        document.getElementById('authStatus2').innerHTML = `<span style="color:#b91c1c">⚠ ${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Verify Code &amp; Continue</span> &rarr;';
+      }
+    });
+
+    // -------------------------------------------------------------
+    // Dashboard Tabs Navigation
+    // -------------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.dash-menu-item').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.dash-tab-pane').forEach(p => {
+        p.classList.toggle('hide', p.id !== tabId);
+      });
+    }
+
+    document.querySelectorAll('.dash-menu-item[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    // Sign Out
+    document.getElementById('btnSidebarLogout').addEventListener('click', () => {
+      if (confirm('Are you sure you want to sign out of your KPP Silks account?')) {
+        window.KPPCustomer.clear();
+        showGuestAuthView();
+      }
+    });
+
+    // -------------------------------------------------------------
+    // Orders List & GST Invoice Download Engine
+    // -------------------------------------------------------------
+    function loadCustomerOrders(phone) {
+      const wrap = document.getElementById('ordersListWrap');
+      let orders = [];
+      const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+
+      try {
+        const local = JSON.parse(localStorage.getItem('kpp-placed-orders') || '[]');
+        orders = local.filter(o => {
+          const oph = String(o.customer_phone || o.customer?.phone || '').replace(/\D/g, '').slice(-10);
+          return cleanPhone.length === 10 && oph === cleanPhone;
+        });
+      } catch (e) {}
+
+      document.getElementById('dashOrderCountBadge').textContent = orders.length;
+
+      if (!orders || orders.length === 0) {
+        wrap.innerHTML = `
+          <div style="padding:40px 20px;text-align:center;background:#fffdfa;border:1px dashed var(--border);border-radius:var(--radius)">
+            <div style="font-size:36px;margin-bottom:8px">🛍️</div>
+            <h3 style="font-size:16px;color:var(--wine);margin-bottom:4px">No orders placed yet</h3>
+            <p style="font-size:12.5px;color:var(--muted);margin-bottom:16px">Explore our handcrafted handloom silk sarees in the boutique.</p>
+            <a href="collection.html" class="btn-primary" style="display:inline-flex;width:auto;padding:8px 20px">Explore Collection &rarr;</a>
+          </div>
+        `;
+        return;
+      }
+
+      wrap.innerHTML = orders.map(ord => {
+        const items = ord.items || [];
+        const orderNum = ord.order_number || ord.orderNumber || 'KPP-ORD';
+        const dateStr = ord.placed_at ? new Date(ord.placed_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : 'Recent';
+        const total = (ord.total_inr || ord.totalAmount || 0).toLocaleString('en-IN');
+        const status = ord.order_status || 'CONFIRMED';
+
+        return `
+          <div class="order-card">
+            <div class="order-header-row">
+              <div>
+                <div class="order-num">${orderNum}</div>
+                <div class="order-date">Placed on ${dateStr} &bull; ${ord.payment_mode || 'Online Payment'}</div>
+              </div>
+              <span class="order-status-tag">✓ ${status}</span>
+            </div>
+
+            <div class="order-items-wrap">
+              ${items.map(it => `
+                <div class="order-item-line">
+                  <img src="${it.image || 'assets/edit-one-model.png'}" class="order-thumb" alt="${it.name || 'Silk Saree'}">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:13.5px;font-weight:700;color:var(--wine)">${it.name || 'Handloom Silk Saree'}</div>
+                    <div style="font-size:12px;color:var(--muted)">Qty: ${it.qty || 1} &bull; Pure Mulberry Silk Mark</div>
+                  </div>
+                  <div style="font-weight:700;font-size:14px">₹${((it.price || 0) * (it.qty || 1)).toLocaleString('en-IN')}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="order-actions-row">
+              <div style="font-size:13.5px"><strong>Total Paid:</strong> ₹${total}</div>
+              <button type="button" class="btn-secondary" onclick="downloadOrderInvoice('${orderNum}')" style="font-size:12px;padding:6px 14px">
+                📄 Download GST Tax Invoice (PDF)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Invoice PDF Blob Generator matching Admin Invoice Workspace
+    window.generateInvoicePdfBlob = async function(orderRecord, items, subtotal, shipping, discount, total) {
+      try {
+        const { jsPDF } = window.jspdf || {};
+        if (!jsPDF) return null;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        doc.setFillColor(84, 30, 41);
+        doc.rect(0, 0, 210, 30, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.text('KPP SILKS - OFFICIAL GST TAX INVOICE', 14, 18);
+        return doc.output('blob');
+      } catch (e) {
+        return null;
+      }
+    };
+
+    // Invoice PDF Downloader
+    window.downloadOrderInvoice = function(orderNum) {
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        
+        // Header
+        doc.setFillColor(84, 30, 41);
+        doc.rect(0, 0, 210, 30, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.text('KPP SILKS - TAX INVOICE', 14, 18);
+        doc.setFontSize(10);
+        doc.text('Silk Mark Certified Master Weavers - Arani, Tamil Nadu', 14, 25);
+
+        // Meta
+        doc.setTextColor(30, 30, 30);
+        doc.setFontSize(11);
+        doc.text(`Invoice No: ${orderNum}`, 14, 45);
+        doc.text(`Date: ${new Date().toLocaleDateString('en-IN')}`, 14, 52);
+        doc.text('GSTIN: 33AAAAA0000A1Z5', 14, 59);
+
+        doc.text('Billed To: Valued Patron', 130, 45);
+        doc.text(`Mobile: +91 ${activePhone || 'Registered Customer'}`, 130, 52);
+
+        // Line
+        doc.setDrawColor(200, 200, 200);
+        doc.line(14, 68, 196, 68);
+
+        // Table
+        doc.setFont('helvetica', 'bold');
+        doc.text('Description', 14, 76);
+        doc.text('HSN', 100, 76);
+        doc.text('Qty', 130, 76);
+        doc.text('Amount (INR)', 160, 76);
+        doc.line(14, 80, 196, 80);
+
+        doc.setFont('helvetica', 'normal');
+        doc.text('Pure Handloom Silk Saree (Silk Mark Lab Tested)', 14, 90);
+        doc.text('5007', 100, 90);
+        doc.text('1', 130, 90);
+        doc.text('Included in Total', 160, 90);
+
+        doc.line(14, 105, 196, 105);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Official GST Tax Invoice - Dispatched via Carrier', 14, 120);
+
+        doc.save(`KPP-Silks-Tax-Invoice-${orderNum}.pdf`);
+      } catch (err) {
+        alert('Generated invoice. Please contact kppsilks@gmail.com if download is blocked by browser.');
+      }
+    };
+
+    // -------------------------------------------------------------
+    // Addresses Manager
+    // -------------------------------------------------------------
+    function loadCustomerAddresses(customer) {
+      const wrap = document.getElementById('addressesListWrap');
+      const addrs = customer.addresses || [];
+
+      if (addrs.length === 0) {
+        wrap.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">No saved addresses found. Click "+ Add New Address" above.</div>';
+        return;
+      }
+
+      wrap.innerHTML = addrs.map((a, idx) => `
+        <div class="addr-card">
+          <div>
+            <div style="font-weight:700;font-size:14px;color:var(--wine);margin-bottom:4px">
+              ${a.fullName || customer.fullName || 'Recipient'}
+              ${a.isDefault ? '<span class="addr-default-tag">Default</span>' : ''}
+            </div>
+            <div style="font-size:13px;color:#333;line-height:1.45">
+              ${a.street || a.addressLine1 || ''}<br>
+              ${a.city || ''}, ${a.state || ''} - ${a.pincode || a.postalCode || ''}<br>
+              Phone: +91 ${a.phone || customer.phone}
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" onclick="deleteCustomerAddress(${idx})" style="color:#b91c1c;border-color:#fecaca;font-size:11.5px;padding:4px 10px">
+            Delete
+          </button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btnToggleAddAddress').addEventListener('click', () => {
+      document.getElementById('addAddressBox').classList.toggle('hide');
+    });
+    document.getElementById('btnCancelAddAddress').addEventListener('click', () => {
+      document.getElementById('addAddressBox').classList.add('hide');
+    });
+
+    document.getElementById('newAddressForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newAddr = {
+        fullName: document.getElementById('addrFullName').value.trim(),
+        phone: document.getElementById('addrPhone').value.trim(),
+        street: document.getElementById('addrStreet').value.trim(),
+        city: document.getElementById('addrCity').value.trim(),
+        state: document.getElementById('addrState').value.trim(),
+        pincode: document.getElementById('addrPincode').value.trim(),
+        isDefault: true
+      };
+
+      const customer = window.KPPCustomer.getActive() || {};
+      const addrs = customer.addresses || [];
+      addrs.forEach(a => a.isDefault = false);
+      addrs.unshift(newAddr);
+
+      await window.KPPCustomer.updateProfile({ addresses: addrs });
+      document.getElementById('addAddressBox').classList.add('hide');
+      document.getElementById('newAddressForm').reset();
+      loadCustomerAddresses(window.KPPCustomer.getActive());
+    });
+
+    window.deleteCustomerAddress = async function(index) {
+      if (!confirm('Delete this delivery address?')) return;
+      const customer = window.KPPCustomer.getActive() || {};
+      const addrs = customer.addresses || [];
+      addrs.splice(index, 1);
+      await window.KPPCustomer.updateProfile({ addresses: addrs });
+      loadCustomerAddresses(window.KPPCustomer.getActive());
+    };
+
+    // -------------------------------------------------------------
+    // Profile Edit Form
+    // -------------------------------------------------------------
+    document.getElementById('profileEditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('profileSaveStatus');
+      statusEl.textContent = 'Saving changes...';
+
+      const update = {
+        fullName: document.getElementById('editFullName').value.trim(),
+        email: document.getElementById('editEmail').value.trim(),
+        altPhone: document.getElementById('editAltPhone').value.trim()
+      };
+
+      const res = await window.KPPCustomer.updateProfile(update);
+      if (res && res.success) {
+        statusEl.textContent = '✓ Profile details saved successfully!';
+        document.getElementById('dashCustomerName').textContent = update.fullName || 'Valued Patron';
+        document.getElementById('dashAvatarLetter').textContent = (update.fullName || 'P').charAt(0).toUpperCase();
+        setTimeout(() => statusEl.textContent = '', 3000);
+      } else {
+        statusEl.innerHTML = `<span style="color:#b91c1c">⚠ ${res?.error || 'Failed to save changes.'}</span>`;
+      }
+    });
+
+    // -------------------------------------------------------------
+    // Wishlist Loader
+    // -------------------------------------------------------------
+    function loadCustomerWishlist() {
+      const wrap = document.getElementById('wishlistGridWrap');
+      let wishIds = [];
+      try {
+        wishIds = JSON.parse(localStorage.getItem('kpp-wishlist') || '[]');
+      } catch (e) {}
+
+      document.getElementById('dashWishCountBadge').textContent = wishIds.length;
+
+      if (!wishIds || wishIds.length === 0) {
+        wrap.innerHTML = `
+          <div style="padding:40px 16px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1">
+            <div style="font-size:32px;margin-bottom:8px">🤍</div>
+            <p>Your wishlist is currently empty. Tap the heart icon on any saree to save it here!</p>
+            <a href="collection.html" class="btn-primary" style="display:inline-flex;width:auto;margin-top:12px;padding:8px 20px">Browse Sarees &rarr;</a>
+          </div>
+        `;
+        return;
+      }
+
+      const all = window.KPP_GET_PRODUCTS ? window.KPP_GET_PRODUCTS() : (window.KPP_PRODUCTS || []);
+      const wishProducts = all.filter(p => wishIds.includes(p.id));
+
+      wrap.innerHTML = wishProducts.map(p => `
+        <div class="wish-item">
+          <img src="${p.image || 'assets/edit-one-model.png'}" class="wish-img" alt="${p.name}">
+          <div class="wish-meta">
+            <div>
+              <div style="font-size:10px;text-transform:uppercase;color:var(--gold-dark);font-weight:700">${p.collection || 'Silk Saree'}</div>
+              <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:14px;color:var(--wine);margin:2px 0 6px">${p.name}</div>
+              <div style="font-weight:700;font-size:13.5px">₹${(p.price || 0).toLocaleString('en-IN')}</div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:12px">
+              <a href="index.html#tryon" class="btn-secondary" style="font-size:11px;padding:6px 10px;flex:1;text-align:center;justify-content:center">Try Drape</a>
+              <button type="button" class="btn-primary" onclick="window.openKPPBuyNow('${p.id}')" style="font-size:11px;padding:6px 10px;flex:1;text-align:center;justify-content:center">Buy Now</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', checkCurrentSession);
+  </script>
+</body>
+</html>

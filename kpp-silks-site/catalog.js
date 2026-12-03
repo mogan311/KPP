@@ -1,7 +1,7 @@
 // KPP Silks Live Catalog & Pricing Utilities
-// Catalog products are managed via Admin Portal and synced from Supabase.
+// Catalog products are managed via Admin Portal and synced from Neon PostgreSQL.
 window.KPP_PRODUCTS = [];
-window.__KPP_SUPABASE_PRODUCTS_LOADED = false;
+window.__KPP_CATALOG_LOADED = false;
 
 window.KPP_ESSENTIAL_COLORS = [
   ['Red', '#b72632'],
@@ -127,7 +127,7 @@ window.KPP_NORMALIZE_PRODUCT = function normalizeProduct(item) {
 
 window.KPP_GET_PRODUCTS = () => {
   const base = Array.isArray(window.KPP_PRODUCTS) ? window.KPP_PRODUCTS : [];
-  if (window.__KPP_SUPABASE_PRODUCTS_LOADED) {
+  if (window.__KPP_CATALOG_LOADED) {
     return base;
   }
   // Fallback cache only before live DB sync completes

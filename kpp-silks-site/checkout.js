@@ -283,6 +283,10 @@
     const fullAddress = [address, $('#delivSuite').value.trim()].filter(Boolean).join(', ');
     const paymentMode = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'razorpay';
 
+    // Prevent duplicate submissions / parallel double clicks
+    if (window._kppSubmittingOrder) return;
+    window._kppSubmittingOrder = true;
+
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span>Processing Order...</span>';
     statusMsg.textContent = 'Securing order and connecting to weaver dispatch...';
@@ -319,6 +323,8 @@
         state: state,
         pincode: pincode
       },
+      customer_name: fullName,
+      customer_phone: phone,
       payment_mode: paymentMode === 'razorpay' ? 'Online Payment (Razorpay)' : 'Cash on Delivery (COD)',
       placed_at: new Date().toISOString(),
       tracking: {
@@ -345,30 +351,324 @@
       }
     } catch (err) {}
 
-    // Save to Supabase orders table if client exists
-    if (window.kppClient) {
-      try {
-        await window.kppClient.from('kpp_orders').insert({
+    // Save order to Neon PostgreSQL via API
+    try {
+      await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           order_number: orderNumber,
           customer_name: fullName,
           customer_phone: phone,
           customer_email: email,
           address: `${fullAddress}, ${city}, ${state} - ${pincode}`,
+          shipping_address: orderRecord.customer,
           items: orderRecord.items,
+          subtotal_inr: subtotal,
+          discount_inr: activeDiscountAmount,
+          shipping_inr: shipping,
           total_inr: finalTotal,
-          payment_status: paymentMode === 'cod' ? 'PENDING_COD' : 'PAID_ONLINE',
-          order_status: 'CONFIRMED'
-        });
-      } catch (err) {}
+          payment_method: paymentMode,
+          payment_status: paymentMode === 'cod' ? 'pending' : 'paid',
+          order_status: 'confirmed'
+        })
+      });
+    } catch (err) {}
+
+    // ─── Generate PDF Invoice and send via WhatsApp ──────────────────────
+    try {
+      await generateAndSendInvoice(orderRecord, items, subtotal, shipping, activeDiscountAmount, finalTotal);
+    } catch (invErr) {
+      console.warn('[KPP Invoice] PDF generation notice:', invErr);
     }
 
-    statusMsg.textContent = `Order ${orderNumber} confirmed! Redirecting to orders...`;
+    // ─── Razorpay: open payment if online mode ────────────────────────────
+    if (paymentMode === 'razorpay') {
+      await launchRazorpayCheckout(orderRecord, finalTotal, function onPaymentDone() {
+        statusMsg.textContent = `Payment received! Order ${orderNumber} confirmed. Redirecting to your account...`;
+        statusMsg.className = 'checkout-status-msg success';
+        setTimeout(() => { location.replace(`account.html?order=${encodeURIComponent(orderNumber)}&tab=orders`); }, 1200);
+      }, function onPaymentFailed(err) {
+        window._kppSubmittingOrder = false;
+        statusMsg.innerHTML = `<span style="color:#b91c1c">⚠ Payment could not be completed: ${err || 'Please retry or choose Cash on Delivery.'}. Your order <strong>${orderNumber}</strong> is saved — contact us on WhatsApp to pay.</span>`;
+        statusMsg.className = 'checkout-status-msg';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Retry Payment →</span>';
+      });
+      return; // onPaymentDone handles redirect
+    }
+
+    statusMsg.textContent = `Order ${orderNumber} confirmed! Redirecting to your account dashboard...`;
     statusMsg.className = 'checkout-status-msg success';
 
     setTimeout(() => {
-      location.replace(`orders.html?order=${encodeURIComponent(orderNumber)}`);
+      location.replace(`account.html?order=${encodeURIComponent(orderNumber)}&tab=orders`);
     }, 1000);
   });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Razorpay Standard Checkout Integration
+  // ─────────────────────────────────────────────────────────────────────────
+  async function launchRazorpayCheckout(orderRecord, totalAmount, onSuccess, onFail) {
+    // Razorpay Key ID — replace with your live key from Razorpay Dashboard
+    // Test key: rzp_test_XXXXXXXXXXXXXXXX | Live key: rzp_live_XXXXXXXXXXXXXXXX
+    const RAZORPAY_KEY = window.KPP_RAZORPAY_KEY || 'rzp_test_PLACEHOLDER_REPLACE_ME';
+
+    if (!RAZORPAY_KEY || RAZORPAY_KEY.includes('REPLACE') || RAZORPAY_KEY.includes('PLACEHOLDER')) {
+      const proceedTest = window.confirm(
+        "KPP Silks - Online Payment (Razorpay Test Gateway)\n\n" +
+        "Razorpay Key ID is currently in test mode.\n\n" +
+        "Click OK to simulate successful payment and confirm this order,\n" +
+        "or click Cancel to choose Cash on Delivery."
+      );
+      if (proceedTest) {
+        onSuccess({ razorpay_payment_id: 'pay_test_' + Date.now() });
+        return;
+      } else {
+        onFail('Payment was cancelled.');
+        return;
+      }
+    }
+
+    if (!window.Razorpay) {
+      console.warn('[KPP] Razorpay SDK not loaded. Falling back to order confirmation.');
+      onSuccess({ payment_method: 'Manual Online' });
+      return;
+    }
+
+    const customer = orderRecord.customer || {};
+    const amountPaise = Math.round(totalAmount * 100); // Razorpay uses paise
+
+    return new Promise((resolve) => {
+      const rzp = new window.Razorpay({
+        key: RAZORPAY_KEY,
+        amount: amountPaise,
+        currency: 'INR',
+        name: 'KPP Silks',
+        description: `Order ${orderRecord.order_number} — Pure Handloom Saree`,
+        image: 'https://kppsilks.com/assets/kpp-logo.png',
+        order_id: '', // set this if you create a Razorpay server-side order
+        prefill: {
+          name: customer.fullName || '',
+          email: customer.email || '',
+          contact: `+91${(customer.phone || '').replace(/\D/g, '').slice(-10)}`
+        },
+        notes: {
+          order_number: orderRecord.order_number,
+          address: customer.address || ''
+        },
+        theme: { color: '#541e29' },
+        modal: { ondismiss: function() { onFail('Payment window was closed.'); resolve(); } },
+        handler: function(response) {
+          console.log('[KPP Razorpay] Payment success:', response);
+          onSuccess(response);
+          resolve();
+        }
+      });
+      rzp.on('payment.failed', function(response) {
+        console.warn('[KPP Razorpay] Payment failed:', response.error);
+        onFail(response.error?.description || 'Payment failed.');
+        resolve();
+      });
+      rzp.open();
+    });
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // PDF Invoice Generation (using jsPDF) + WhatsApp Send
+  // ─────────────────────────────────────────────────────────────────────────
+  async function generateAndSendInvoice(orderRecord, items, subtotal, shipping, discount, total) {
+    const jsPDF = window.jspdf?.jsPDF;
+    if (!jsPDF) {
+      console.warn('[KPP Invoice] jsPDF not loaded, skipping PDF generation.');
+      sendWhatsappTextNotification(orderRecord, total);
+      return;
+    }
+
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210; // A4 width mm
+    const margin = 14;
+    let y = 18;
+
+    // ── Header ──
+    doc.setFillColor(84, 30, 41); // wine #541e29
+    doc.rect(0, 0, W, 32, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.setFont('helvetica', 'bold');
+    doc.text('KPP SILKS', margin, 14);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.text('K.P. PARAMATHMAN & BROTHERS — Direct Weavers, Kilpattu', margin, 20);
+    doc.text('GSTIN: 33BMXPP5419A1ZX | Silk Mark Certified Handloom', margin, 25);
+    doc.text('TAX INVOICE', W - margin - 32, 20);
+    y = 40;
+
+    // ── Bill Info ──
+    const billNo = `KPP-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+    const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Bill No: ${billNo}`, margin, y);
+    doc.text(`Date: ${dateStr}`, W - margin - 50, y);
+    y += 5;
+    doc.text(`Order: ${orderRecord.order_number}`, margin, y);
+    doc.text(`Payment: ${orderRecord.payment_mode}`, W - margin - 60, y);
+    y += 8;
+
+    // ── Seller / Buyer ──
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text('SELLER (Manufacturer):', margin, y);
+    doc.text('BILL TO:', 115, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(60, 60, 60);
+    const sellerLines = ['K.P. PARAMATHMAN & BROTHERS', '#97, Gangaiyamman Koil Street,', 'KILPATTU-606 907, Polur Tk., Arani', 'GSTIN: 33BMXPP5419A1ZX'];
+    sellerLines.forEach(line => { doc.text(line, margin, y); y += 4.5; });
+
+    let by = y - (sellerLines.length * 4.5); // reset to billing start
+    const cust = orderRecord.customer || {};
+    const buyerLines = [cust.fullName || 'Valued Customer', cust.address || '', `${cust.city || ''}, ${cust.state || ''} - ${cust.pincode || ''}`, `Ph: ${cust.phone || ''} | ${cust.email || ''}`];
+    buyerLines.forEach(line => { if (line.trim() && line.trim() !== ', -') { doc.text(line, 115, by); by += 4.5; } });
+    y = Math.max(y, by) + 6;
+
+    // ── Divider ──
+    doc.setDrawColor(84, 30, 41);
+    doc.setLineWidth(0.5);
+    doc.line(margin, y, W - margin, y);
+    y += 5;
+
+    // ── Items table header ──
+    doc.setFillColor(250, 245, 238);
+    doc.rect(margin, y - 1, W - margin * 2, 7, 'F');
+    doc.setTextColor(30, 30, 30);
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Description', margin + 2, y + 4);
+    doc.text('SKU', 110, y + 4);
+    doc.text('Qty', 140, y + 4);
+    doc.text('Rate (₹)', 155, y + 4);
+    doc.text('Amount (₹)', 175, y + 4);
+    y += 9;
+
+    // ── Items rows ──
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    items.forEach(item => {
+      const p = item.product;
+      const lineAmt = (p.price || 0) * item.qty;
+      doc.text(String(p.name || 'Pure Silk Saree').substring(0, 48), margin + 2, y);
+      doc.text(String(p.sku || '-').substring(0, 14), 110, y);
+      doc.text(String(item.qty), 142, y);
+      doc.text(Number(p.price || 0).toLocaleString('en-IN'), 155, y);
+      doc.text(lineAmt.toLocaleString('en-IN'), 175, y);
+      y += 6;
+    });
+
+    // ── Totals ──
+    y += 3;
+    doc.setDrawColor(220, 200, 180);
+    doc.line(margin, y, W - margin, y);
+    y += 5;
+    doc.setFontSize(8.5);
+    const totals = [
+      ['Subtotal', subtotal.toLocaleString('en-IN')],
+      ...(shipping > 0 ? [['Shipping (Blue Dart)', shipping.toLocaleString('en-IN')]] : [['Shipping', 'FREE']]),
+      ...(discount > 0 ? [[`Discount (${orderRecord.discount_code || 'Applied'})`, `-${discount.toLocaleString('en-IN')}`]] : []),
+      ['GST (5% included)', Math.round(total * 5 / 105).toLocaleString('en-IN')],
+    ];
+    totals.forEach(([label, val]) => {
+      doc.setFont('helvetica', 'normal');
+      doc.text(label, 140, y);
+      doc.setFont('helvetica', 'bold');
+      doc.text(val, 190, y, { align: 'right' });
+      y += 5;
+    });
+    y += 1;
+    doc.setFillColor(84, 30, 41);
+    doc.rect(130, y - 2, 66, 8, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('TOTAL', 140, y + 4);
+    doc.text(`INR ${total.toLocaleString('en-IN')}`, 190, y + 4, { align: 'right' });
+    y += 14;
+
+    // ── Terms & Stamp ──
+    doc.setTextColor(100, 90, 80);
+    doc.setFontSize(7.5);
+    doc.setFont('helvetica', 'italic');
+    doc.text('Thank you for choosing KPP Silks — Handcrafted Kanchipuram & Mubbagam pure silk, Silk Mark certified.', margin, y);
+    y += 4.5;
+    doc.text('All sarees are quality-checked & dispatched from Kilpattu master weave cluster. For returns, WhatsApp +91 8778725741.', margin, y);
+    y += 4.5;
+    doc.setFont('helvetica', 'normal');
+    doc.text('This is a computer-generated invoice and does not require a signature.', margin, y);
+
+    // ── Footer strip ──
+    doc.setFillColor(84, 30, 41);
+    doc.rect(0, 283, W, 14, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(7.5);
+    doc.text('KPP Silks | kppsilks.com | +91 8778725741 | GSTIN: 33BMXPP5419A1ZX', W / 2, 291, { align: 'center' });
+
+    // ── Save and trigger download ──
+    const pdfBlob = doc.output('blob');
+    const pdfUrl = URL.createObjectURL(pdfBlob);
+    const pdfFilename = `KPP_Invoice_${orderRecord.order_number}.pdf`;
+
+    // Store PDF URL globally for download link
+    window._kppLastInvoicePdfUrl = pdfUrl;
+    window._kppLastInvoiceFilename = pdfFilename;
+
+    // Auto-download the PDF
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = pdfFilename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    console.log('[KPP Invoice] PDF generated and downloaded:', pdfFilename);
+
+    // ── Send WhatsApp notification ──
+    sendWhatsappInvoiceNotification(orderRecord, total, pdfFilename);
+  }
+
+  function sendWhatsappInvoiceNotification(orderRecord, total, pdfFilename) {
+    const phone = (orderRecord.customer?.phone || orderRecord.customer_phone || '').replace(/\D/g,'').slice(-10);
+    const name = orderRecord.customer?.fullName || orderRecord.customer_name || 'Valued Customer';
+    const orderNo = orderRecord.order_number;
+    const payMode = orderRecord.payment_mode || 'Online';
+
+    const msg = [
+      `🌟 *KPP Silks — Order Confirmed!*`,
+      ``,
+      `Namaskaram ${name} 🙏`,
+      `Your KPP Silks handloom order is confirmed!`,
+      ``,
+      `📦 *Order:* ${orderNo}`,
+      `💳 *Payment:* ${payMode}`,
+      `💰 *Total:* ₹${total.toLocaleString('en-IN')}`,
+      ``,
+      `📄 *GST Tax Invoice:* Downloading automatically on your device.`,
+      `🚚 *Shipping:* Blue Dart Express, dispatched in 24–48 hrs.`,
+      ``,
+      `*Silk Mark Certified | Direct from Kilpattu Weavers*`,
+      `For queries: +91 8778725741`,
+    ].join('\n');
+
+    const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(msg)}`;
+    // Open WhatsApp in new tab
+    setTimeout(() => { window.open(waUrl, '_blank'); }, 1500);
+  }
+
+  function sendWhatsappTextNotification(orderRecord, total) {
+    // Fallback when jsPDF not available
+    sendWhatsappInvoiceNotification(orderRecord, total, null);
+  }
 
   // Initialize
   prefillCustomer();

@@ -302,7 +302,7 @@
       noProductsEl.classList.toggle('hide', items.length > 0);
       if (allTotal === 0) {
         if (noProductsMsg) {
-          noProductsMsg.textContent = window.__KPP_SUPABASE_PRODUCTS_LOADED
+          noProductsMsg.textContent = window.__KPP_CATALOG_LOADED
             ? 'Our handloom catalog is being freshly curated. New silk sarees added from the Store Desk will appear here right away.'
             : 'Loading handloom saree catalog...';
         }

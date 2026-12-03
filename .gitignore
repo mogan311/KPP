@@ -1,0 +1,33 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Sensitive credentials & backup recovery codes
+*backup_codes*
+*backup-code*
+*.key
+*.pem
+
+# Private business records & accounting bills
+bill*.pdf
+BCC_*.pdf
+*Tax-Invoice*.html
+*.docx
+
+# Node & package dependencies
+node_modules/
+npm-debug.log*
+
+# Cloudflare & build artifacts
+.wrangler/
+.mf/
+dist/
+*.tryon-quota.json
+.tryon-quota.json
+*.customer-profiles.json
+.customer-profiles.json
+
+# OS metadata
+Thumbs.db
+.DS_Store

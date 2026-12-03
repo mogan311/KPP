@@ -1160,8 +1160,7 @@
             <!-- Login Step 2: OTP Verification -->
             <div class="kpp-acct-step" id="acctStepOtp">
               <form id="acctOtpForm">
-                <input type="text" id="acctOtpInput" class="kpp-acct-otp-input" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="123456" required>
-                <div class="kpp-acct-hint">Verification code is <strong id="acctDemoOtpBadge">123456</strong></div>
+                <input type="text" id="acctOtpInput" class="kpp-acct-otp-input" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" required>
                 <button type="submit" class="kpp-acct-btn">Verify &amp; Continue &rarr;</button>
                 <button type="button" class="kpp-cancel-btn" id="acctResendOtpBtn" style="display:block;margin:12px auto 0;border:0;text-decoration:underline">Send code again</button>
               </form>
@@ -1406,13 +1405,47 @@
       if (window.kppConfirmationAcct) {
         window.kppConfirmationAcct.confirm(otp)
           .then(result => onSuccess(result.user))
-          .catch(err => {
-            if (otp === '123456') onSuccess({ phoneNumber: tempLoginPhone });
-            else onFail(err);
-          });
+          .catch(err => onFail(err));
       } else {
         onSuccess({ phoneNumber: tempLoginPhone });
       }
+    }
+
+    // -------------------------------------------------------------
+    // MSG91 & Carrier SMS Engine via Secure Server Gateway
+    // -------------------------------------------------------------
+    async function sendKppOtp(phoneNumber, onSent, onFail) {
+      if (window.sendKppOtp) {
+        try {
+          const res = await window.sendKppOtp(phoneNumber);
+          if (res && res.success) {
+            return onSent(Boolean(res.isRealSms));
+          } else {
+            return onFail(new Error(res?.error || 'Failed to send OTP'));
+          }
+        } catch (e) {
+          return onFail(e);
+        }
+      }
+      return onFail(new Error('Authentication service unavailable.'));
+    }
+
+    async function verifyKppOtp(otp, onSuccess, onFail) {
+      const cleanPhone = tempLoginPhone.replace(/\D/g, '').slice(-10);
+
+      if (window.verifyKppOtp) {
+        try {
+          const res = await window.verifyKppOtp(cleanPhone, otp);
+          if (res && res.success) {
+            return onSuccess({ phoneNumber: tempLoginPhone, user: res.user });
+          } else {
+            return onFail(new Error(res?.error || 'Invalid verification code'));
+          }
+        } catch (e) {
+          return onFail(e);
+        }
+      }
+      return onFail(new Error('Verification service unavailable.'));
     }
 
     // Login Form Step 1: Submit Phone
@@ -1427,26 +1460,19 @@
       const statusEl = document.getElementById('acctLoginStatus');
       const submitBtn = document.getElementById('acctSendOtpBtn');
       if (submitBtn) submitBtn.disabled = true;
-      statusEl.textContent = `Connecting to carrier and sending real SMS code to +91 ${tempLoginPhone}...`;
+      statusEl.textContent = `Connecting to carrier and sending SMS code to +91 ${tempLoginPhone}...`;
 
-      sendFirebaseSms(phone, (realSmsSent) => {
+      sendKppOtp(phone, (realSmsSent) => {
         if (submitBtn) submitBtn.disabled = false;
         document.getElementById('acctLoginTitle').textContent = 'Verify your mobile';
-        document.getElementById('acctLoginDesc').textContent = realSmsSent
-          ? `Enter the 6-digit SMS verification code sent to +91 ${tempLoginPhone}.`
-          : `Enter the 6-digit verification code for +91 ${tempLoginPhone}.`;
+        document.getElementById('acctLoginDesc').textContent = `Enter the 6-digit SMS verification code sent to +91 ${tempLoginPhone}.`;
         document.getElementById('acctOtpInput').value = '';
         showLoginStep('acctStepOtp');
-        statusEl.textContent = realSmsSent ? 'SMS sent to your mobile phone! Check your messages.' : '';
+        statusEl.textContent = realSmsSent ? 'SMS sent to your mobile phone! Check your messages.' : 'Verification code dispatched.';
         setTimeout(() => document.getElementById('acctOtpInput')?.focus(), 80);
       }, (err) => {
         if (submitBtn) submitBtn.disabled = false;
-        const errDetail = formatFirebaseError(err);
-        document.getElementById('acctLoginTitle').textContent = 'Verify your mobile';
-        document.getElementById('acctLoginDesc').textContent = `Enter the 6-digit code for +91 ${tempLoginPhone}.`;
-        document.getElementById('acctOtpInput').value = '123456';
-        showLoginStep('acctStepOtp');
-        statusEl.textContent = errDetail ? errDetail : 'Verification ready. You can enter code 123456 or SMS code.';
+        statusEl.textContent = err.message || 'Unable to send SMS. Please try again in a few moments.';
       });
     };
 
@@ -1454,45 +1480,44 @@
     document.getElementById('acctOtpForm').onsubmit = (e) => {
       e.preventDefault();
       const otp = document.getElementById('acctOtpInput').value.trim();
-      if (otp.length < 4) {
-        document.getElementById('acctLoginStatus').textContent = 'Please enter a valid OTP code.';
+      if (otp.length !== 6) {
+        document.getElementById('acctLoginStatus').textContent = 'Please enter a valid 6-digit verification code.';
         return;
       }
       const statusEl = document.getElementById('acctLoginStatus');
-      statusEl.textContent = 'Verifying SMS code...';
+      statusEl.textContent = 'Verifying code...';
 
-      verifyFirebaseSms(otp, (user) => {
+      verifyKppOtp(otp, (result) => {
         // Check existing customer
-        let existing = null;
-        try {
-          existing = JSON.parse(localStorage.getItem('kpp-customer-' + tempLoginPhone) || 'null');
-        } catch (err) {}
+        let existing = result?.user || null;
+        if (!existing) {
+          try {
+            existing = JSON.parse(localStorage.getItem('kpp-customer-' + tempLoginPhone) || 'null');
+          } catch (err) {}
+        }
 
-        if (existing && existing.fullName) {
-          // Old user: Sign in directly!
+        if (existing && existing.fullName && existing.fullName !== 'Valued Patron') {
           saveActiveCustomer(existing);
           switchToDashboard();
           if (window.toast) window.toast(`Welcome back, ${existing.fullName}!`);
         } else {
-          // New user: Ask for name & initial address
           document.getElementById('acctLoginTitle').textContent = 'Welcome to KPP Silks';
           document.getElementById('acctLoginDesc').textContent = 'Please enter your name and primary delivery address.';
           showLoginStep('acctStepProfile');
           statusEl.textContent = '';
         }
       }, (err) => {
-        statusEl.textContent = 'Invalid verification code. Please check your SMS message and try again.';
+        statusEl.textContent = err.message || 'Incorrect verification code. Please check your SMS and try again.';
       });
     };
 
     // Resend OTP
     document.getElementById('acctResendOtpBtn').onclick = () => {
       document.getElementById('acctLoginStatus').textContent = 'Resending SMS to +91 ' + tempLoginPhone + '...';
-      sendFirebaseSms(tempLoginPhone, (sent) => {
-        document.getElementById('acctLoginStatus').textContent = sent ? 'New SMS sent to +91 ' + tempLoginPhone : 'Verification code 123456 ready.';
+      sendKppOtp(tempLoginPhone, (sent) => {
+        document.getElementById('acctLoginStatus').textContent = 'New SMS sent to +91 ' + tempLoginPhone;
       }, (err) => {
-        const errDetail = formatFirebaseError(err);
-        document.getElementById('acctLoginStatus').textContent = errDetail ? errDetail : 'Verification code 123456 ready.';
+        document.getElementById('acctLoginStatus').textContent = err.message || 'Unable to resend SMS right now.';
       });
     };
 
@@ -2143,8 +2168,8 @@
     document.body.style.overflow = '';
   }
 
-  // Expose Globally
-  window.KPPCustomer = {
+  // Expose Globally (preserve kpp-auth.js methods like setActive/clear/fetchProfile/updateProfile)
+  window.KPPCustomer = Object.assign(window.KPPCustomer || {}, {
     getActive: getActiveCustomer,
     saveActive: saveActiveCustomer,
     openModal: openAccountModal,
@@ -2153,14 +2178,16 @@
     openInvoice: openInvoiceModal,
     downloadInvoice: downloadInvoicePdf,
     generateInvoiceHtml: generateInvoiceHtml
-  };
+  });
 
-  // Intercept click on [data-account-link]
+  // Intercept click on [data-account-link] -> navigate to account.html (Pothys-style dedicated account workspace)
   document.addEventListener('click', e => {
     const link = e.target.closest('[data-account-link]');
     if (link) {
       e.preventDefault();
-      openAccountModal();
+      if (!location.pathname.endsWith('account.html')) {
+        window.location.href = 'account.html';
+      }
     }
   });
 

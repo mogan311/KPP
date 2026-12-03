@@ -1,0 +1,11 @@
+# Cloudflare Worker / Pages Assets Ignore File
+# Exclude backend code, migrations, and internal docs from public static deployment
+
+api/
+db/
+*.sql
+*.md
+.env*
+.customer-profiles.json
+.tryon-quota.json
+.DS_Store

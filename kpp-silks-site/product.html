@@ -174,6 +174,154 @@
         aspect-ratio: 0.85;
       }
     }
+
+    /* Flipkart-style Similar Products Recommendations */
+    .recommend-section {
+      max-width: 1260px;
+      margin: 48px auto 60px;
+      padding: 24px;
+      background: #ffffff;
+      border: 1px solid #ebe2d8;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .recommend-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1.5px solid #f2eae1;
+      padding-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .recommend-head h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      color: #541e29;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    .recommend-head .view-all-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: #541e29;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+    .recommend-head .view-all-link:hover { color: #b78a4d; }
+    .recommend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .fk-card {
+      border: 1px solid #ebe2d8;
+      border-radius: 6px;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+    }
+    .fk-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(84,30,41,0.12);
+      border-color: #c9a56d;
+    }
+    .fk-card-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 0.78;
+      background: #f7f3ee;
+      overflow: hidden;
+    }
+    .fk-card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .fk-card:hover .fk-card-thumb {
+      transform: scale(1.05);
+    }
+    .fk-card-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(84,30,41,0.9);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.05em;
+    }
+    .fk-card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .fk-card-cat {
+      font-size: 11px;
+      color: #8c6328;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .fk-card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1a1a1a;
+      line-height: 1.35;
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .fk-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+    .fk-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #541e29;
+    }
+    .fk-mrp {
+      font-size: 12px;
+      color: #888;
+      text-decoration: line-through;
+    }
+    .fk-disc {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #2e7d32;
+    }
+    .fk-tag-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: #7b4c10;
+      background: #fdfaf5;
+      padding: 4px 6px;
+      border-radius: 3px;
+      border: 1px solid #ebd9cc;
+    }
   </style>
 </head>
 <body>
@@ -192,7 +340,7 @@
       <a href="stories.html">Stories</a>
     </nav>
     <div class="store-actions">
-      <a class="customer-signin" data-account-link href="javascript:void(0)" aria-label="My account">
+      <a class="customer-signin" data-account-link href="account.html" aria-label="My account">
         <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/>
           <path d="M4.8 20c.5-3.6 3.3-5.7 7.2-5.7s6.7 2.1 7.2 5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -231,7 +379,7 @@
     <a href="index.html#tryon">Virtual fitting</a>
     <a href="stories.html">Stories</a>
     <div class="mobile-menu-divider"></div>
-    <a class="mobile-sub-link" href="javascript:void(0)" data-account-link onclick="document.getElementById('mobileMenu').classList.remove('open')">&#128100; My Account &amp; Orders</a>
+    <a class="mobile-sub-link" href="account.html" data-account-link onclick="document.getElementById('mobileMenu').classList.remove('open')">&#128100; My Account &amp; Orders</a>
     <a class="mobile-sub-link" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" target="_blank" rel="noopener">&#128172; WhatsApp Help</a>
   </nav>
 
@@ -346,6 +494,20 @@
           </div>
         </div>
       </section>
+
+      <!-- Flipkart-Style Similar Sarees & Recommendations -->
+      <section class="recommend-section" id="similarSareesSection">
+        <div class="recommend-head">
+          <div>
+            <h3>Similar Handloom Sarees</h3>
+            <p style="font-size:12.5px;color:#7a6d63;margin:4px 0 0">Handpicked recommendations from our master weavers in the same weave &amp; collection</p>
+          </div>
+          <a class="view-all-link" id="recommendViewAllLink" href="collection.html">View More in this Weave &rarr;</a>
+        </div>
+        <div class="recommend-grid" id="recommendGrid">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
     </div>
   </main>
 
@@ -391,11 +553,12 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
-  <script src="supabase-config.js"></script>
+  <script src="kpp-config.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="kpp-auth.js"></script>
+  <script src="msg91-config.js"></script>
   <script src="catalog.js"></script>
   <script src="storefront.js"></script>
   <script src="customer-account.js"></script>
@@ -424,7 +587,7 @@
       if (!p) {
         viewEl?.classList.add('hide');
         emptyEl?.classList.remove('hide');
-        if (window.__KPP_SUPABASE_PRODUCTS_LOADED) {
+        if (window.__KPP_CATALOG_LOADED) {
           document.getElementById('crumbName').textContent = 'Catalog';
           document.getElementById('emptyStateTitle').textContent = 'New handloom sarees are arriving shortly';
           document.getElementById('emptyStateDesc').textContent = 'Our master weavers are uploading fresh handloom collections in the store desk. Please check back soon or message us on WhatsApp.';
@@ -537,7 +700,71 @@
         if (notifyMeBtn) notifyMeBtn.style.display = 'none';
       }
 
+      // Flipkart-Style Similar Sarees Recommendations
+      renderRecommendations(p, all);
+
       window.KPP_STORE?.update();
+    }
+
+    function renderRecommendations(currentProduct, allProducts) {
+      const grid = document.getElementById('recommendGrid');
+      const viewAllLink = document.getElementById('recommendViewAllLink');
+      const sec = document.getElementById('similarSareesSection');
+      if (!grid || !currentProduct || !Array.isArray(allProducts)) return;
+
+      const currentCategory = currentProduct.category || '';
+      const currentType = currentProduct.saree_type || '';
+
+      if (viewAllLink && currentCategory) {
+        viewAllLink.href = `collection.html?category=${encodeURIComponent(currentCategory)}`;
+        viewAllLink.textContent = `View More ${currentCategory} →`;
+      }
+
+      const others = allProducts.filter(x => x.id !== currentProduct.id && x.is_published !== false);
+      let matches = others.filter(x => x.category && x.category === currentCategory);
+      if (matches.length < 4) {
+        const extraTypeMatches = others.filter(x => !matches.includes(x) && x.saree_type && x.saree_type === currentType);
+        matches = matches.concat(extraTypeMatches);
+      }
+      if (matches.length < 4) {
+        const remaining = others.filter(x => !matches.includes(x));
+        matches = matches.concat(remaining);
+      }
+
+      const recs = matches.slice(0, 4);
+      if (!recs.length) {
+        if (sec) sec.style.display = 'none';
+        return;
+      }
+      if (sec) sec.style.display = 'block';
+
+      grid.innerHTML = recs.map(item => {
+        const mrp = Number(item.mrp_inr || item.mrp || 0);
+        const price = Number(item.price_inr || item.price || 0);
+        const disc = mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+        const thumb = item.image || item.image_url || 'assets/edit-one-model.png';
+        return `
+          <a href="product.html?id=${encodeURIComponent(item.id)}" class="fk-card">
+            <div class="fk-card-thumb-wrap">
+              <img class="fk-card-thumb" src="${thumb}" alt="${escapeHtml(item.name)}" loading="lazy">
+              <span class="fk-card-badge">${escapeHtml(item.saree_type || 'Silk Saree')}</span>
+            </div>
+            <div class="fk-card-body">
+              <div class="fk-card-cat">${escapeHtml(item.category || 'Handloom')}</div>
+              <div class="fk-card-title">${escapeHtml(item.name)}</div>
+              <div class="fk-price-row">
+                <span class="fk-price">₹${price.toLocaleString('en-IN')}</span>
+                ${mrp > price ? `<span class="fk-mrp">₹${mrp.toLocaleString('en-IN')}</span>` : ''}
+                ${disc > 0 ? `<span class="fk-disc">${disc}% off</span>` : ''}
+              </div>
+              <div class="fk-tag-strip">
+                <span>&#9670; Silk Mark Certified</span>
+                <span style="margin-left:auto;color:#2e7d32;font-weight:700">&#10004; Free Delivery</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
     }
 
     function setActiveImage(idx) {

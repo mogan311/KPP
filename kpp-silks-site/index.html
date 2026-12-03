@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#2b1916">
   <title>KPP Silks &middot; Direct Master Weavers of Pure Silk Sarees</title>
-  <meta name="description" content="KPP Silks - Pure Handloom Silk Sarees direct from master weavers. Kanchipuram, Banarasi, Soft silks, Paithani, Bridal silks and Linen sarees. Silk Mark certified.">
+  <meta name="description" content="KPP Silks - Pure Handloom Silk Sarees direct from master weavers. Kanchipuram, Bridal silks, Cotton silks, and Soft silks. Silk Mark certified.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
@@ -433,9 +433,9 @@
       max-width: 100%;
       margin: 0;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 0.85fr 1.15fr;
       align-items: stretch;
-      min-height: 480px;
+      min-height: 520px;
       position: relative;
     }
     .craft-content {
@@ -493,78 +493,491 @@
     }
 
     /* -----------------------------------------------------------------
-       Stories Worth Passing On (Editorial Journal Layout)
+       Silk, in motion. (3D Curved Arc Vertical Saree Reels)
     ------------------------------------------------------------------ */
-    .journal {
-      max-width: 1240px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-    .journal-card {
-      background: #fffdfa;
-      border: 1px solid #ebd8c5;
-      border-radius: 4px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform .3s ease, box-shadow .3s ease;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-    }
-    @media (hover: hover) {
-      .journal-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 30px rgba(74, 23, 32, 0.12);
-      }
-    }
-    .journal-image {
-      height: 240px;
-      background-size: cover;
-      background-position: center;
+    .silk-motion-section {
+      background: linear-gradient(180deg, #fdfaf6 0%, #f7f0e6 100%);
+      padding: 64px 4% 72px;
       position: relative;
+      overflow: hidden;
     }
-    .journal-image:after {
-      content: 'Read full story →';
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(24, 17, 13, 0.85);
-      color: #fff;
-      font-size: 10px;
-      padding: 6px 12px;
-      border-radius: 20px;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .journal-card div:last-child {
-      padding: 22px;
+    .silk-motion-head {
+      max-width: 1240px;
+      margin: 0 auto 24px;
       display: flex;
-      flex-direction: column;
-      flex: 1;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
     }
-    .journal-card small {
-      color: #9c7547;
+    .silk-motion-title-wrap .kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      letter-spacing: .15em;
-      font-size: 9px;
-      font-weight: 600;
-      display: block;
+      color: var(--gold-dark);
       margin-bottom: 6px;
     }
-    .journal-card h3 {
-      font: 500 21px/1.3 var(--serif);
+    .silk-motion-title-wrap h2 {
+      font: 500 clamp(32px, 3.8vw, 48px)/1.12 var(--serif);
       color: var(--wine);
-      margin: 6px 0 10px;
+      margin: 0 0 8px;
     }
-    .journal-card p {
+    .silk-motion-title-wrap p {
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0;
+      line-height: 1.6;
+    }
+    /* Top-right controls: Previous, Pause, Next */
+    .silk-motion-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .silk-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      min-width: 42px;
+      padding: 0 14px;
+      border-radius: 30px;
+      border: 1.5px solid #dcc8b6;
+      background: #fffdfa;
+      color: var(--wine);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(45, 27, 17, 0.05);
+      transition: all 0.2s ease;
+    }
+    .silk-ctrl-btn:hover {
+      border-color: var(--gold);
+      background: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(84, 30, 41, 0.12);
+    }
+    .silk-ctrl-btn.is-paused {
+      background: var(--wine);
+      color: #fff;
+      border-color: var(--wine);
+    }
+
+    /* Sub-topics / Reel selector strip */
+    .silk-topics-nav {
+      max-width: 1240px;
+      margin: 0 auto 28px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 8px;
+      scrollbar-width: none;
+    }
+    .silk-topics-nav::-webkit-scrollbar { display: none; }
+    .silk-topic-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 24px;
+      border: 1px solid #e1d0c0;
+      background: rgba(255, 253, 250, 0.85);
+      color: #5d4d44;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .silk-topic-pill .silk-topic-num {
+      font-weight: 700;
+      color: var(--gold-dark);
+      font-size: 11px;
+    }
+    .silk-topic-pill:hover {
+      border-color: var(--gold);
+      color: var(--wine);
+    }
+    .silk-topic-pill.is-active {
+      background: var(--wine);
+      border-color: var(--wine);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(84, 30, 41, 0.2);
+    }
+    .silk-topic-pill.is-active .silk-topic-num {
+      color: #e6c280;
+    }
+
+    /* 3D Curved Arc Stage */
+    .silk-reels-stage {
+      --reel-w: 268px;
+      --arc-step-1: 258px;
+      --arc-step-2: 470px;
+      max-width: 1280px;
+      margin: 0 auto;
+      height: 510px;
+      position: relative;
+      perspective: 1450px;
+      perspective-origin: 50% 50%;
+      user-select: none;
+    }
+    .silk-reels-arc {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+    .silk-reel-card {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--reel-w);
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1b0f0c;
+      border: 1px solid rgba(223, 184, 124, 0.35);
+      box-shadow: 0 18px 40px rgba(28, 14, 10, 0.22);
+      cursor: pointer;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, box-shadow 0.45s ease, border-color 0.35s ease;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    /* Curved 3D arc placements with centre card largest and facing forward */
+    .silk-reel-card[data-offset="0"] {
+      transform: translate(-50%, -50%) translateX(0) translateZ(70px) rotateY(0deg) scale(1);
+      z-index: 10;
+      opacity: 1;
+      border: 2px solid #cfa059;
+      box-shadow: 0 26px 56px rgba(45, 18, 12, 0.36), 0 0 0 4px rgba(183, 138, 77, 0.14);
+    }
+    .silk-reel-card[data-offset="-1"] {
+      transform: translate(-50%, -50%) translateX(calc(-1 * var(--arc-step-1))) translateZ(-80px) rotateY(22deg) scale(0.84);
+      z-index: 7;
+      opacity: 0.9;
+    }
+    .silk-reel-card[data-offset="1"] {
+      transform: translate(-50%, -50%) translateX(var(--arc-step-1)) translateZ(-80px) rotateY(-22deg) scale(0.84);
+      z-index: 7;
+      opacity: 0.9;
+    }
+    .silk-reel-card[data-offset="-2"] {
+      transform: translate(-50%, -50%) translateX(calc(-1 * var(--arc-step-2))) translateZ(-220px) rotateY(38deg) scale(0.68);
+      z-index: 4;
+      opacity: 0.65;
+    }
+    .silk-reel-card[data-offset="2"] {
+      transform: translate(-50%, -50%) translateX(var(--arc-step-2)) translateZ(-220px) rotateY(-38deg) scale(0.68);
+      z-index: 4;
+      opacity: 0.65;
+    }
+    .silk-reel-media {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .silk-reel-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .silk-reel-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(16, 9, 7, 0.55) 0%, rgba(16, 9, 7, 0.05) 35%, rgba(16, 9, 7, 0.25) 60%, rgba(14, 7, 5, 0.92) 100%);
+      pointer-events: none;
+    }
+    .silk-reel-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .silk-reel-number {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #f6dfc0;
+      background: rgba(24, 12, 10, 0.68);
+      border: 1px solid rgba(223, 184, 124, 0.4);
+      padding: 4px 9px;
+      border-radius: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .silk-reel-duration {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(24, 12, 10, 0.68);
+      padding: 4px 8px;
+      border-radius: 14px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Centre Play Button */
+    .silk-reel-play-btn {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(236, 198, 134, 0.85);
+      background: rgba(45, 16, 22, 0.68);
+      color: #f9e3ba;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: all 0.28s ease;
+      z-index: 4;
+    }
+    .silk-reel-card.is-center .silk-reel-play-btn {
+      opacity: 0.92;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .silk-reel-card.is-center:hover .silk-reel-play-btn,
+    .silk-reel-card.is-center.is-paused .silk-reel-play-btn {
+      opacity: 1;
+      background: rgba(84, 30, 41, 0.9);
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+    .silk-reel-play-icon {
+      font-size: 19px;
+      margin-left: 3px;
+      line-height: 1;
+    }
+
+    /* Card Bottom Metadata */
+    .silk-reel-bottom {
+      position: absolute;
+      bottom: 16px;
+      left: 14px;
+      right: 14px;
+      z-index: 3;
+      color: #fff;
+      pointer-events: none;
+    }
+    .silk-reel-fabric {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e8c37e;
+      margin-bottom: 5px;
+    }
+    .silk-reel-title {
+      font: 600 18px/1.22 var(--serif);
+      color: #fff;
+      margin: 0 0 6px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+    .silk-reel-location {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #e7dbd0;
+      opacity: 0.95;
+    }
+
+    /* Gold Progress Bar on Centre Reel */
+    .silk-reel-progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.18);
+      opacity: 0;
+      z-index: 5;
+      transition: opacity 0.25s ease;
+    }
+    .silk-reel-card.is-center .silk-reel-progress-track {
+      opacity: 1;
+    }
+    .silk-reel-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b78a4d 0%, #f0ca7d 100%);
+      box-shadow: 0 0 8px rgba(240, 202, 125, 0.7);
+      transition: width 0.08s linear;
+    }
+    .silk-reel-hint {
+      text-align: center;
+      margin-top: 12px;
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.7;
-      margin-bottom: 0;
     }
+
+    /* Full-Screen Reel Modal (with Sound) */
+    .silk-fs-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .silk-fs-modal.is-open {
+      display: flex;
+    }
+    .silk-fs-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(14, 7, 5, 0.94);
+      backdrop-filter: blur(10px);
+    }
+    .silk-fs-stage {
+      position: relative;
+      z-index: 2;
+      height: min(88vh, 760px);
+      width: min(92vw, 430px);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      border: 1.5px solid rgba(207, 160, 89, 0.6);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+    }
+    .silk-fs-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .silk-fs-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(180deg, rgba(0,0,0,0.72) 0%, transparent 100%);
+      z-index: 4;
+    }
+    .silk-fs-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #f6dfc0;
+      background: rgba(24, 12, 10, 0.72);
+      border: 1px solid rgba(223, 184, 124, 0.45);
+      padding: 5px 11px;
+      border-radius: 16px;
+    }
+    .silk-fs-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .silk-fs-pill-btn {
+      background: rgba(24, 12, 10, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .silk-fs-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(24, 12, 10, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .silk-fs-bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 34px 18px 18px;
+      background: linear-gradient(0deg, rgba(12, 6, 4, 0.94) 0%, rgba(12, 6, 4, 0.62) 60%, transparent 100%);
+      color: #fff;
+      z-index: 4;
+    }
+    .silk-fs-fabric {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #e8c37e;
+      margin-bottom: 4px;
+    }
+    .silk-fs-title {
+      font: 600 22px/1.2 var(--serif);
+      margin: 0 0 4px;
+      color: #fff;
+    }
+    .silk-fs-loc {
+      font-size: 12px;
+      color: #dfd2c6;
+      margin-bottom: 12px;
+    }
+    .silk-fs-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 4px;
+      cursor: pointer;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .silk-fs-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b78a4d, #f5cf84);
+    }
+    .silk-fs-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .silk-fs-nav-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .silk-fs-story-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f3d08b;
+      text-decoration: none;
+    }
+    .silk-fs-story-link:hover { text-decoration: underline; }
 
     /* Newsletter */
     .newsletter {
@@ -646,6 +1059,59 @@
     .footer-links {
       display: grid;
       gap: 4px;
+    }
+    .btn-location {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 6px;
+      background: var(--gold, #c9a56d);
+      color: #1f0b10 !important;
+      font-size: 11.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.06em;
+      padding: 7px 14px;
+      border-radius: 4px;
+      margin-top: 10px;
+      text-decoration: none !important;
+      transition: all 0.2s ease;
+      width: fit-content;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .btn-location:hover {
+      background: #dfb87c;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(223,184,124,0.3);
+    }
+    .footer-badges-strip {
+      max-width: 1260px;
+      margin: 36px auto 0;
+      padding: 20px 0;
+      border-top: 1px solid rgba(255,255,255,.1);
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .badge-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.03);
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(224,188,138,0.18);
+    }
+    .badge-icon {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(201,165,109,0.2);
+      color: #e0c18e;
+      font-size: 14px;
+      flex-shrink: 0;
     }
     .copyright {
       max-width: 1260px;
@@ -973,280 +1439,488 @@
       display: block;
     }
 
-    /* Pure AR Saree Virtual Fitting Room (Requirement 3) */
-    .tryon { background: #f5ece2; }
-    .ar-tryon-container {
-      max-width: 1240px;
+    /* =====================================================================
+       KPP Silks - AI Saree Drape Virtual Fitting Room (Refined Architecture)
+    ====================================================================== */
+    .tryon {
+      background: #fdfaf6;
+      padding: 60px 20px 105px;
+      position: relative;
+      scroll-margin-top: 80px;
+    }
+    .tryon-heading-box {
+      max-width: 740px;
+      margin: 0 auto 32px;
+      text-align: center;
+    }
+    .tryon-heading-box .kicker {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-bottom: 6px;
+    }
+    .tryon-welcome-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 700;
+      color: var(--wine);
+      margin: 0 0 6px;
+      line-height: 1.25;
+    }
+    .tryon-official-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--wine-dark);
+      margin-bottom: 8px;
+    }
+    .tryon-tagline {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 19px;
+      font-style: italic;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .tryon-explanation {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin: 0 auto;
+      max-width: 640px;
+    }
+
+    /* 3-Step Guided Progress Stepper */
+    .kpp-drape-stepper {
+      max-width: 820px;
+      margin: 0 auto 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: #ffffff;
+      border: 1px solid #ebd9cc;
+      border-radius: 30px;
+      box-shadow: 0 4px 16px rgba(84, 30, 41, 0.04);
+    }
+    .kpp-step-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #8c7d72;
+      transition: all 0.25s ease;
+    }
+    .kpp-step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f5eee8;
+      color: #8c7d72;
+      border: 1.5px solid #decbbe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+    .kpp-step-pill.is-active {
+      color: var(--wine);
+      font-weight: 700;
+    }
+    .kpp-step-pill.is-active .kpp-step-num {
+      background: var(--wine);
+      color: #ffffff;
+      border-color: var(--wine);
+      box-shadow: 0 2px 8px rgba(84, 30, 41, 0.25);
+    }
+    .kpp-step-pill.is-complete {
+      color: #1e6b37;
+    }
+    .kpp-step-pill.is-complete .kpp-step-num {
+      background: #2e7d32;
+      color: #ffffff;
+      border-color: #2e7d32;
+    }
+    .kpp-step-connector {
+      flex: 1;
+      height: 1.5px;
+      background: #e6dacd;
+      margin: 0 14px;
+    }
+
+    /* Guided Journey Banner */
+    .kpp-tryon-guide {
+      max-width: 880px;
+      margin: 0 auto 28px;
+      background: linear-gradient(135deg, #fdfaf6 0%, #f6ece0 100%);
+      border: 1.5px solid #ebd9cc;
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(84,30,41,0.04);
+    }
+    .kpp-tryon-guide-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--wine);
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+    }
+
+    /* Balanced Two-Column Experience Grid */
+    .kpp-tryon-container {
+      max-width: 1140px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.05fr 1.15fr;
-      gap: 36px;
-      align-items: start;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      align-items: stretch;
     }
-    .ar-stage-col {
-      background: #fffdfa;
-      border: 1px solid #e7d8c6;
-      border-radius: 8px;
-      padding: 18px;
-      box-shadow: 0 12px 35px rgba(45,27,17,.08);
+    .kpp-tryon-card {
+      background: #ffffff;
+      border: 1.5px solid #ebd9cc;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(45, 27, 17, 0.05);
+      display: flex;
+      flex-direction: column;
     }
-    .ar-stage-wrapper {
+    .kpp-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f2e9df;
+    }
+    .kpp-card-step-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-dark);
+    }
+    .kpp-privacy-pill {
+      font-size: 11px;
+      color: #2e7d32;
+      font-weight: 600;
+      background: #eaf5eb;
+      padding: 3px 10px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Photo Upload Dropzone */
+    .kpp-ai-drop-zone {
+      border: 2px dashed #decbbe;
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+      background: #fdfbf9;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      min-height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
+    }
+    .kpp-ai-drop-zone:hover, .kpp-ai-drop-zone.is-dragover {
+      border-color: var(--wine);
+      background: #fbf5f0;
+    }
+    .kpp-source-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpp-source-preview-wrap {
       width: 100%;
-      aspect-ratio: 4/5;
-      background: #251614;
-      border-radius: 6px;
+      position: relative;
       overflow: hidden;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .ar-stage-wrapper video {
+    .kpp-source-preview-wrap.has-photo {
+      min-height: 360px;
+      background: #faf5ef;
+    }
+    .kpp-source-preview-wrap img {
+      width: 100%;
+      max-height: 430px;
+      object-fit: contain;
+      border-radius: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      display: block;
+      margin: 0 auto;
+    }
+    .kpp-source-img {
+      position: relative;
+      z-index: 1;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.85s ease;
+    }
+    .kpp-result-overlay-img {
       position: absolute;
       inset: 0;
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: 100% !important;
+      max-height: 430px !important;
+      object-fit: contain;
+      z-index: 3;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+      filter: blur(8px);
+      clip-path: inset(100% 0 0 0);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.85s ease, clip-path 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .kpp-source-preview-wrap.has-result:not(.showing-original) .kpp-source-img {
+      opacity: 0;
+      transform: scale(0.93);
+      filter: blur(10px);
+    }
+    .kpp-source-preview-wrap.has-result:not(.showing-original) .kpp-result-overlay-img {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+      filter: blur(0);
+      clip-path: inset(0 0 0 0);
+    }
+    .kpp-source-preview-wrap.showing-original .kpp-source-img {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+    }
+    .kpp-source-preview-wrap.showing-original .kpp-result-overlay-img {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .kpp-drape-shimmer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(223, 184, 124, 0.35) 45%, rgba(255, 245, 220, 0.72) 50%, rgba(223, 184, 124, 0.35) 55%, transparent 80%);
+      transform: translateX(-120%);
+    }
+    .kpp-source-preview-wrap.is-synthesizing .kpp-source-img {
+      filter: brightness(0.92) saturate(0.95);
+    }
+    .kpp-source-preview-wrap.is-synthesizing .kpp-drape-shimmer {
+      opacity: 1;
+      animation: kppGoldBeamSweep 1.6s ease-in-out infinite;
+    }
+    .kpp-source-preview-wrap.is-revealing .kpp-drape-shimmer {
+      opacity: 1;
+      animation: kppGoldBeamSweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes kppGoldBeamSweep {
+      0% { transform: translateX(-120%); opacity: 0.9; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+    .kpp-result-badge-float {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 5;
+      background: rgba(36, 15, 19, 0.85);
+      color: #f4d69a;
+      border: 1px solid rgba(223, 184, 124, 0.55);
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(4px);
       display: none;
     }
-    .ar-stage-wrapper video.live { display: block; }
-    .ar-stage-wrapper canvas {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      position: relative;
-      z-index: 2;
-    }
-    .ar-watermark {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      z-index: 5;
-      background: rgba(24,15,12,.7);
-      color: #f1dfc5;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: .15em;
-      padding: 5px 10px;
-      border-radius: 20px;
-      border: 1px solid rgba(224,188,138,.4);
-    }
-    .ar-camera-overlay-controls {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-    }
-    .ar-capture-btn {
-      background: #b78a4d;
-      color: #fff;
-      border: 2px solid #fff;
-      border-radius: 30px;
-      padding: 11px 24px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      cursor: pointer;
+    .kpp-source-preview-wrap.has-result .kpp-result-badge-float {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: 0 6px 20px rgba(0,0,0,.4);
+      gap: 4px;
     }
-    .ar-capture-btn:hover { background: #966e38; }
-    .ar-mode-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .kpp-inline-result-bar {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #f0e4d7;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .kpp-inline-result-bar.is-visible {
+      display: flex;
+    }
+    .kpp-photo-btn-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .kpp-photo-actions {
+      display: none;
       gap: 10px;
       margin-top: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
-    .ar-mode-btn {
-      padding: 10px 8px;
-      background: #faf4ed;
-      border: 1px solid #decbbe;
-      border-radius: 4px;
-      color: #4a1720;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: .04em;
+    .kpp-photo-reqs {
+      font-size: 11.5px;
+      color: #7a6e65;
+      line-height: 1.45;
+      margin-top: 12px;
+      padding: 8px 12px;
+      background: #faf6f2;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    /* Saree Selection Shelf */
+    .kpp-saree-shelf-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .kpp-wish-card {
+      border: 1.5px solid #ebd9cc;
+      border-radius: 8px;
+      padding: 8px;
       cursor: pointer;
+      background: #ffffff;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .kpp-wish-card:hover {
+      border-color: var(--gold) !important;
+      transform: translateY(-2px);
+    }
+    .kpp-wish-card.is-selected {
+      border: 2px solid var(--gold) !important;
+      background: #fffdfa !important;
+      box-shadow: 0 4px 14px rgba(183, 138, 77, 0.22);
+    }
+    .kpp-selected-pill {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: #fdfaf6;
+      border: 1.5px solid var(--gold);
+      border-radius: 8px;
+      margin-top: 14px;
+    }
+
+    /* Primary Action: "Create my drape preview" */
+    .kpp-action-group {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px solid #f2e9df;
+    }
+    .kpp-btn-see-beauty {
+      width: 100%;
+      background: linear-gradient(135deg, var(--wine) 0%, #3a131b 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 16px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(84, 30, 41, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: all .2s ease;
-      white-space: nowrap;
+      gap: 8px;
+      transition: all 0.25s ease;
+      min-height: 52px;
     }
-    .ar-mode-btn.is-active, .ar-mode-btn:hover {
-      background: #4a1720;
-      color: #fff;
-      border-color: #4a1720;
+    .kpp-btn-see-beauty:hover:not(:disabled) {
+      background: linear-gradient(135deg, #6c2734 0%, #4a1720 100%) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(84, 30, 41, 0.32) !important;
     }
-    .ar-stage-status {
-      font-size: 11px;
-      color: #817265;
+    .kpp-btn-see-beauty:disabled {
+      background: #c8b9b4 !important;
+      cursor: not-allowed !important;
+      opacity: 0.7;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    .kpp-requirements-hint {
+      font-size: 11.5px;
+      color: #8c6328;
+      margin-top: 8px;
       text-align: center;
-      margin-top: 10px;
       min-height: 16px;
     }
-    .ar-controls-col {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .ar-active-card {
-      background: #fffdfa;
-      border: 1px solid #ebd9c8;
-      border-radius: 8px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(45,27,17,.06);
-    }
-    .ar-active-badge {
-      display: inline-block;
-      padding: 4px 10px;
-      background: #f4e8dc;
-      color: var(--wine);
-      border-radius: 20px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-    .ar-active-title {
-      font: 500 22px/1.2 var(--serif);
-      color: var(--wine);
-      margin: 0 0 6px;
-    }
-    .ar-active-price {
-      font: 600 18px var(--sans);
-      color: var(--wine);
-      margin-bottom: 10px;
-    }
-    .ar-active-desc {
-      font-size: 13px;
-      color: #665548;
-      line-height: 1.6;
-      margin: 0 0 18px;
-    }
-    .ar-card-actions {
-      display: flex;
-      gap: 10px;
-    }
-    .ar-buy-now-btn {
-      flex: 1;
-      padding: 13px 18px;
-      background: var(--wine);
-      color: #fff;
-      border: 0;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background .2s;
-    }
-    .ar-buy-now-btn:hover {
-      background: var(--wine-dark);
-    }
-    .ar-save-look-btn {
-      padding: 13px 16px;
-      background: #fffdfa;
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background .2s;
-    }
-    .ar-save-look-btn:hover {
-      background: #f5ebe0;
-    }
-    .ar-shelf-section h4 {
-      font-size: 12px;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      color: #7a6657;
-      margin: 0 0 12px;
-    }
-    .ar-shelf-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      max-height: 280px;
-      overflow-y: auto;
-      padding: 2px;
-    }
-    .ar-shelf-item {
-      background: #fffdfa;
-      border: 1px solid #ebd9c8;
-      border-radius: 4px;
-      padding: 8px;
+
+    /* Result Preview Card */
+    .kpp-result-card {
+      display: none;
+      max-width: 860px;
+      margin: 36px auto 0;
+      background: #ffffff;
+      border: 1.5px solid #dfb87c;
+      border-radius: 12px;
+      padding: 26px;
+      box-shadow: 0 14px 40px rgba(45, 27, 17, 0.08);
       text-align: center;
-      cursor: pointer;
-      transition: border-color .2s, box-shadow .2s;
     }
-    .ar-shelf-item:hover {
-      border-color: var(--gold);
-    }
-    .ar-shelf-item.is-selected {
-      border: 2px solid var(--wine);
-      box-shadow: 0 4px 14px rgba(84,30,41,0.18);
-    }
-    .ar-shelf-thumb {
-      width: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
-      border-radius: 2px;
-      margin-bottom: 6px;
-      display: block;
-    }
-    .ar-shelf-name {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--ink);
-      white-space: nowrap;
+    .kpp-result-img-frame {
+      background: #1f1311;
+      border-radius: 8px;
       overflow: hidden;
-      text-overflow: ellipsis;
-      line-height: 1.2;
+      margin-bottom: 18px;
+      max-height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .ar-shelf-price {
-      font-size: 10px;
-      color: var(--wine);
-      font-weight: 600;
-      margin-top: 2px;
+    .kpp-result-img-frame img {
+      max-width: 100%;
+      max-height: 540px;
+      object-fit: contain;
+    }
+    .kpp-result-btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
+    /* Responsive adjustments */
     @media (max-width: 860px) {
-      .ar-tryon-container {
-        grid-template-columns: 1fr;
-        gap: 24px;
+      .tryon {
+        padding: 40px 14px 110px;
       }
-      .ar-shelf-grid {
-        grid-template-columns: repeat(3, 1fr);
-        max-height: 220px;
+      .kpp-tryon-container {
+        grid-template-columns: 1fr !important;
+        gap: 22px !important;
       }
-      .ar-mode-row {
-        gap: 6px;
-      }
-      .ar-mode-btn {
-        font-size: 10px;
-        padding: 8px 4px;
-      }
-    }
-    @media (max-width: 500px) {
-      .ar-card-actions {
+      .kpp-drape-stepper {
         flex-direction: column;
+        align-items: flex-start;
+        border-radius: 14px;
+        gap: 8px;
+        padding: 14px 18px;
       }
-      .ar-shelf-grid {
-        grid-template-columns: repeat(2, 1fr);
+      .kpp-step-connector {
+        display: none;
+      }
+      .kpp-btn-see-beauty {
+        font-size: 14px;
+        padding: 15px 16px;
       }
     }
 
@@ -1306,7 +1980,7 @@
       .craft-inner { grid-template-columns: 1fr; }
       .craft-content { padding: 44px 24px; }
       .craft-video-wrap { min-height: 320px; border-left: 0; border-top: 1px solid rgba(224, 188, 138, 0.3); }
-      .journal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .silk-reels-stage { --reel-w: 230px; --arc-step-1: 205px; --arc-step-2: 365px; height: 440px; }
       .newsletter {
         flex-direction: column;
         align-items: flex-start;
@@ -1380,13 +2054,18 @@
       .craft-content { padding: 36px 16px; }
       .craft-video-wrap { min-height: 240px; }
       .craft:before { font-size: 140px; top: -30px; }
-      .journal { grid-template-columns: 1fr; gap: 18px; }
-      .journal-image { height: 210px; }
+      .silk-motion-section { padding: 48px 14px 56px; }
+      .silk-motion-controls { width: 100%; justify-content: flex-end; }
+      .silk-ctrl-btn { height: 38px; padding: 0 12px; font-size: 11px; }
+      .silk-reels-stage { --reel-w: 205px; --arc-step-1: 148px; --arc-step-2: 240px; height: 390px; }
+      .silk-reel-title { font-size: 15.5px; }
+      .silk-fs-stage { height: min(90vh, 720px); width: 94vw; }
       .newsletter { padding: 36px 14px; }
       .newsletter h2 { font-size: 26px; }
       footer { padding: 42px 14px 22px; }
       .footer-grid { grid-template-columns: 1fr 1fr; gap: 22px; }
       .footer-grid > div:first-child { grid-column: 1 / -1; }
+      .footer-badges-strip { grid-template-columns: 1fr; }
       .copyright { flex-direction: column; gap: 10px; text-align: center; }
       .whatsapp-float { width: 48px; height: 48px; right: 14px; bottom: 16px; }
       .whatsapp-float svg { width: 24px; height: 24px; }
@@ -1432,7 +2111,7 @@
       </nav>
 
       <div class="head-actions">
-        <a class="customer-signin" data-account-link href="javascript:void(0)" aria-label="My account">
+        <a class="customer-signin" data-account-link href="account.html" aria-label="My account">
           <svg class="account-nav-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/>
             <path d="M4.8 20c.5-3.6 3.3-5.7 7.2-5.7s6.7 2.1 7.2 5.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -1471,7 +2150,7 @@
     <a href="#tryon" onclick="toggleMenu(false)">Virtual fitting</a>
     <a href="stories.html" onclick="toggleMenu(false)">Stories</a>
     <div class="mobile-menu-divider"></div>
-    <a class="mobile-sub-link" href="javascript:void(0)" data-account-link onclick="toggleMenu(false)">&#128100; My Account &amp; Orders</a>
+    <a class="mobile-sub-link" href="account.html" data-account-link onclick="toggleMenu(false)">&#128100; My Account &amp; Orders</a>
     <a class="mobile-sub-link" href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" target="_blank" rel="noopener">&#128172; WhatsApp Help</a>
   </nav>
 
@@ -1606,75 +2285,164 @@
       </p>
     </section>
 
-    <!-- Pure AR Virtual Fitting Room (Requirement 3: Authentic Saree Drape Engine) -->
+    <!-- Wishlist-Based AI Saree Try-On Section -->
     <section class="section tryon" id="tryon">
-      <div class="section-head" style="margin-bottom:32px">
-        <div class="kicker">Virtual AR Fitting Room</div>
-        <h2>See the drape. Keep it you.</h2>
-        <p>Capture your live photo or upload a picture, select any pure silk saree from our master collections, and see yourself draped in authentic handloom silk before you choose.</p>
+      <div class="tryon-heading-box">
+        <div class="kicker">Virtual Fitting &middot; AI Saree Drape</div>
+        <h2>Upload &amp; Edit Your Saree Drape with AI</h2>
       </div>
 
-      <div class="ar-tryon-container">
-        <!-- Left: AR Viewport / Stage -->
-        <div class="ar-stage-col">
-          <div class="ar-stage-wrapper" id="arStageWrapper">
-            <video id="cameraFeed" autoplay playsinline muted></video>
-            <canvas id="tryonCanvas" width="600" height="750"></canvas>
-            <div class="ar-watermark">KPP SILKS &middot; AR DRAPE</div>
+      <!-- 3-Step Guided Progress Stepper -->
+      <div class="kpp-drape-stepper" id="kppDrapeStepper">
+        <div class="kpp-step-pill is-active" id="kppStepPill1">
+          <span class="kpp-step-num" id="kppStepNum1">1</span>
+          <span>Upload Photo</span>
+        </div>
+        <div class="kpp-step-connector"></div>
+        <div class="kpp-step-pill" id="kppStepPill2">
+          <span class="kpp-step-num" id="kppStepNum2">2</span>
+          <span>Choose Saree</span>
+        </div>
+        <div class="kpp-step-connector"></div>
+        <div class="kpp-step-pill" id="kppStepPill3">
+          <span class="kpp-step-num" id="kppStepNum3">3</span>
+          <span>Create Preview</span>
+        </div>
+      </div>
+
+      <div class="kpp-tryon-container">
+        
+        <!-- Left: Upload Photo & In-Place Animated AI Drape Stage (Step 1) -->
+        <div class="kpp-tryon-card">
+          <div class="kpp-card-head">
+            <span class="kpp-card-step-title" id="kppLeftCardTitle">1. Your Portrait Photo</span>
+            <span class="kpp-privacy-pill">&#128274; 100% Local Compression</span>
+          </div>
+
+          <div class="kpp-ai-drop-zone" id="kppAiDropZone" title="Click or Drag &amp; Drop portrait photo here">
+            <!-- Hidden file & mobile camera inputs -->
+            <input type="file" id="kppAiFileInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+            <input type="file" id="kppAiCameraInput" accept="image/*" capture="user" style="display:none">
             
-            <div class="ar-camera-overlay-controls" id="cameraCaptureControls" style="display:none">
-              <button type="button" class="ar-capture-btn" id="btnSnapPhoto">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
-                Capture My Photo
-              </button>
+            <div class="kpp-source-preview-wrap" id="kppSourcePreviewWrap">
+              <span class="kpp-result-badge-float" id="kppResultBadgeFloat">&#10024; Silk Mark Authentic AI Drape</span>
+              <img id="kppSourcePreviewImg" class="kpp-source-img" src="" alt="Source Photo Preview" style="display:none">
+              <img id="kppTryonResultImg" class="kpp-result-overlay-img" src="" alt="AI Saree Drape Result" style="display:none">
+              <div class="kpp-drape-shimmer" id="kppDrapeRevealShimmer"></div>
+              
+              <div class="kpp-source-placeholder" id="kppSourcePlaceholder">
+                <div style="font-size:42px;margin-bottom:4px">&#128247;</div>
+                <strong style="font-size:15px;color:var(--wine);font-family:'Playfair Display',serif">Select or Capture Your Photo</strong>
+                <span style="font-size:12px;color:var(--muted)">Drag &amp; drop here, browse files, or snap a selfie on mobile</span>
+                
+                <div class="kpp-photo-btn-group">
+                  <button type="button" class="btn btn-secondary" id="kppBtnBrowsePhoto" style="font-size:12.5px;padding:8px 18px;cursor:pointer">Browse Photo</button>
+                  <button type="button" class="btn btn-outline" id="kppBtnCameraPhoto" style="font-size:12.5px;padding:8px 16px;cursor:pointer">&#128248; Use Camera</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="ar-mode-row">
-            <button type="button" class="ar-mode-btn is-active" id="btnStudioMode">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
-              Graceful Model
+          <!-- In-Place Result Actions (Shown directly inside Card 1 after drape generation) -->
+          <div class="kpp-inline-result-bar" id="kppInlineResultBar">
+            <a id="kppBtnDownloadResult" class="btn btn-primary" download="KPP-Silks-AI-Drape-Look.png" href="#" style="font-size:12.5px;padding:9px 16px;display:inline-flex;align-items:center;gap:6px">
+              &#128229; Download Photo
+            </a>
+            <button type="button" id="kppBtnBuyDrapedSaree" class="btn btn-secondary" style="font-size:12.5px;padding:9px 16px;cursor:pointer">
+              Buy This Saree &rarr;
             </button>
-            <button type="button" class="ar-mode-btn" id="btnCameraMode">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span id="cameraBtnLabel">Turn on Camera</span>
+            <button type="button" id="kppBtnToggleCompare" class="btn btn-outline" style="font-size:12px;padding:9px 14px;cursor:pointer">
+              &#128065; View Original
             </button>
-            <label class="ar-mode-btn">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Upload Photo
-              <input type="file" id="tryonPhotoUpload" accept="image/*" style="display:none">
-            </label>
+            <button type="button" id="kppBtnTryAnotherSaree" class="btn btn-outline" style="font-size:12px;padding:9px 14px;cursor:pointer">
+              &#128087; Try Another Saree
+            </button>
           </div>
 
-          <div class="ar-stage-status" id="tryonStatus">Tap any saree below to drape it onto your photo.</div>
+          <!-- Photo Action Controls (Replace / Camera / Remove) -->
+          <div class="kpp-photo-actions" id="kppPhotoActionsBar">
+            <button type="button" class="btn btn-secondary" id="kppBtnReplacePhoto" style="font-size:12px;padding:7px 14px;cursor:pointer">&#128247; Replace</button>
+            <button type="button" class="btn btn-outline" id="kppBtnCameraPhotoAlt" style="font-size:12px;padding:7px 14px;cursor:pointer">&#128248; Retake Selfie</button>
+            <button type="button" class="btn btn-secondary" id="kppBtnRemovePhoto" style="font-size:12px;padding:7px 14px;color:#c0392b;border-color:#f5c6cb;cursor:pointer">&#10005; Remove</button>
+          </div>
+
+          <!-- Specific Photo Guidance -->
+          <div class="kpp-photo-reqs">
+            <strong>Photo tips for best drape:</strong> Clear front-facing portrait with even natural lighting. JPEG, PNG, or WebP up to 4MB. Resized locally in your browser.
+          </div>
+
+          <!-- Live Local Compression Metrics Badge -->
+          <div class="kpp-compression-metrics" id="kppCompressionMetricsBadge" style="display:none;font-size:11.5px;color:#555;background:#f8f4ee;padding:6px 12px;border-radius:4px;margin-top:12px;text-align:center"></div>
         </div>
 
-        <!-- Right: Active Saree Details & Collection Shelf -->
-        <div class="ar-controls-col">
-          <div class="ar-active-card">
-            <span class="ar-active-badge" id="arActiveCategory">KPP Silks &middot; Handloom</span>
-            <h3 class="ar-active-title" id="arActiveTitle">Select a Saree</h3>
-            <div class="ar-active-price" id="arActivePrice">&mdash;</div>
-            <p class="ar-active-desc" id="arActiveDesc">Select any saree from the collection below to preview it in the virtual drape fitting room.</p>
-            
-            <div class="ar-card-actions">
-              <button type="button" class="ar-buy-now-btn" id="arBuyNowBtn">
-                Buy This Saree Now &rarr;
-              </button>
-              <button type="button" class="ar-save-look-btn" id="btnSaveLook">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Save My Look
-              </button>
+        <!-- Right: Saree Selection & Primary Action (Step 2 & 3) -->
+        <div class="kpp-tryon-card">
+          <div class="kpp-card-head">
+            <span class="kpp-card-step-title">2. Choose Saree</span>
+            <span id="kppWishlistCountTag" style="font-size:11.5px;font-weight:700;color:var(--wine)">0 saved</span>
+          </div>
+
+          <!-- Quota Banner -->
+          <div id="kppQuotaBadgeBox" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:8px 12px;background:#fdf9f4;border:1px solid #ebd9cc;border-radius:6px;font-size:12px">
+            <span style="color:var(--muted)">Preview Allowance:</span>
+            <strong id="kppQuotaBadgeText" style="color:var(--wine)">✨ 2 complimentary drape previews available</strong>
+          </div>
+
+          <!-- Populated Wishlist Saree Shelf (Requirement 2) -->
+          <div id="kppTryonWishlistShelf" style="display:none" class="kpp-saree-shelf-box">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Tap to select a saree to drape:</div>
+            <div id="kppWishlistSareeGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:12px;max-height:280px;overflow-y:auto;padding:2px">
+              <!-- Dynamically rendered -->
             </div>
           </div>
 
-          <div class="ar-shelf-section">
-            <h4>Select a Saree from Collection to Try On:</h4>
-            <div class="ar-shelf-grid" id="arSareeShelf">
-              <!-- Dynamically populated from window.KPP_GET_PRODUCTS -->
+          <!-- Empty Wishlist State (Requirement 2) -->
+          <div id="kppTryonEmptyWishlist" style="display:none;padding:24px 16px;text-align:center;background:#faf6f2;border:1px dashed #e3d2c2;border-radius:8px">
+            <div style="font-size:28px;color:var(--gold);margin-bottom:6px">&#9825;</div>
+            <strong style="display:block;font-size:14.5px;color:var(--wine);margin-bottom:4px">Heart a saree you love to try it on</strong>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Browse our master weaver boutique or tap any saree from our featured collection below to try it on immediately.</p>
+            <a href="#collections" class="btn btn-secondary" style="font-size:12px;padding:6px 16px;display:inline-block">Browse sarees &rarr;</a>
+            
+            <!-- Quick-Pick Fallback Shelf for first-time visitors -->
+            <div id="kppQuickPickBoutiqueShelf" style="margin-top:16px;text-align:left">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold-dark);margin-bottom:8px">Or try a popular weave now:</div>
+              <div id="kppBoutiqueFallbackGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(115px, 1fr));gap:10px;max-height:200px;overflow-y:auto;padding:2px">
+                <!-- Dynamically populated from catalog -->
+              </div>
             </div>
           </div>
+
+          <!-- Selected Saree Pill -->
+          <div id="kppSelectedSareePill" class="kpp-selected-pill">
+            <img id="kppSelectedSareeThumb" src="" alt="Selected Saree" style="width:42px;height:52px;object-fit:cover;border-radius:4px;border:1px solid #ebd9cc">
+            <div style="flex:1;min-width:0">
+              <div style="font-size:10px;text-transform:uppercase;color:var(--gold-dark);font-weight:700">Selected for Drape</div>
+              <div id="kppSelectedSareeName" style="font-family:'Playfair Display',serif;font-size:13.5px;color:var(--wine);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+            </div>
+            <div id="kppSelectedSareePrice" style="font-size:13px;font-weight:700;color:#111"></div>
+          </div>
+
+          <!-- Primary Action Area (Step 3) -->
+          <div class="kpp-action-group">
+            <!-- Primary Action Button: Labeled "Create my drape preview" & containing "see your beauty" -->
+            <button type="button" class="kpp-btn-see-beauty" id="kppBtnSeeBeauty" disabled>
+              <span>Create my drape preview</span>
+              <span style="font-size:13px;opacity:0.9;font-weight:500">(<span>see your beauty</span> &rarr;)</span>
+            </button>
+            
+            <div id="kppTryonRequirementsHint" class="kpp-requirements-hint">
+              Upload your photo and select a saree to continue
+            </div>
+
+            <!-- Calm Progress Status Box & Silk Spinner -->
+            <div class="kpp-ai-status-box" id="kppAiStatusBox" style="display:none;margin-top:12px;padding:12px;border-radius:6px;background:#fbf5f0;border:1px solid #ebd9cc;text-align:center;font-size:12.5px">
+              <span class="kpp-spinner" id="kppAiSpinner" style="display:inline-block;width:14px;height:14px;border:2px solid #ebd9cc;border-top-color:var(--wine);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:8px"></span>
+              <span id="kppAiStatusText" style="color:var(--wine);font-weight:600">Preparing your drape preview...</span>
+            </div>
+          </div>
+
         </div>
+
       </div>
     </section>
 
@@ -1697,48 +2465,48 @@
       </div>
     </section>
 
-    <!-- Stories Worth Passing On -->
-    <section class="section" id="journal">
-      <div class="section-head">
-        <div class="kicker">Notes on the weave</div>
-        <h2>Stories worth passing on</h2>
-        <p>Click any story below to explore the craftsmanship, our zero-defect quality verification, and the emotional bridal bond that endures across generations.</p>
+    <!-- Silk, in motion. (3D Curved Arc Saree Reels) -->
+    <section class="section silk-motion-section" id="journal" aria-label="Silk, in motion saree reels">
+      <div class="silk-motion-head">
+        <div class="silk-motion-title-wrap">
+          <div class="kicker">Notes on the weave &middot; Real Places</div>
+          <h2>Silk, in motion.</h2>
+          <p>Five vertical saree reels filmed across our Kilpattu pit looms, Arani zari guilds, natural dye houses, and heritage temple courtyards.</p>
+        </div>
+
+        <!-- Top-Right Controls: Previous, Pause, Next -->
+        <div class="silk-motion-controls" aria-label="Reel carousel controls">
+          <button type="button" class="silk-ctrl-btn" id="kppReelPrevBtn" aria-label="Previous reel" title="Previous reel">
+            <span aria-hidden="true">&lsaquo;</span>
+            <span>Prev</span>
+          </button>
+          <button type="button" class="silk-ctrl-btn" id="kppReelPauseBtn" aria-label="Pause centre reel" title="Pause or play centre reel">
+            <span data-pause-icon aria-hidden="true">&#10074;&#10074;</span>
+            <span data-pause-label>Pause</span>
+          </button>
+          <button type="button" class="silk-ctrl-btn" id="kppReelNextBtn" aria-label="Next reel" title="Next reel">
+            <span>Next</span>
+            <span aria-hidden="true">&rsaquo;</span>
+          </button>
+        </div>
       </div>
 
-      <div class="journal">
-        <!-- Story 1 -->
-        <a class="journal-card" href="stories.html#story1">
-          <div class="journal-image" style="background-image:url('assets/kpp-intro-editorial.png')"></div>
-          <div>
-            <small>CRAFT JOURNEY &middot; 6-STEP PROCESS</small>
-            <h3>How a KPP Saree is Made: From Cocoon to Loom</h3>
-            <p>From pure mulberry silk reeling to the ancient 3-shuttle Korvai pit loom. Explore the complete step-by-step master weaving process.</p>
-          </div>
-        </a>
-
-        <!-- Story 2 -->
-        <a class="journal-card" href="stories.html#story2">
-          <div class="journal-image" style="background-image:url('assets/story-silk-gathering.png')"></div>
-          <div>
-            <small>QUALITY ASSURANCE &middot; ZERO DEFECTS</small>
-            <h3>The KPP Quality Promise: Verifying Pure Silk &amp; Zari</h3>
-            <p>How we test silk purity, Silk Mark certification, silver zari authenticity, and our rigorous 5-point zero-defect inspection before delivery.</p>
-          </div>
-        </a>
-
-        <!-- Story 3 -->
-        <a class="journal-card" href="stories.html#story3">
-          <div class="journal-image" style="background-image:url('assets/story-kanchipuram.png')"></div>
-          <div>
-            <small>HERITAGE &middot; LIFELONG EMOTIONAL BONDS</small>
-            <h3>Woven with Blessings: The Bridal Bond of KPP Silks</h3>
-            <p>Why couples who wore KPP bridal silks remain happily together across decades, and why regular families return generation after generation.</p>
-          </div>
-        </a>
+      <!-- Story Sub-Topics / Quick Reel Jump Strip -->
+      <div class="silk-topics-nav" id="kppReelsTopics" role="tablist" aria-label="Saree story sub-topics">
+        <!-- Populated dynamically by silk-reels.js -->
       </div>
-      
-      <p style="text-align:center;margin-top:36px">
-        <a class="btn btn-outline" href="stories.html">Explore all stories &amp; weaver heritage &rarr;</a>
+
+      <!-- 3D Curved Arc Reel Stage -->
+      <div class="silk-reels-stage">
+        <div class="silk-reels-arc" id="kppReelsArc">
+          <!-- 5 vertical reel cards rendered dynamically by silk-reels.js -->
+        </div>
+      </div>
+
+      <p class="silk-reel-hint">Tap the centre reel to open full screen with sound &middot; Tap any side card or sub-topic to bring it forward</p>
+
+      <p style="text-align:center;margin-top:26px">
+        <a class="btn btn-outline" href="stories.html">Explore all written stories &amp; weaver heritage &rarr;</a>
       </p>
     </section>
 
@@ -1759,17 +2527,30 @@
   <footer>
     <div class="footer-grid">
       <div>
-        <span class="footer-brand">KPP SILKS</span>
-        <p style="margin-top:12px">Direct master weavers of pure Kanchipuram, Banarasi, Soft silks, Paithani, Bridal silks, and Linen sarees. Century-old handloom heritage with authentic Silk Mark certification.</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+          <img src="assets/kpp-logo-transparent.png" alt="KPP Silks Logo" style="height:44px;width:auto;object-fit:contain;filter:brightness(0) invert(1);opacity:0.92">
+          <span class="footer-brand" style="margin:0">KPP SILKS</span>
+        </div>
+        <p style="margin-top:8px">Direct master weavers of pure Kanchipuram, Bridal silks, Cotton silks, and Soft silks. Century-old handloom heritage with authentic Silk Mark certification.</p>
+        <div class="footer-trust-marks" style="display:flex;gap:10px;margin-top:14px;align-items:center">
+          <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(224,188,138,0.3);padding:4px 8px;border-radius:4px;font-size:10.5px;color:#decbbe;font-weight:600">
+            &#9670; Silk Mark
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(224,188,138,0.3);padding:4px 8px;border-radius:4px;font-size:10.5px;color:#decbbe;font-weight:600">
+            &#10022; Handloom Mark
+          </span>
+          <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(224,188,138,0.3);padding:4px 8px;border-radius:4px;font-size:10.5px;color:#decbbe;font-weight:600">
+            &#10004; 100% Pure Mulberry
+          </span>
+        </div>
       </div>
       <div>
         <h4>Collections</h4>
         <div class="footer-links">
-          <a href="collection.html?type=Silk+Saree">Silk Sarees</a>
-          <a href="collection.html?type=Linen+%26+Soft+Silk+Saree">Linen &amp; Soft Silk Sarees</a>
+          <a href="collection.html?category=Kanchipuram+silk+saree">Kanchipuram Silk Sarees</a>
           <a href="collection.html?category=Bridal+silks">Bridal Silks</a>
-          <a href="collection.html?category=Kanchipuram+silk+saree">Kanchipuram</a>
-          <a href="collection.html?category=Banarasi">Banarasi</a>
+          <a href="collection.html?category=Cotton+sarees">Cotton Silks</a>
+          <a href="collection.html?category=Soft+silks">Soft Silks</a>
         </div>
       </div>
       <div>
@@ -1786,7 +2567,42 @@
           <a href="orders.html">Track Order</a>
           <a href="checkout.html">Checkout</a>
           <a href="https://wa.me/918778725741?text=Hello%20KPP%20Silks" target="_blank" rel="noopener">WhatsApp Support</a>
-          <a href="https://maps.app.goo.gl/VmR8LzZPF4qMEDxAA?g_st=ac" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;color:var(--wine);font-weight:600;text-decoration:underline" title="Open Google Maps location">📍 Location: Kilpattu, Polur / Arani, Tamil Nadu, India</a>
+          <a href="https://maps.app.goo.gl/VmR8LzZPF4qMEDxAA?g_st=ac" target="_blank" rel="noopener" class="btn-location" title="View KPP Silks Weaving Location on Google Maps">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
+            Location
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust & Certification Badges Strip -->
+    <div class="footer-badges-strip">
+      <div class="badge-item">
+        <div class="badge-icon">&#9670;</div>
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:12px">Silk Mark Certified</div>
+          <small style="color:#cfb9a5;font-size:10.5px">100% Pure Natural Mulberry Silk Guarantee</small>
+        </div>
+      </div>
+      <div class="badge-item">
+        <div class="badge-icon">&#10022;</div>
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:12px">India Handloom Brand</div>
+          <small style="color:#cfb9a5;font-size:10.5px">Direct Master Handloom Weavers</small>
+        </div>
+      </div>
+      <div class="badge-item">
+        <div class="badge-icon">&#10004;</div>
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:12px">Zero-Defect Inspected</div>
+          <small style="color:#cfb9a5;font-size:10.5px">Laboratory Tested Zari &amp; Tensile Tension</small>
+        </div>
+      </div>
+      <div class="badge-item">
+        <div class="badge-icon">&#9878;</div>
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:12px">Direct Manufacturer Fair Price</div>
+          <small style="color:#cfb9a5;font-size:10.5px">Direct from Loom to Customer</small>
         </div>
       </div>
     </div>
@@ -1830,16 +2646,56 @@
     </aside>
   </div>
 
+  <!-- Full-Screen Reel Modal (Opens With Sound) -->
+  <div class="silk-fs-modal" id="kppReelFullscreenModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Full screen saree reel viewer">
+    <div class="silk-fs-backdrop"></div>
+    <div class="silk-fs-stage">
+      <video class="silk-fs-video" id="kppFsReelVideo" playsinline></video>
+
+      <div class="silk-fs-top-bar">
+        <span class="silk-fs-badge" id="kppFsReelNumber">REEL 01 / 05</span>
+        <div class="silk-fs-top-actions">
+          <button type="button" class="silk-fs-pill-btn" id="kppFsMuteBtn">&#128266; Sound On</button>
+          <button type="button" class="silk-fs-close-btn" id="kppFsCloseBtn" aria-label="Close full screen reel">&times;</button>
+        </div>
+      </div>
+
+      <div class="silk-fs-bottom-bar">
+        <div class="silk-fs-fabric" id="kppFsReelFabric">Pure Mulberry Kanchipuram Silk</div>
+        <h3 class="silk-fs-title" id="kppFsReelTitle">From Cocoon to Pit Loom</h3>
+        <div class="silk-fs-loc">&#128205; <span id="kppFsReelLocation">Kilpattu Weaving Cluster, TN</span></div>
+
+        <div class="silk-fs-progress-track" id="kppFsProgressTrack" title="Seek video">
+          <div class="silk-fs-progress-fill" id="kppFsProgressFill"></div>
+        </div>
+
+        <div class="silk-fs-footer-row">
+          <div class="silk-fs-nav-group">
+            <button type="button" class="silk-fs-pill-btn" id="kppFsPrevBtn">&lsaquo; Prev</button>
+            <button type="button" class="silk-fs-pill-btn" id="kppFsPlayPauseBtn">&#10074;&#10074; Pause</button>
+            <button type="button" class="silk-fs-pill-btn" id="kppFsNextBtn">Next &rsaquo;</button>
+            <span style="font-size:11px;color:#dfd2c6;margin-left:4px" id="kppFsReelDuration">0:00</span>
+          </div>
+          <a href="stories.html#story1" class="silk-fs-story-link" id="kppFsStoryLink">Read Story &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Live Sync, Buy Now Modal & Account Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/dist/umd/supabase.js"></script>
-  <script src="supabase-config.js"></script>
+  <script src="kpp-config.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="kpp-auth.js"></script>
+  <script src="msg91-config.js"></script>
   <script src="catalog.js"></script>
   <script src="storefront.js"></script>
   <script src="customer-account.js"></script>
   <script src="buy-now-modal.js"></script>
+  <script src="image-compressor.js"></script>
+  <script src="ai-photo-editor.js"></script>
+  <script src="silk-reels.js"></script>
 
   <script>
     const escapeHtml = str => String(str ?? '').replace(/[&<>"']/g, s => ({
@@ -1893,7 +2749,7 @@
     playIntro();
 
     // -------------------------------------------------------------
-    // Master Site Console Synchronization (Supabase + Storage + Cache)
+    // Master Site Console Synchronization (Neon + Storage + Cache)
     // -------------------------------------------------------------
     const DEFAULT_SITE_CONFIG = {
       hero: {
@@ -2128,7 +2984,7 @@
       if (!top8.length) {
         showcaseGrid.innerHTML = `
           <div class="gallery-empty-note">
-            ${window.__KPP_SUPABASE_PRODUCTS_LOADED
+            ${window.__KPP_CATALOG_LOADED
               ? 'No sarees are pinned to the Top 8 showcase yet. Add sarees in the Admin Desk and enable "Top 8 Showcase" to feature them here.'
               : 'Loading curated pure silk masterworks...'}
           </div>
@@ -2166,7 +3022,7 @@
       if (!handlooms.length) {
         container.innerHTML = `
           <div class="gallery-empty-note">
-            ${window.__KPP_SUPABASE_PRODUCTS_LOADED
+            ${window.__KPP_CATALOG_LOADED
               ? 'No sarees are pinned to the Handwoven Linen &amp; Soft Silk Sarees showcase yet. Add sarees in the Admin Desk and enable the 8-slot checkbox.'
               : 'Loading handwoven linen &amp; soft silk sarees...'}
           </div>
@@ -2271,7 +3127,7 @@
     }
     setupGalleryAutoScroll();
 
-    // Live Cross-Tab & Supabase Realtime Synchronization
+    // Live Cross-Tab & Neon Synchronization
     try {
       const bc = new BroadcastChannel('kpp_sync_channel');
       bc.onmessage = (msg) => {
@@ -2296,365 +3152,9 @@
       }
     });
 
-    // -------------------------------------------------------------
-    // Pure AR Saree Virtual Fitting Room Engine
-    // -------------------------------------------------------------
-    const arCanvas = document.getElementById('tryonCanvas');
-    const arCtx = arCanvas ? arCanvas.getContext('2d') : null;
-    const cameraFeed = document.getElementById('cameraFeed');
-    const cameraCaptureControls = document.getElementById('cameraCaptureControls');
-    const btnSnapPhoto = document.getElementById('btnSnapPhoto');
-    const btnStudioMode = document.getElementById('btnStudioMode');
-    const btnCameraMode = document.getElementById('btnCameraMode');
-    const cameraBtnLabel = document.getElementById('cameraBtnLabel');
-    const photoUpload = document.getElementById('tryonPhotoUpload');
-    const tryonStatus = document.getElementById('tryonStatus');
-    const arBuyNowBtn = document.getElementById('arBuyNowBtn');
-    const btnSaveLook = document.getElementById('btnSaveLook');
-
-    let currentArMode = 'studio';
-    let cameraStream = null;
-    let userCapturedPhoto = null;
-    let selectedSaree = null;
-    const sareeImageObjects = {};
-
-    function preloadSareeImages() {
-      const all = window.KPP_GET_PRODUCTS ? window.KPP_GET_PRODUCTS() : (window.KPP_PRODUCTS || []);
-      all.forEach(p => {
-        if (p.image && !sareeImageObjects[p.id]) {
-          const img = new Image();
-          if (/^https?:\/\//i.test(p.image)) img.crossOrigin = 'anonymous';
-          img.onload = () => { if (selectedSaree?.id === p.id) renderArDrape(); };
-          img.onerror = () => {
-            if (img.crossOrigin) {
-              img.crossOrigin = null;
-              img.src = p.image;
-            }
-          };
-          img.src = p.image;
-          sareeImageObjects[p.id] = img;
-        }
-      });
-    }
-
-    const loadedModelImages = {};
-
-    function getStudioModelImage(product) {
-      let src = 'assets/edit-one-model.png';
-      if (product) {
-        const hint = `${product.category || ''} ${product.name || ''} ${product.saree_type || ''}`.toLowerCase();
-        if (hint.includes('banarasi')) src = 'assets/story-silk-gathering.png';
-        else if (hint.includes('kanchi') || hint.includes('kanjivaram')) src = 'assets/story-kanchipuram.png';
-        else if (hint.includes('bridal')) src = 'assets/kpp-festival-editorial.png';
-        else if (hint.includes('linen')) src = 'assets/kpp-modern-sarees.jpg';
-        else if (hint.includes('soft')) src = 'assets/edit-three-model.png';
-        else if (hint.includes('paithani')) src = 'assets/edit-one-model.png';
-      }
-      if (!loadedModelImages[src]) {
-        const img = new Image();
-        img.src = src;
-        img.onload = () => {
-          if (currentArMode === 'studio') renderArDrape();
-        };
-        loadedModelImages[src] = img;
-      }
-      return loadedModelImages[src];
-    }
-
-    function renderArDrape() {
-      if (!arCtx) return;
-      arCanvas.width = 600;
-      arCanvas.height = 750;
-      arCtx.clearRect(0, 0, 600, 750);
-
-      if (currentArMode === 'studio') {
-        const modelImg = getStudioModelImage(selectedSaree);
-
-        if (modelImg && modelImg.complete && modelImg.naturalWidth !== 0) {
-          const hRatio = 600 / modelImg.naturalWidth;
-          const vRatio = 750 / modelImg.naturalHeight;
-          const ratio = Math.max(hRatio, vRatio);
-          const shiftX = (600 - modelImg.naturalWidth * ratio) / 2;
-          const shiftY = (750 - modelImg.naturalHeight * ratio) / 2;
-          arCtx.drawImage(modelImg, 0, 0, modelImg.naturalWidth, modelImg.naturalHeight, shiftX, shiftY, modelImg.naturalWidth * ratio, modelImg.naturalHeight * ratio);
-        } else {
-          const bgGrad = arCtx.createLinearGradient(0, 0, 0, 750);
-          bgGrad.addColorStop(0, '#2e1916');
-          bgGrad.addColorStop(1, '#1a0c0a');
-          arCtx.fillStyle = bgGrad;
-          arCtx.fillRect(0, 0, 600, 750);
-        }
-
-        // Overlay actual saree swatch preview card in studio mode when a catalog saree is selected
-        if (selectedSaree) {
-          const swatchImg = sareeImageObjects[selectedSaree.id];
-          if (swatchImg && swatchImg.complete && swatchImg.naturalWidth !== 0) {
-            try {
-              arCtx.save();
-              arCtx.fillStyle = 'rgba(255, 253, 250, 0.94)';
-              arCtx.strokeStyle = '#c9a56d';
-              arCtx.lineWidth = 2;
-              arCtx.beginPath();
-              if (arCtx.roundRect) arCtx.roundRect(14, 588, 122, 148, 8);
-              else arCtx.rect(14, 588, 122, 148);
-              arCtx.fill();
-              arCtx.stroke();
-              arCtx.drawImage(swatchImg, 20, 594, 110, 116);
-              arCtx.fillStyle = '#4a1720';
-              arCtx.font = 'bold 9.5px sans-serif';
-              arCtx.fillText('SELECTED WEAVE', 24, 726);
-              arCtx.restore();
-            } catch (e) {}
-          }
-        }
-      } else {
-        const baseImg = userCapturedPhoto;
-        if (baseImg && baseImg.complete && baseImg.naturalWidth !== 0) {
-          const hRatio = 600 / baseImg.naturalWidth;
-          const vRatio = 750 / baseImg.naturalHeight;
-          const ratio = Math.max(hRatio, vRatio);
-          const shiftX = (600 - baseImg.naturalWidth * ratio) / 2;
-          const shiftY = (750 - baseImg.naturalHeight * ratio) / 2;
-          arCtx.drawImage(baseImg, 0, 0, baseImg.naturalWidth, baseImg.naturalHeight, shiftX, shiftY, baseImg.naturalWidth * ratio, baseImg.naturalHeight * ratio);
-        } else {
-          const bgGrad = arCtx.createLinearGradient(0, 0, 0, 750);
-          bgGrad.addColorStop(0, '#2e1916');
-          bgGrad.addColorStop(1, '#1a0c0a');
-          arCtx.fillStyle = bgGrad;
-          arCtx.fillRect(0, 0, 600, 750);
-        }
-
-        if (selectedSaree) {
-          const sareeImg = sareeImageObjects[selectedSaree.id];
-          if (sareeImg && sareeImg.complete && sareeImg.naturalWidth !== 0) {
-            try {
-              arCtx.save();
-              arCtx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-              arCtx.shadowBlur = 18;
-              arCtx.shadowOffsetY = 6;
-              arCtx.drawImage(sareeImg, 110, 260, 380, 460);
-              arCtx.restore();
-            } catch (e) {}
-          }
-        }
-      }
-
-      // Silk Mark Authentication Badge
-      arCtx.save();
-      arCtx.fillStyle = 'rgba(255, 253, 250, 0.95)';
-      arCtx.strokeStyle = '#c9a56d';
-      arCtx.lineWidth = 1;
-      arCtx.beginPath();
-      if (arCtx.roundRect) arCtx.roundRect(415, 678, 172, 58, 6);
-      else arCtx.rect(415, 678, 172, 58);
-      arCtx.fill();
-      arCtx.stroke();
-      arCtx.fillStyle = '#4a1720';
-      arCtx.font = 'bold 11px sans-serif';
-      arCtx.fillText('SILK MARK CERTIFIED', 428, 700);
-      arCtx.fillStyle = '#7a6454';
-      arCtx.font = '10px sans-serif';
-      arCtx.fillText('100% Pure Natural Silk', 428, 720);
-      arCtx.restore();
-    }
-
-    function updateActiveSareeDetails() {
-      const catEl = document.getElementById('arActiveCategory');
-      const titleEl = document.getElementById('arActiveTitle');
-      const priceEl = document.getElementById('arActivePrice');
-      const descEl = document.getElementById('arActiveDesc');
-
-      if (!selectedSaree) {
-        if (catEl) catEl.textContent = 'KPP Silks · Handloom';
-        if (titleEl) titleEl.textContent = window.__KPP_SUPABASE_PRODUCTS_LOADED ? 'Catalog Being Curated' : 'Loading Sarees...';
-        if (priceEl) priceEl.textContent = '—';
-        if (descEl) descEl.textContent = window.__KPP_SUPABASE_PRODUCTS_LOADED
-          ? 'Fresh handloom silk sarees added from our Store Desk will appear here for virtual draping.'
-          : 'Fetching the latest pure handloom drapes from our master weavers...';
-        if (arBuyNowBtn) {
-          arBuyNowBtn.textContent = 'Browse Catalog →';
-          arBuyNowBtn.onclick = () => { location.href = 'collection.html'; };
-        }
-        return;
-      }
-
-      if (catEl) catEl.textContent = selectedSaree.category || selectedSaree.collection || 'Pure Silk';
-      if (titleEl) titleEl.textContent = selectedSaree.name;
-      if (priceEl) {
-        priceEl.innerHTML = window.KPP_PRICE_HTML
-          ? window.KPP_PRICE_HTML(selectedSaree)
-          : window.KPP_FORMAT_PRICE(selectedSaree.price);
-      }
-      if (descEl) descEl.textContent = selectedSaree.description || selectedSaree.subtitle || 'Handwoven pure silk crafted by KPP master weavers.';
-
-      if (arBuyNowBtn) {
-        arBuyNowBtn.textContent = `Buy This Saree (${window.KPP_FORMAT_PRICE ? window.KPP_FORMAT_PRICE(selectedSaree.price) : `₹${selectedSaree.price}`}) →`;
-        arBuyNowBtn.onclick = () => {
-          if (window.openKPPBuyNow) window.openKPPBuyNow(selectedSaree.id);
-        };
-      }
-    }
-
-    function renderArShelf() {
-      const shelf = document.getElementById('arSareeShelf');
-      if (!shelf) return;
-      const products = (window.KPP_GET_PRODUCTS ? window.KPP_GET_PRODUCTS() : (window.KPP_PRODUCTS || [])).slice(0, 8);
-      if (!products.length) {
-        selectedSaree = null;
-        shelf.innerHTML = `<div style="grid-column:1/-1;padding:18px;text-align:center;color:#817265;font-size:12px;background:#fffdfa;border:1px dashed #decbbe;border-radius:4px;">${window.__KPP_SUPABASE_PRODUCTS_LOADED ? 'No catalog sarees available yet.' : 'Loading sarees...'}</div>`;
-        return;
-      }
-
-      if (!selectedSaree || !products.some(p => p.id === selectedSaree.id)) {
-        selectedSaree = products[0];
-      }
-
-      shelf.innerHTML = products.map(product => `
-        <div class="ar-shelf-item ${selectedSaree && selectedSaree.id === product.id ? 'is-selected' : ''}" data-saree-id="${escapeHtml(product.id)}">
-          <img class="ar-shelf-thumb" src="${product.image}" alt="${escapeHtml(product.name)}" loading="lazy">
-          <div class="ar-shelf-name">${escapeHtml(product.name)}</div>
-          <div class="ar-shelf-price">${window.KPP_FORMAT_PRICE(product.price)}</div>
-        </div>
-      `).join('');
-
-      shelf.querySelectorAll('.ar-shelf-item').forEach(item => {
-        item.onclick = () => {
-          const id = item.dataset.sareeId;
-          const found = (window.KPP_GET_PRODUCTS ? window.KPP_GET_PRODUCTS() : (window.KPP_PRODUCTS || [])).find(p => p.id === id);
-          if (found) {
-            selectedSaree = found;
-            shelf.querySelectorAll('.ar-shelf-item').forEach(el => el.classList.remove('is-selected'));
-            item.classList.add('is-selected');
-            updateActiveSareeDetails();
-            renderArDrape();
-            tryonStatus.textContent = `Draped in "${found.name}". Click "Buy This Saree Now" to order!`;
-          }
-        };
-      });
-    }
-
-    btnCameraMode?.addEventListener('click', () => {
-      if (currentArMode === 'camera') stopLiveCamera();
-      else startLiveCamera();
-    });
-
-    async function startLiveCamera() {
-      try {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          throw new Error('Camera access requires HTTPS or localhost browser environment.');
-        }
-        tryonStatus.textContent = 'Connecting to camera...';
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 750 } },
-          audio: false
-        });
-        cameraFeed.srcObject = cameraStream;
-        cameraFeed.classList.add('live');
-        await cameraFeed.play();
-        currentArMode = 'camera';
-        btnCameraMode.classList.add('is-active');
-        btnStudioMode.classList.remove('is-active');
-        cameraBtnLabel.textContent = 'Stop Camera';
-        cameraCaptureControls.style.display = 'block';
-        tryonStatus.textContent = 'Frame yourself and tap "Capture My Photo" below.';
-      } catch (err) {
-        stopLiveCamera();
-        tryonStatus.textContent = 'Camera unavailable on this browser. Use "Upload Photo" or "Graceful Model".';
-      }
-    }
-
-    function stopLiveCamera() {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
-      }
-      cameraFeed.srcObject = null;
-      cameraFeed.classList.remove('live');
-      cameraBtnLabel.textContent = 'Turn on Camera';
-      btnCameraMode.classList.remove('is-active');
-      cameraCaptureControls.style.display = 'none';
-    }
-
-    btnSnapPhoto?.addEventListener('click', () => {
-      if (!cameraFeed || !cameraStream) return;
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = cameraFeed.videoWidth || 600;
-      offCanvas.height = cameraFeed.videoHeight || 750;
-      const offCtx = offCanvas.getContext('2d');
-      offCtx.drawImage(cameraFeed, 0, 0, offCanvas.width, offCanvas.height);
-
-      const captured = new Image();
-      captured.onload = () => {
-        userCapturedPhoto = captured;
-        stopLiveCamera();
-        currentArMode = 'photo';
-        renderArDrape();
-        tryonStatus.textContent = 'Photo captured! Tap any saree from the collection below to try it on.';
-      };
-      captured.src = offCanvas.toDataURL('image/jpeg', 0.95);
-    });
-
-    btnStudioMode?.addEventListener('click', () => {
-      stopLiveCamera();
-      currentArMode = 'studio';
-      userCapturedPhoto = null;
-      btnStudioMode.classList.add('is-active');
-      btnCameraMode.classList.remove('is-active');
-      renderArDrape();
-      tryonStatus.textContent = 'Graceful studio model active. Select any saree below to view the drape.';
-    });
-
-    photoUpload?.addEventListener('change', e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          userCapturedPhoto = img;
-          stopLiveCamera();
-          currentArMode = 'photo';
-          btnStudioMode.classList.remove('is-active');
-          btnCameraMode.classList.remove('is-active');
-          renderArDrape();
-          tryonStatus.textContent = 'Your photo is loaded! Saree draped automatically.';
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    btnSaveLook?.addEventListener('click', () => {
-      try {
-        const dataUrl = arCanvas.toDataURL('image/jpeg', 0.95);
-        const link = document.createElement('a');
-        link.download = `KPP-Silks-Drape-${selectedSaree ? selectedSaree.slug : 'Look'}.jpg`;
-        link.href = dataUrl;
-        link.click();
-        toast('Your draped look has been downloaded!');
-      } catch (e) {
-        toast('Unable to save snapshot.');
-      }
-    });
-
-    document.addEventListener('kpp:products-updated', () => {
-      renderTop8Showcase();
-      renderNormalSarees();
-      preloadSareeImages();
-      renderArShelf();
-      updateActiveSareeDetails();
-      renderArDrape();
-    });
-
     document.addEventListener('kpp:site-config-updated', () => {
       syncSiteConsole();
     });
-
-    // Initialize Virtual Fitting Room
-    preloadSareeImages();
-    renderArShelf();
-    updateActiveSareeDetails();
-    renderArDrape();
   </script>
 </body>
 </html>

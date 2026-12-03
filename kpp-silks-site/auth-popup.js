@@ -1,8 +1,7 @@
 (() => {
   const modal = document.getElementById('authModal');
-  if (!modal || !window.KPP_SUPABASE || !window.supabase) return;
+  if (!modal) return;
 
-  const client = window.kppClient || window.supabase.createClient(window.KPP_SUPABASE.url, window.KPP_SUPABASE.anonKey);
   const $ = s => modal.querySelector(s);
   const steps = ['#authPhoneForm', '#authPhoneOtpForm', '#authEmailForm', '#authEmailOtpForm', '#authNameForm'];
   let phone = '', email = '', verifiedUser = null;
@@ -75,8 +74,18 @@
       if (location.protocol === 'file:') throw new Error('Open the KPP site using HTTPS or localhost to sign in with live SMS.');
       phone = phoneNumber();
       status('Sending a verification code...');
-      const { error } = await client.auth.signInWithOtp({ phone, options: { shouldCreateUser: true } });
-      if (error) throw error;
+      if (typeof window.sendKppOtp === 'function') {
+        const res = await window.sendKppOtp(phone);
+        if (!res.success) throw new Error(res.error || 'Could not send verification code.');
+      } else {
+        const r = await fetch('/api/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.success) throw new Error(data.error || 'Could not send verification code.');
+      }
       showStep('#authPhoneOtpForm', 'Verify your mobile', 'Enter the 6-digit code sent to ' + phone + '.');
       $('#authPhoneOtpForm [name=token]')?.focus();
     } catch (error) {
@@ -92,9 +101,20 @@
     try {
       status('Checking your mobile code...');
       const token = new FormData(e.currentTarget).get('token');
-      const { data, error } = await client.auth.verifyOtp({ phone, token, type: 'sms' });
-      if (error) throw error;
-      verifiedUser = data.user;
+      if (typeof window.verifyKppOtp === 'function') {
+        const res = await window.verifyKppOtp(phone, token);
+        if (!res.success) throw new Error(res.error || 'Verification failed.');
+        verifiedUser = res.user;
+      } else {
+        const r = await fetch('/api/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, otp: token })
+        });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.success) throw new Error(data.error || 'Verification failed.');
+        verifiedUser = data.user;
+      }
       continueAfterAuth();
     } catch (error) {
       status(error.message || 'That code could not be verified. Please check and try again.');
@@ -108,10 +128,8 @@
 
   document.querySelectorAll('[data-account-link]').forEach(link => link.addEventListener('click', async e => {
     e.preventDefault();
-    if (client?.auth) {
-      const { data: { session } } = await client.auth.getSession();
-      if (session) { location.href = 'orders.html'; return; }
-    }
+    const active = window.KPPCustomer ? window.KPPCustomer.getActive() : null;
+    if (active && active.phone) { location.href = 'orders.html'; return; }
     open();
   }));
 

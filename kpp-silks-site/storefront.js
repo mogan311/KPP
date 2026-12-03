@@ -134,24 +134,25 @@
         el.setAttribute('title', 'Sign in');
       }
     });
+
+    try {
+      window.dispatchEvent(new CustomEvent('kpp:wishlist-updated', { detail: { wishlist: currentWish } }));
+    } catch (e) {}
   };
 
   async function getSignedInUser() {
-    if (!window.kppClient?.auth) return null;
     try {
-      const { data, error } = await window.kppClient.auth.getSession();
-      if (error) return null;
-      authUser = data.session?.user || null;
-      if (authUser) {
-        const { data: state } = await window.kppClient
-          .from('kpp_customer_state')
-          .select('cart,wishlist')
-          .eq('user_id', authUser.id)
-          .maybeSingle();
-        if (state) {
-          write(userKey('cart'), state.cart || []);
-          write(userKey('wishlist'), state.wishlist || []);
+      const active = window.KPPCustomer ? window.KPPCustomer.getActive() : read('kpp-active-customer', null);
+      if (active && active.phone) {
+        authUser = { id: active.phone, phone: active.phone, fullName: active.fullName || '' };
+        const res = await fetch(`/api/customer-state?key=${encodeURIComponent(active.phone)}`);
+        if (res.ok) {
+          const state = await res.json();
+          if (Array.isArray(state.cart) && state.cart.length) write(userKey('cart'), state.cart);
+          if (Array.isArray(state.wishlist) && state.wishlist.length) write(userKey('wishlist'), state.wishlist);
         }
+      } else {
+        authUser = null;
       }
     } catch (err) {
       authUser = null;
@@ -161,10 +162,17 @@
   }
 
   async function saveState() {
-    if (!authUser || !window.kppClient) return;
+    if (!authUser || !authUser.id) return;
     try {
-      const row = { user_id: authUser.id, cart: cart(), wishlist: wishlist(), updated_at: new Date().toISOString() };
-      await window.kppClient.from('kpp_customer_state').upsert(row, { onConflict: 'user_id' });
+      await fetch('/api/customer-state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_key: authUser.id,
+          cart: cart(),
+          wishlist: wishlist()
+        })
+      });
     } catch (err) {}
   }
 
@@ -318,56 +326,43 @@
     });
   }
 
-  async function refreshProductsFromSupabase() {
-    if (!window.kppClient) return;
+  async function refreshStorefrontFromNeon() {
     try {
-      const { data, error } = await window.kppClient
-        .from('kpp_products')
-        .select('*')
-        .eq('is_published', true)
-        .order('created_at', { ascending: false });
+      const res = await fetch('/api/storefront', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      const payload = await res.json();
 
-      if (!error && Array.isArray(data)) {
-        const mapped = data
+      if (Array.isArray(payload.products)) {
+        const mapped = payload.products
           .map(item => (window.KPP_NORMALIZE_PRODUCT ? window.KPP_NORMALIZE_PRODUCT(item) : item))
           .filter(Boolean);
-        window.__KPP_SUPABASE_PRODUCTS_LOADED = true;
+        window.__KPP_CATALOG_LOADED = true;
         window.KPP_PRODUCTS = mapped;
-        write('kpp-cached-products', data);
+        write('kpp-cached-products', payload.products);
         document.dispatchEvent(new CustomEvent('kpp:products-updated', { detail: { products: mapped } }));
         update();
       }
-    } catch (err) {
-      console.warn('KPP Storefront product sync error:', err);
-    }
-  }
 
-  async function refreshSiteConfigFromSupabase() {
-    if (!window.kppClient) return;
-    try {
-      const { data, error } = await window.kppClient
-        .from('kpp_site_config')
-        .select('config,custom_colors,updated_at')
-        .eq('id', 'main')
-        .maybeSingle();
-
-      if (!error && data) {
-        if (data.config && typeof data.config === 'object') {
-          window.KPP_SITE_CONFIG = sanitizeConfigCategories(data.config);
-          write('kpp-site-console-config', window.KPP_SITE_CONFIG);
-        }
-        if (Array.isArray(data.custom_colors)) {
-          window.KPP_CUSTOM_COLORS = data.custom_colors;
-          write('kpp-custom-colors', data.custom_colors);
-        }
+      if (payload.siteConfig && typeof payload.siteConfig === 'object') {
+        window.KPP_SITE_CONFIG = sanitizeConfigCategories(payload.siteConfig);
+        write('kpp-site-console-config', window.KPP_SITE_CONFIG);
+      }
+      if (Array.isArray(payload.customColors)) {
+        window.KPP_CUSTOM_COLORS = payload.customColors;
+        write('kpp-custom-colors', payload.customColors);
+      }
+      if (payload.siteConfig || Array.isArray(payload.customColors)) {
         document.dispatchEvent(new CustomEvent('kpp:site-config-updated', {
           detail: { config: window.KPP_SITE_CONFIG, customColors: window.KPP_CUSTOM_COLORS }
         }));
       }
     } catch (err) {
-      console.warn('KPP Storefront site-config sync error:', err);
+      console.warn('KPP Storefront Neon sync error:', err);
     }
   }
+
+  const refreshProductsFromNeon = () => refreshStorefrontFromNeon();
+  const refreshSiteConfigFromNeon = () => refreshStorefrontFromNeon();
 
   window.KPP_STORE = {
     cart,
@@ -378,8 +373,8 @@
     buyNow,
     update,
     notify,
-    refreshProducts: refreshProductsFromSupabase,
-    refreshSiteConfig: refreshSiteConfigFromSupabase,
+    refreshProducts: refreshProductsFromNeon,
+    refreshSiteConfig: refreshSiteConfigFromNeon,
     money: window.KPP_FORMAT_PRICE,
     getUser: () => authUser
   };
@@ -447,31 +442,18 @@
       document.dispatchEvent(new CustomEvent('kpp:site-config-updated'));
     }
     if (e.key === 'kpp-cached-products') {
-      refreshProductsFromSupabase();
+      refreshStorefrontFromNeon();
     }
   });
 
-  if (window.KPP_SUPABASE && window.supabase) {
-    try {
-      window.kppClient = window.kppClient || window.supabase.createClient(window.KPP_SUPABASE.url, window.KPP_SUPABASE.anonKey);
-      authReady = getSignedInUser();
-      refreshProductsFromSupabase();
-      refreshSiteConfigFromSupabase();
+  window.addEventListener('kpp:customer-updated', () => {
+    authReady = getSignedInUser();
+  });
 
-      // Real-time live sync across browser tabs and ports (Admin :5501 -> Storefront :5500)
-      try {
-        window.kppClient
-          .channel('kpp-public-live-sync')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'kpp_products' }, () => {
-            refreshProductsFromSupabase();
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'kpp_site_config' }, () => {
-            refreshSiteConfigFromSupabase();
-          })
-          .subscribe();
-      } catch (rtErr) {}
-    } catch (err) {
-      console.warn('Supabase storefront connection warning:', err);
-    }
+  try {
+    authReady = getSignedInUser();
+    refreshStorefrontFromNeon();
+  } catch (err) {
+    console.warn('Neon storefront connection warning:', err);
   }
 })();

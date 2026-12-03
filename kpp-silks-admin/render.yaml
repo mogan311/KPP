@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: kpp-silks-platform
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_WHATSAPP_NUMBER
+        value: "918778725741"
+      - key: SESSION_HASH_SALT
+        generateValue: true
