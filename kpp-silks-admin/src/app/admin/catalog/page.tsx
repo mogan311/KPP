@@ -60,7 +60,11 @@ export default function AdminCatalogPage() {
   const [stagedBlouse, setStagedBlouse] = useState<File | null>(null);
   const [existingImages, setExistingImages] = useState<string[]>([]);
   const [existingBlouseUrl, setExistingBlouseUrl] = useState<string | null>(null);
-  const [cropTarget, setCropTarget] = useState<{ file: File; ratio: '3:4' | '1:1'; onDone: (f: File) => void } | null>(null);
+  const [cropTarget, setCropTarget] = useState<{
+    file: File;
+    ratio: 'free' | 'perspective' | '3:4' | '1:1' | '4:3' | 'circle';
+    onDone: (f: File) => void;
+  } | null>(null);
 
   // Inline edits state per product
   const [inlineDrafts, setInlineDrafts] = useState<Record<string, { mrp: number; discount: number; stock: number }>>({});
@@ -602,7 +606,7 @@ export default function AdminCatalogPage() {
           {/* Media Upload with Cropper */}
           <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
             <div style={{ border: '1px dashed #d5c4b1', padding: 12, borderRadius: 6 }}>
-              <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6 }}>Saree Photos (Unlimited, Interactive 3:4 Cropper)</div>
+              <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6 }}>Saree Photos (Unlimited, Free 4-Corner Cropper)</div>
               <input
                 type="file"
                 accept="image/*"
@@ -615,7 +619,7 @@ export default function AdminCatalogPage() {
                   setStagedPhotos((prev) => [...prev, ...files]);
                   setCropTarget({
                     file: files[0],
-                    ratio: '3:4',
+                    ratio: 'free',
                     onDone: (cropped) => {
                       setStagedPhotos((prev) => prev.map((item, i) => (i === startIdx ? cropped : item)));
                       setCropTarget(null);
@@ -641,7 +645,7 @@ export default function AdminCatalogPage() {
                           onClick={() =>
                             setCropTarget({
                               file: photo,
-                              ratio: '3:4',
+                              ratio: 'free',
                               onDone: (cropped) => {
                                 setStagedPhotos((prev) => prev.map((item, i) => (i === idx ? cropped : item)));
                                 setCropTarget(null);
@@ -679,7 +683,7 @@ export default function AdminCatalogPage() {
                   if (!file) return;
                   setCropTarget({
                     file,
-                    ratio: '1:1',
+                    ratio: 'free',
                     onDone: (cropped) => {
                       setStagedBlouse(cropped);
                       setCropTarget(null);
@@ -687,8 +691,35 @@ export default function AdminCatalogPage() {
                   });
                 }}
               />
-              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 6 }}>
-                {stagedBlouse ? `Staged: ${stagedBlouse.name}` : existingBlouseUrl ? 'Existing blouse photo kept' : 'Optional'}
+              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 6, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span>{stagedBlouse ? `Staged: ${stagedBlouse.name}` : existingBlouseUrl ? 'Existing blouse photo kept' : 'Optional'}</span>
+                {stagedBlouse && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCropTarget({
+                          file: stagedBlouse,
+                          ratio: 'free',
+                          onDone: (cropped) => {
+                            setStagedBlouse(cropped);
+                            setCropTarget(null);
+                          }
+                        })
+                      }
+                      style={{ padding: '2px 6px', fontSize: 10, cursor: 'pointer', border: '1px solid #d5cabd', background: '#fff', borderRadius: 3 }}
+                    >
+                      Crop
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStagedBlouse(null)}
+                      style={{ padding: '2px 6px', fontSize: 10, cursor: 'pointer', border: '1px solid #e5b7b7', background: '#fff5f5', color: '#991b1b', borderRadius: 3 }}
+                    >
+                      Remove
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
