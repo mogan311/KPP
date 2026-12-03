@@ -8,8 +8,7 @@ import {
   ESSENTIAL_COLORS,
   PRODUCT_NOTES,
   SAREE_HIGHLIGHTS,
-  SAREE_TYPE_CATEGORIES,
-  TAX_CLASSIFICATIONS
+  SAREE_TYPE_CATEGORIES
 } from '@/lib/constants';
 import { calculateSellingPrice, formatINR } from '@/lib/format';
 import type { ColorSwatch, Product } from '@/lib/types';
@@ -400,21 +399,8 @@ export default function AdminCatalogPage() {
           </label>
 
           <label className="kpp-label">
-            Tax Classification &amp; HSN *
-            <select
-              className="kpp-select"
-              value={taxClass}
-              onChange={(e) => {
-                const val = e.target.value;
-                setTaxClass(val);
-                const found = TAX_CLASSIFICATIONS.find((t) => t.value === val);
-                if (found) setHsnCode(found.defaultHsn);
-              }}
-            >
-              {TAX_CLASSIFICATIONS.map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
-            </select>
+            HSN Code *
+            <input className="kpp-input" required value={hsnCode} onChange={(e) => setHsnCode(e.target.value)} />
           </label>
 
           <label className="kpp-label">
@@ -471,11 +457,6 @@ export default function AdminCatalogPage() {
           <label className="kpp-label">
             Reorder Alert Level
             <input className="kpp-input" type="number" min={0} value={reorderLevel} onChange={(e) => setReorderLevel(Number(e.target.value))} />
-          </label>
-
-          <label className="kpp-label">
-            HSN Code
-            <input className="kpp-input" required value={hsnCode} onChange={(e) => setHsnCode(e.target.value)} />
           </label>
 
           <label className="kpp-label">

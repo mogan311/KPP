@@ -59,10 +59,7 @@ export const CANONICAL_COLLECTIONS = [
 ] as const;
 
 export const TAX_CLASSIFICATIONS = [
-  { value: 'silk_saree', label: 'Pure Silk Saree (HSN 5007)', defaultHsn: '5007' },
-  { value: 'cotton_saree', label: 'Cotton / Handloom Cotton Saree (HSN 5208)', defaultHsn: '5208' },
-  { value: 'soft_silk_saree', label: 'Soft Silk / Blended Silk Saree (HSN 5407)', defaultHsn: '5407' },
-  { value: 'blouse_piece', label: 'Unstitched Blouse Piece (HSN 5007)', defaultHsn: '5007' }
+  { value: 'silk_saree', label: 'Silk & Handloom Saree (HSN 5007)', defaultHsn: '5007' }
 ] as const;
 
 export const SAREE_HIGHLIGHTS = [
