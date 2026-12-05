@@ -122,7 +122,7 @@ export default function ReportsAndGstPage() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 }}>
       <div className="kpp-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 className="font-serif" style={{ margin: 0, color: 'var(--wine)' }}>GST Engine &amp; Accounting Reports</h1>
@@ -185,7 +185,7 @@ export default function ReportsAndGstPage() {
             <h2 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)', fontSize: 20 }}>
               Production, Raw Materials &amp; Stock Valuation Reconciliation
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 16 }}>
               <div style={{ background: '#faf5ee', padding: 14, borderRadius: 6 }}>
                 <strong>Period Activity ({report.period})</strong>
                 <div style={{ display: 'grid', gap: 6, marginTop: 8, fontSize: 13 }}>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -8,18 +8,30 @@ import {
   BookOpen,
   Boxes,
   CalendarCheck,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  ChevronUp,
   ExternalLink,
   Factory,
   FileSpreadsheet,
   Globe,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   Package,
+  PanelLeft,
   Receipt,
+  Search,
   Settings,
   ShoppingCart,
-  X
+  Sparkles,
+  Sun,
+  X,
+  Zap
 } from 'lucide-react';
 import type { PermissionKey } from '@/lib/types';
 import { useStore } from './StoreProvider';
@@ -29,31 +41,117 @@ interface NavItem {
   href: string;
   permission: PermissionKey;
   icon: React.ComponentType<{ size?: number }>;
+  section: 'main' | 'operations' | 'finance' | 'system';
+  dotColor?: string;
 }
 
 const ADMIN_NAV: NavItem[] = [
-  { label: 'Dashboard', href: '/admin', permission: 'dashboard:read', icon: LayoutDashboard },
-  { label: 'Catalog', href: '/admin/catalog', permission: 'catalog:read', icon: Package },
-  { label: 'Orders', href: '/admin/orders', permission: 'orders:read', icon: ShoppingCart },
-  { label: 'Raw Materials', href: '/admin/raw-materials', permission: 'inventory:read', icon: Boxes },
-  { label: 'Workers & Production', href: '/admin/workers', permission: 'production:read', icon: Factory },
-  { label: 'Billing / POS', href: '/admin/pos', permission: 'billing:pos', icon: Receipt },
-  { label: 'Sales Ledger', href: '/admin/sales-ledger', permission: 'billing:read', icon: BookOpen },
-  { label: 'GST & Accounting Reports', href: '/admin/reports', permission: 'accounting:read', icon: FileSpreadsheet },
-  { label: 'Monthly Close', href: '/admin/monthly-close', permission: 'accounting:read', icon: CalendarCheck },
-  { label: 'Site Console', href: '/admin/site-console', permission: 'site:read', icon: Globe },
-  { label: 'Settings & Audit Log', href: '/admin/settings', permission: 'dashboard:read', icon: Settings }
+  { label: 'Dashboard', href: '/admin', permission: 'dashboard:read', icon: LayoutDashboard, section: 'main' },
+  { label: 'Orders', href: '/admin/orders', permission: 'orders:read', icon: ShoppingCart, section: 'main', dotColor: '#c5f039' },
+  { label: 'Catalog', href: '/admin/catalog', permission: 'catalog:read', icon: Package, section: 'main' },
+  { label: 'Billing / POS', href: '/admin/pos', permission: 'billing:pos', icon: Receipt, section: 'main' },
+  { label: 'Raw Materials', href: '/admin/raw-materials', permission: 'inventory:read', icon: Boxes, section: 'operations', dotColor: '#c5f039' },
+  { label: 'Workers & Loom', href: '/admin/workers', permission: 'production:read', icon: Factory, section: 'operations', dotColor: '#f59e0b' },
+  { label: 'Site Console', href: '/admin/site-console', permission: 'site:read', icon: Globe, section: 'operations', dotColor: '#a78bfa' },
+  { label: 'Sales Ledger', href: '/admin/sales-ledger', permission: 'billing:read', icon: BookOpen, section: 'finance', dotColor: '#38bdf8' },
+  { label: 'GST Reports', href: '/admin/reports', permission: 'accounting:read', icon: FileSpreadsheet, section: 'finance', dotColor: '#e2c07d' },
+  { label: 'Monthly Close', href: '/admin/monthly-close', permission: 'accounting:read', icon: CalendarCheck, section: 'finance', dotColor: '#fb7185' },
+  { label: 'Settings', href: '/admin/settings', permission: 'dashboard:read', icon: Settings, section: 'system' }
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { auth, refreshAuth, signOut } = useStore();
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopCollapsed, setDesktopCollapsed] = useState(false);
+  const [mobileCollapsed, setMobileCollapsed] = useState(false);
+  const [nightMode, setNightMode] = useState(false);
+  const [toolQuery, setToolQuery] = useState('');
+  const [opsGroupOpen, setOpsGroupOpen] = useState(true);
+  const [financeGroupOpen, setFinanceGroupOpen] = useState(true);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [pendingOrdersCount, setPendingOrdersCount] = useState<number | null>(null);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedCollapse = localStorage.getItem('kpp-erp-sidebar-collapsed');
+      if (savedCollapse === '1') setDesktopCollapsed(true);
+      const savedNight = localStorage.getItem('kpp-erp-night-mode');
+      if (savedNight === '1') setNightMode(true);
+    } catch {
+      // ignore storage failures
+    }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (window.innerWidth <= 768) {
+          setSidebarOpen(true);
+          setMobileCollapsed(false);
+        } else {
+          setDesktopCollapsed(false);
+        }
+        setTimeout(() => searchInputRef.current?.focus(), 60);
+      } else if (e.key === 'Escape' && sidebarOpen) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    if (!auth.authenticated || !auth.adminMember) return;
+    const perms = new Set(auth.adminMember.permissions || []);
+    if (!perms.has('*') && !perms.has('dashboard:read')) return;
+
+    let cancelled = false;
+    fetch('/api/admin/dashboard', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.orders && typeof data.orders.pending === 'number') {
+          setPendingOrdersCount(data.orders.pending);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [auth.authenticated, auth.adminMember]);
+
+  const toggleDesktopCollapsed = () => {
+    setDesktopCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('kpp-erp-sidebar-collapsed', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const toggleNightMode = () => {
+    setNightMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('kpp-erp-night-mode', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   const handleAdminSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,6 +172,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       setSubmitting(false);
     }
   };
+
+  const perms = useMemo(
+    () => new Set(auth.adminMember?.permissions || []),
+    [auth.adminMember]
+  );
+
+  const visibleNav = useMemo(() => {
+    const canAccess = (perm: PermissionKey) => perms.has('*') || perms.has(perm);
+    const permitted = ADMIN_NAV.filter((item) => canAccess(item.permission));
+    const q = toolQuery.trim().toLowerCase();
+    if (!q) return permitted;
+    return permitted.filter(
+      (item) => item.label.toLowerCase().includes(q) || item.href.toLowerCase().includes(q)
+    );
+  }, [perms, toolQuery]);
 
   if (auth.loading) {
     return (
@@ -161,210 +274,539 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const perms = new Set(auth.adminMember.permissions || []);
-  const canAccess = (perm: PermissionKey) => perms.has('*') || perms.has(perm);
-  const visibleNav = ADMIN_NAV.filter((item) => canAccess(item.permission));
+  const isRouteActive = (href: string) =>
+    href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
 
-  return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--cream)' }}>
-      {/* Desktop Sidebar */}
-      <aside
-        className="hide-mobile"
-        style={{
-          width: 256,
-          flex: 'none',
-          background: '#241411',
-          color: '#f5ede4',
-          display: 'flex',
-          flexDirection: 'column',
-          borderRight: '1px solid #3a241f',
-          position: 'sticky',
-          top: 0,
-          height: '100vh',
-          overflowY: 'auto'
-        }}
-      >
-        <div style={{ padding: '20px 18px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-          <Link href="/admin" className="font-serif" style={{ fontSize: 20, letterSpacing: '0.14em', color: '#e0c18e', display: 'block' }}>
-            KPP SILKS
-          </Link>
-          <span style={{ fontSize: 11, color: '#baaca0' }}>Integrated ERP &amp; Store Desk</span>
+  const mainItems = visibleNav.filter((i) => i.section === 'main');
+  const opsItems = visibleNav.filter((i) => i.section === 'operations');
+  const financeItems = visibleNav.filter((i) => i.section === 'finance');
+  const systemItems = visibleNav.filter((i) => i.section === 'system');
+  const staffName = auth.adminMember.full_name || auth.adminMember.email.split('@')[0];
+  const staffInitial = (staffName || 'K').trim().charAt(0).toUpperCase();
+  const roleLabel = auth.adminMember.role.replace('_', ' ');
+
+  const renderSidebar = (opts: {
+    collapsed: boolean;
+    onToggleCollapse: () => void;
+    closeOnNavigate: boolean;
+    inputRef?: React.RefObject<HTMLInputElement | null>;
+  }) => {
+    const { collapsed, onToggleCollapse, closeOnNavigate, inputRef } = opts;
+
+    const handleNavClick = () => {
+      if (closeOnNavigate) {
+        setSidebarOpen(false);
+      }
+    };
+
+    return (
+      <aside className={`glass-sidebar ${collapsed ? 'is-collapsed' : ''}`} aria-label="KPP ERP Navigation">
+        {/* Floating Circular Collapse / Expand Edge Handle */}
+        <div className="glass-edge-toggle-wrap">
+          <button
+            type="button"
+            className="glass-edge-toggle"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          </button>
+          {collapsed && <span className="glass-expand-tooltip">Expand</span>}
         </div>
 
-        <nav style={{ padding: '12px 10px', flex: 1, display: 'grid', gap: 4, alignContent: 'start' }}>
-          {visibleNav.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 12px',
-                  borderRadius: 5,
-                  fontSize: 13,
-                  fontWeight: active ? 600 : 400,
-                  background: active ? 'var(--wine)' : 'transparent',
-                  color: active ? '#fff' : '#dfd2c4'
-                }}
-              >
-                <Icon size={17} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="glass-sidebar-inner">
+          {/* Brand Header */}
+          <Link href="/admin" onClick={handleNavClick} className="glass-brand-row">
+            <span className="glass-brand-badge">
+              <Zap size={17} strokeWidth={2.4} />
+            </span>
+            {!collapsed && (
+              <span className="glass-brand-text">
+                <span className="glass-brand-name">KPP Silks</span>
+                <span className="glass-brand-sub">ERP &amp; Loom Workspace</span>
+              </span>
+            )}
+          </Link>
 
-        <div style={{ padding: 14, borderTop: '1px solid rgba(255,255,255,0.1)', fontSize: 12 }}>
-          <div style={{ color: '#e0c18e', fontWeight: 600, marginBottom: 2 }}>
-            {auth.adminMember.email}
-          </div>
-          <div style={{ color: '#baaca0', fontSize: 11, textTransform: 'uppercase', marginBottom: 10 }}>
-            Role: {auth.adminMember.role.replace('_', ' ')}
-          </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <a
-              href="https://kpp-silks.moganjana711.workers.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                flex: 1,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 4,
-                padding: '7px 8px',
-                borderRadius: 4,
-                border: '1px solid rgba(255,255,255,0.2)',
-                color: '#fff',
-                fontSize: 11
-              }}
-            >
-              <ExternalLink size={13} /> Store
-            </a>
+          {/* Search Bar (Expanded) / Search Icon (Collapsed) */}
+          {collapsed ? (
             <button
               type="button"
-              onClick={signOut}
-              style={{
-                flex: 1,
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 4,
-                padding: '7px 8px',
-                borderRadius: 4,
-                background: 'rgba(255,255,255,0.08)',
-                border: 0,
-                color: '#fff',
-                cursor: 'pointer',
-                fontSize: 11
+              className="glass-rail-icon-btn"
+              onClick={() => {
+                onToggleCollapse();
+                setTimeout(() => searchInputRef.current?.focus(), 80);
               }}
+              aria-label="Search tools"
+              style={{ marginBottom: 4 }}
             >
-              <LogOut size={13} /> Sign out
+              <Search size={17} />
+              <span className="glass-rail-tooltip">Search tools</span>
             </button>
+          ) : (
+            <div className="glass-search-box">
+              <Search size={14} style={{ color: 'rgba(235, 224, 212, 0.65)', flex: 'none' }} />
+              <input
+                ref={inputRef}
+                type="search"
+                className="glass-search-input"
+                placeholder="Search tools"
+                value={toolQuery}
+                onChange={(e) => setToolQuery(e.target.value)}
+                aria-label="Search ERP tools"
+              />
+              {toolQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setToolQuery('')}
+                  aria-label="Clear search"
+                  style={{
+                    background: 'none',
+                    border: 0,
+                    color: 'rgba(235,224,212,0.75)',
+                    cursor: 'pointer',
+                    padding: 0,
+                    display: 'inline-flex'
+                  }}
+                >
+                  <X size={13} />
+                </button>
+              ) : (
+                <span className="glass-kbd">&#8984;K</span>
+              )}
+            </div>
+          )}
+
+          {/* Navigation Content */}
+          <nav className="glass-nav-scroll">
+            {collapsed ? (
+              <>
+                <div className="glass-divider" />
+                {mainItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isRouteActive(item.href);
+                  const showDot =
+                    item.dotColor && (item.href !== '/admin/orders' || (pendingOrdersCount ?? 0) > 0);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={handleNavClick}
+                      className={`glass-rail-icon-btn ${active ? 'is-active' : ''}`}
+                      aria-label={item.label}
+                    >
+                      <Icon size={17} />
+                      {showDot && (
+                        <span className="glass-rail-dot" style={{ background: item.dotColor }} />
+                      )}
+                      <span className="glass-rail-tooltip">
+                        {item.label}
+                        {item.href === '/admin/orders' && pendingOrdersCount !== null
+                          ? ` (${pendingOrdersCount})`
+                          : ''}
+                      </span>
+                    </Link>
+                  );
+                })}
+
+                {(opsItems.length > 0 || financeItems.length > 0) && <div className="glass-divider" />}
+
+                {[...opsItems, ...financeItems].map((item) => {
+                  const Icon = item.icon;
+                  const active = isRouteActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={handleNavClick}
+                      className={`glass-rail-icon-btn ${active ? 'is-active' : ''}`}
+                      aria-label={item.label}
+                    >
+                      <Icon size={17} />
+                      {item.dotColor && (
+                        <span className="glass-rail-dot" style={{ background: item.dotColor }} />
+                      )}
+                      <span className="glass-rail-tooltip">{item.label}</span>
+                    </Link>
+                  );
+                })}
+
+                {systemItems.length > 0 && <div className="glass-divider" />}
+                {systemItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isRouteActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={handleNavClick}
+                      className={`glass-rail-icon-btn ${active ? 'is-active' : ''}`}
+                      aria-label={item.label}
+                    >
+                      <Icon size={17} />
+                      <span className="glass-rail-tooltip">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </>
+            ) : (
+              <>
+                {mainItems.length > 0 && <div className="glass-section-label">Main</div>}
+                {mainItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isRouteActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={handleNavClick}
+                      className={`glass-nav-item ${active ? 'is-active' : ''}`}
+                    >
+                      <span className="glass-nav-left">
+                        <Icon size={16} />
+                        <span>{item.label}</span>
+                      </span>
+                      {item.href === '/admin/orders' && pendingOrdersCount !== null && (
+                        <span className={`glass-pill-badge ${pendingOrdersCount > 0 ? 'is-lime' : ''}`}>
+                          {pendingOrdersCount}
+                        </span>
+                      )}
+                      {item.href === '/admin/pos' && (
+                        <Sparkles size={13} style={{ color: '#e2c07d', flex: 'none' }} />
+                      )}
+                    </Link>
+                  );
+                })}
+
+                {(opsItems.length > 0 || financeItems.length > 0 || systemItems.length > 0) && (
+                  <div className="glass-section-label" style={{ marginTop: 6 }}>
+                    Workspace
+                  </div>
+                )}
+
+                {/* Collapsible Tree: Operations */}
+                {opsItems.length > 0 && (
+                  <div>
+                    <button
+                      type="button"
+                      className="glass-nav-item"
+                      onClick={() => setOpsGroupOpen((v) => !v)}
+                    >
+                      <span className="glass-nav-left">
+                        <Layers size={16} />
+                        <span>Operations</span>
+                      </span>
+                      {opsGroupOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    </button>
+                    {opsGroupOpen && (
+                      <div className="glass-tree-list">
+                        {opsItems.map((item) => {
+                          const active = isRouteActive(item.href);
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={handleNavClick}
+                              className={`glass-tree-item ${active ? 'is-active' : ''}`}
+                            >
+                              <span
+                                className="glass-dot-inline"
+                                style={{ background: item.dotColor || '#c5f039' }}
+                              />
+                              <span>{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Collapsible Tree: Finance & GST */}
+                {financeItems.length > 0 && (
+                  <div>
+                    <button
+                      type="button"
+                      className="glass-nav-item"
+                      onClick={() => setFinanceGroupOpen((v) => !v)}
+                    >
+                      <span className="glass-nav-left">
+                        <FileSpreadsheet size={16} />
+                        <span>Finance &amp; GST</span>
+                      </span>
+                      {financeGroupOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    </button>
+                    {financeGroupOpen && (
+                      <div className="glass-tree-list">
+                        {financeItems.map((item) => {
+                          const active = isRouteActive(item.href);
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={handleNavClick}
+                              className={`glass-tree-item ${active ? 'is-active' : ''}`}
+                            >
+                              <span
+                                className="glass-dot-inline"
+                                style={{ background: item.dotColor || '#e2c07d' }}
+                              />
+                              <span>{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {systemItems.map((item) => {
+                  const Icon = item.icon;
+                  const active = isRouteActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={handleNavClick}
+                      className={`glass-nav-item ${active ? 'is-active' : ''}`}
+                    >
+                      <span className="glass-nav-left">
+                        <Icon size={16} />
+                        <span>{item.label}</span>
+                      </span>
+                    </Link>
+                  );
+                })}
+
+                {visibleNav.length === 0 && (
+                  <div style={{ padding: '12px 10px', fontSize: 12, color: 'rgba(235,224,212,0.58)' }}>
+                    No tools matching &ldquo;{toolQuery}&rdquo;
+                  </div>
+                )}
+              </>
+            )}
+          </nav>
+
+          {/* Footer: Night mode + Profile Card */}
+          <div className="glass-footer">
+            {collapsed ? (
+              <>
+                <button
+                  type="button"
+                  className="glass-rail-icon-btn"
+                  onClick={toggleNightMode}
+                  aria-label="Toggle night mode"
+                >
+                  {nightMode ? <Moon size={16} /> : <Sun size={16} />}
+                  <span className="glass-rail-tooltip">
+                    {nightMode ? 'Day mode' : 'Night mode'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="glass-rail-icon-btn"
+                  onClick={() => {
+                    onToggleCollapse();
+                    setProfileMenuOpen(true);
+                  }}
+                  aria-label="Staff account menu"
+                >
+                  <span className="glass-avatar" style={{ width: 30, height: 30 }}>
+                    {staffInitial}
+                    <span className="glass-online-dot" />
+                  </span>
+                  <span className="glass-rail-tooltip">{staffName}</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="glass-toggle-row">
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    {nightMode ? <Moon size={15} /> : <Sun size={15} />}
+                    <span>Night mode</span>
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={nightMode}
+                    aria-label="Toggle night mode"
+                    className={`glass-switch ${nightMode ? 'is-on' : ''}`}
+                    onClick={toggleNightMode}
+                  >
+                    <span className="glass-switch-thumb" />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="glass-profile-btn"
+                  onClick={() => setProfileMenuOpen((v) => !v)}
+                  aria-expanded={profileMenuOpen}
+                >
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+                    <span className="glass-avatar">
+                      {staffInitial}
+                      <span className="glass-online-dot" />
+                    </span>
+                    <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                      <span
+                        style={{
+                          fontSize: 12.5,
+                          fontWeight: 600,
+                          color: '#fffaf2',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        {staffName}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 10.5,
+                          color: 'rgba(235, 224, 212, 0.65)',
+                          textTransform: 'capitalize',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap'
+                        }}
+                      >
+                        @{roleLabel}
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronsUpDown size={14} style={{ color: 'rgba(235,224,212,0.6)', flex: 'none' }} />
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="glass-profile-menu">
+                    <a
+                      href="https://kpp-silks.moganjana711.workers.dev"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-profile-action"
+                    >
+                      <ExternalLink size={12} /> Store
+                    </a>
+                    <button type="button" onClick={signOut} className="glass-profile-action">
+                      <LogOut size={12} /> Sign out
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       </aside>
+    );
+  };
 
-      {/* Main Content */}
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <header
-          style={{
-            height: 60,
-            background: '#fffdfa',
-            borderBottom: '1px solid var(--line)',
-            padding: '0 20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            position: 'sticky',
-            top: 0,
-            zIndex: 30
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+  return (
+    <div className={`erp-shell ${nightMode ? 'erp-night' : ''}`}>
+      {/* Desktop Persistent Floating Glass Sidebar */}
+      <div className="erp-desktop-sidebar-wrap hide-mobile">
+        {renderSidebar({
+          collapsed: desktopCollapsed,
+          onToggleCollapse: toggleDesktopCollapsed,
+          closeOnNavigate: false,
+          inputRef: searchInputRef
+        })}
+      </div>
+
+      {/* Main Content Area */}
+      <div className="erp-body">
+        <header className="erp-topbar">
+          <div className="erp-topbar-left">
             <button
               type="button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open admin menu"
+              className="erp-mobile-only-btn"
+              onClick={() => {
+                setMobileCollapsed(false);
+                setSidebarOpen(true);
+              }}
+              aria-label="Open glass sidebar menu"
               style={{
-                background: 'none',
+                background: 'var(--surface-alt)',
                 border: '1px solid var(--line)',
-                borderRadius: 4,
-                padding: 6,
+                borderRadius: 8,
+                padding: 7,
                 cursor: 'pointer',
-                color: 'var(--wine)'
+                color: 'var(--wine)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flex: 'none'
               }}
             >
-              <Menu size={18} />
+              <Menu size={17} />
             </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, color: 'var(--wine)' }}>
-              <BarChart3 size={16} />
-              <span>KPP Silks Operations Console</span>
+            <button
+              type="button"
+              className="erp-mobile-only-btn"
+              onClick={() => {
+                setMobileCollapsed(true);
+                setSidebarOpen(true);
+              }}
+              aria-label="Open slim icon rail"
+              title="Open slim icon rail"
+              style={{
+                background: 'var(--surface-alt)',
+                border: '1px solid var(--line)',
+                borderRadius: 8,
+                padding: 7,
+                cursor: 'pointer',
+                color: 'var(--wine)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flex: 'none'
+              }}
+            >
+              <PanelLeft size={17} />
+            </button>
+            <div className="erp-topbar-title">
+              <BarChart3 size={16} style={{ flex: 'none' }} />
+              <span>KPP Silks ERP</span>
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12 }}>
-            <span className="kpp-badge">{auth.adminMember.role.replace('_', ' ').toUpperCase()}</span>
+
+          <div className="erp-topbar-right">
+            <span className="kpp-badge erp-topbar-role-badge">
+              {roleLabel.toUpperCase()}
+            </span>
             <a
               href="https://kpp-silks.moganjana711.workers.dev"
               target="_blank"
               rel="noopener noreferrer"
-              style={{ color: 'var(--wine)', fontWeight: 600, textDecoration: 'underline' }}
+              className="erp-store-link"
             >
-              Live Store &rarr;
+              <span>Live Store</span>
+              <ExternalLink size={12} />
             </a>
           </div>
         </header>
 
-        <main style={{ padding: 'clamp(16px, 3vw, 28px)', flex: 1 }}>{children}</main>
+        <main className="erp-main">{children}</main>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Floating Glass Sidebar (Supports Both Expanded & Slim Icon Rail Modes) */}
       {sidebarOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 999, display: 'flex' }}>
-          <div
+        <div className="erp-mobile-overlay">
+          <div className="erp-mobile-scrim" onClick={() => setSidebarOpen(false)} />
+          <div className="erp-mobile-dock">
+            {renderSidebar({
+              collapsed: mobileCollapsed,
+              onToggleCollapse: () => setMobileCollapsed((v) => !v),
+              closeOnNavigate: true,
+              inputRef: searchInputRef
+            })}
+          </div>
+          <button
+            type="button"
+            className="erp-mobile-close-chip"
             onClick={() => setSidebarOpen(false)}
-            style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.55)' }}
-          />
-          <aside
-            style={{
-              position: 'relative',
-              width: 265,
-              background: '#241411',
-              color: '#fff',
-              padding: 16,
-              display: 'flex',
-              flexDirection: 'column',
-              overflowY: 'auto'
-            }}
+            aria-label="Close navigation drawer"
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <span className="font-serif" style={{ color: '#e0c18e', fontSize: 18 }}>KPP ERP</span>
-              <button type="button" onClick={() => setSidebarOpen(false)} style={{ background: 'none', border: 0, color: '#fff' }}>
-                <X size={20} />
-              </button>
-            </div>
-            <nav style={{ display: 'grid', gap: 6 }}>
-              {visibleNav.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setSidebarOpen(false)}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', borderRadius: 4, color: '#f5ede4' }}
-                  >
-                    <Icon size={16} />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-          </aside>
+            <X size={16} />
+          </button>
         </div>
       )}
     </div>

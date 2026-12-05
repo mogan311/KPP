@@ -122,7 +122,7 @@ export default function AdminPosPage() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
       <div className="kpp-card">
         <h1 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)' }}>Unified POS &amp; Counter Billing</h1>
         <p style={{ color: 'var(--muted)', margin: 0 }}>
@@ -163,7 +163,7 @@ export default function AdminPosPage() {
       )}
 
       <form onSubmit={handleCompleteSale} className="kpp-card" style={{ display: 'grid', gap: 18 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
           <label className="kpp-label">
             Invoice Date
             <input className="kpp-input" type="date" required value={invoiceDate} onChange={(e) => setInvoiceDate(e.target.value)} />
@@ -213,7 +213,7 @@ export default function AdminPosPage() {
 
         {/* SKU Picker */}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', background: '#faf5ee', padding: 12, borderRadius: 6 }}>
-          <select className="kpp-select" value={selectedProductId} onChange={(e) => setSelectedProductId(e.target.value)} style={{ flex: 1, minWidth: 240 }}>
+          <select className="kpp-select" value={selectedProductId} onChange={(e) => setSelectedProductId(e.target.value)} style={{ flex: '1 1 220px', minWidth: 0 }}>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
                 SKU #{p.sku} · {p.name} — {formatINR(p.price_inr)} (Stock: {p.stock_count})

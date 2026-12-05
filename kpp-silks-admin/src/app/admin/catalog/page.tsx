@@ -345,12 +345,12 @@ export default function AdminCatalogPage() {
   });
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 }}>
       {/* Product Upload / Edit Card */}
       <section className="kpp-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <div>
-            <h1 className="font-serif" style={{ margin: 0, color: 'var(--wine)', fontSize: 26 }}>
+          <div style={{ minWidth: 0 }}>
+            <h1 className="font-serif" style={{ margin: 0, color: 'var(--wine)', fontSize: 'clamp(22px, 5vw, 26px)' }}>
               {editingId ? `Edit Saree: ${name}` : 'Upload a New Saree'}
             </h1>
             <small style={{ color: 'var(--muted)' }}>
@@ -364,7 +364,7 @@ export default function AdminCatalogPage() {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 14, marginTop: 18 }}>
+        <form onSubmit={handleSubmit} className="erp-form-grid" style={{ marginTop: 18 }}>
           <label className="kpp-label">
             Saree Type *
             <select
@@ -499,13 +499,13 @@ export default function AdminCatalogPage() {
           )}
 
           {/* Collections */}
-          <div style={{ gridColumn: '1 / -1' }}>
+          <div style={{ gridColumn: '1 / -1', minWidth: 0 }}>
             <div style={{ fontSize: 12, fontWeight: 600, color: '#5b4d44', marginBottom: 6 }}>Collections *</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8 }}>
+            <div className="erp-collections-grid">
               {CANONICAL_COLLECTIONS.map((col) => {
                 const checked = collections.includes(col);
                 return (
-                  <label key={col} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: '#faf6f0', border: '1px solid var(--line)', borderRadius: 4, cursor: 'pointer', fontSize: 12.5 }}>
+                  <label key={col} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', background: '#faf6f0', border: '1px solid var(--line)', borderRadius: 4, cursor: 'pointer', fontSize: 12.5, minWidth: 0 }}>
                     <input
                       type="checkbox"
                       checked={checked}
@@ -590,7 +590,7 @@ export default function AdminCatalogPage() {
           </div>
 
           {/* Media Upload with Cropper */}
-          <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
+          <div className="erp-media-grid" style={{ gridColumn: '1 / -1' }}>
             <div style={{ border: '1px dashed #d5c4b1', padding: 12, borderRadius: 6 }}>
               <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 6 }}>Saree Photos (Unlimited, Free 4-Corner Cropper)</div>
               <input
@@ -725,16 +725,16 @@ export default function AdminCatalogPage() {
           <h2 className="font-serif" style={{ margin: 0, color: 'var(--wine)' }}>
             Live Catalog ({filteredProducts.length} active SKUs)
           </h2>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', width: '100%', maxWidth: 440 }}>
             <input
               type="search"
               className="kpp-input"
               placeholder="Search name, SKU, colour..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={{ width: 220 }}
+              style={{ flex: '1 1 190px', minWidth: 0 }}
             />
-            <select className="kpp-select" value={catFilter} onChange={(e) => setCatFilter(e.target.value)} style={{ width: 190 }}>
+            <select className="kpp-select" value={catFilter} onChange={(e) => setCatFilter(e.target.value)} style={{ flex: '1 1 170px', minWidth: 0 }}>
               <option value="">All Categories</option>
               {CANONICAL_CATEGORIES.map((c) => (
                 <option key={c} value={c}>{c}</option>

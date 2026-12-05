@@ -101,7 +101,7 @@ export default function SettingsAndAuditPage() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 }}>
       <div className="kpp-card">
         <h1 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)' }}>Business Settings, Staff Roles &amp; Audit Log</h1>
         {msg && <p style={{ color: 'var(--wine)', fontWeight: 700, marginBottom: 0 }}>{msg}</p>}
@@ -170,9 +170,9 @@ export default function SettingsAndAuditPage() {
         </p>
 
         <form onSubmit={handleAssignRole} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-          <input className="kpp-input" style={{ width: 240 }} type="email" required placeholder="Existing Auth User Email" value={staffEmail} onChange={(e) => setStaffEmail(e.target.value)} />
-          <input className="kpp-input" style={{ width: 180 }} placeholder="Full Name" value={staffName} onChange={(e) => setStaffName(e.target.value)} />
-          <select className="kpp-select" style={{ width: 200 }} value={staffRole} onChange={(e) => setStaffRole(e.target.value)}>
+          <input className="kpp-input" style={{ flex: '1 1 200px', minWidth: 0 }} type="email" required placeholder="Existing Auth User Email" value={staffEmail} onChange={(e) => setStaffEmail(e.target.value)} />
+          <input className="kpp-input" style={{ flex: '1 1 160px', minWidth: 0 }} placeholder="Full Name" value={staffName} onChange={(e) => setStaffName(e.target.value)} />
+          <select className="kpp-select" style={{ flex: '1 1 180px', minWidth: 0 }} value={staffRole} onChange={(e) => setStaffRole(e.target.value)}>
             <option value="owner">Owner</option>
             <option value="administrator">Administrator</option>
             <option value="inventory_manager">Inventory Manager</option>

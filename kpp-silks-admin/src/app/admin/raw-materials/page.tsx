@@ -286,7 +286,7 @@ export default function RawMaterialsPage() {
   });
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 }}>
       {/* Header + Workflow Stepper Banner */}
       <div className="kpp-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
         <div>
@@ -386,7 +386,7 @@ export default function RawMaterialsPage() {
         </div>
 
         <form onSubmit={handleAddStockSubmit} style={{ display: 'grid', gap: 14 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
             {entryMode === 'existing' ? (
               <label className="kpp-label">
                 Existing Raw Material Name *

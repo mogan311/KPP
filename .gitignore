@@ -31,3 +31,6 @@ dist/
 # OS metadata
 Thumbs.db
 .DS_Store
+
+# Local standalone 3D Web Engine (excluded from Git/Render deploys)
+3d-engine/

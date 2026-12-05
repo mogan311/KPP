@@ -75,7 +75,7 @@ export default function MonthlyClosePage() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
       <div className="kpp-card">
         <h1 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)' }}>Monthly Accounting Close &amp; Carryover</h1>
         <p style={{ color: 'var(--muted)' }}>

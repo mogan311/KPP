@@ -78,7 +78,7 @@ export default function AdminOrdersPage() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
       <div className="kpp-card">
         <h1 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)' }}>Customer Orders &amp; Fulfilment</h1>
         <p style={{ color: 'var(--muted)', margin: '0 0 12px' }}>

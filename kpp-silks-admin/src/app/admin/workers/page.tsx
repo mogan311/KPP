@@ -649,7 +649,7 @@ export default function WorkersProductionPage() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 }}>
       {/* TOP SUMMARY BAR: Store Stock Now, Out With Workers, Sarees Came Inside */}
       <div className="kpp-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
@@ -983,7 +983,7 @@ export default function WorkersProductionPage() {
                   Search by mobile number or name, then click <strong>Open Worker</strong> to assign sarees &amp; give raw materials.
                 </small>
               </div>
-              <div style={{ position: 'relative', minWidth: 270, flex: '0 1 340px' }}>
+              <div style={{ position: 'relative', minWidth: 0, width: '100%', flex: '1 1 240px', maxWidth: 340 }}>
                 <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--muted)' }} />
                 <input
                   className="kpp-input"
@@ -1348,7 +1348,7 @@ export default function WorkersProductionPage() {
 
           {/* TAB 2: RECEIVE FINISHED SAREE INSIDE (MINUSES WORKER OUT, RETURNS UNUSED) */}
           {workerTab === 'receive' && (
-            <section style={{ display: 'grid', gap: 16 }}>
+            <section style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
               {activeWorkerOrders.length === 0 ? (
                 <div className="kpp-card">
                   <p style={{ margin: 0, color: 'var(--muted)' }}>
@@ -1501,7 +1501,7 @@ export default function WorkersProductionPage() {
 
           {/* TAB 3: ASSIGNED & RECEIVED HISTORY */}
           {workerTab === 'history' && (
-            <div style={{ display: 'grid', gap: 18 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>
               <section className="kpp-card">
                 <h3 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)' }}>Assigned Sarees ({workerOrders.length})</h3>
                 <div className="kpp-table-wrap">

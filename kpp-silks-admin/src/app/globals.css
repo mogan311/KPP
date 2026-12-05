@@ -105,20 +105,34 @@ textarea {
 .kpp-card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: clamp(16px, 2.5vw, 26px);
+  border-radius: 8px;
+  padding: clamp(14px, 2.5vw, 26px);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .kpp-input,
 .kpp-select,
 .kpp-textarea {
   width: 100%;
+  max-width: 100%;
   padding: 10px 12px;
   border: 1px solid #d9cec0;
   border-radius: 4px;
   background: #fff;
   color: var(--ink);
   min-width: 0;
+}
+
+.kpp-select {
+  text-overflow: ellipsis;
+}
+
+input[type='file'] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 12.5px;
 }
 
 .kpp-input:focus,
@@ -134,6 +148,8 @@ textarea {
   font-size: 12px;
   font-weight: 600;
   color: #5b4d44;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .kpp-badge {
@@ -147,6 +163,7 @@ textarea {
   background: var(--gold-soft);
   color: #6b5235;
   border: 1px solid #e7d8c4;
+  white-space: nowrap;
 }
 
 .kpp-badge-success {
@@ -168,6 +185,9 @@ textarea {
 }
 
 .kpp-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -208,6 +228,778 @@ textarea {
   white-space: nowrap;
 }
 
+/* ==========================================================================
+   KPP Admin ERP Shell, Responsive Grid Safety & Floating Glass Sidebar
+   ========================================================================== */
+
+.erp-shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--cream);
+  color: var(--ink);
+  max-width: 100vw;
+  overflow-x: clip;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.erp-shell.erp-night {
+  --cream: #130f0e;
+  --surface: #1d1615;
+  --surface-alt: #271e1c;
+  --ink: #f3eae0;
+  --muted: #b8a89a;
+  --line: #3b2d2a;
+  --wine: #d4a65a;
+  --wine-dark: #bc8d42;
+  --gold-soft: #2c2118;
+}
+
+.erp-shell.erp-night .kpp-input,
+.erp-shell.erp-night .kpp-select,
+.erp-shell.erp-night .kpp-textarea {
+  background: #140f0e;
+  border-color: #3f302c;
+  color: #f3eae0;
+}
+
+.erp-shell.erp-night .kpp-label {
+  color: #d6c8ba;
+}
+
+.erp-shell.erp-night .kpp-btn {
+  color: #1c130d;
+}
+
+.erp-shell.erp-night .kpp-btn-secondary {
+  background: #271e1c;
+  color: #e7c98f;
+  border-color: #4a3934;
+}
+
+.erp-shell.erp-night [style*='#faf6f0'],
+.erp-shell.erp-night [style*='#faf5ee'],
+.erp-shell.erp-night [style*='#faf5ed'],
+.erp-shell.erp-night [style*='#f7f2eb'],
+.erp-shell.erp-night [style*='#fdf9f5'],
+.erp-shell.erp-night [style*='#fffdfa'] {
+  background: #251c1a !important;
+  color: #f3eae0 !important;
+  border-color: #3b2d2a !important;
+}
+
+.erp-body {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.erp-topbar {
+  height: 58px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 0 clamp(12px, 2.5vw, 22px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-width: 0;
+}
+
+.erp-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.erp-topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--wine);
+}
+
+.erp-topbar-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.erp-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.erp-store-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--wine);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  white-space: nowrap;
+}
+
+.erp-main {
+  padding: clamp(12px, 2.8vw, 28px);
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  overflow-x: clip;
+}
+
+/* Prevent CSS Grid children (tables, long selects, file inputs) from expanding page width */
+.erp-main > *,
+.erp-main > * > *,
+.erp-main section,
+.erp-main form,
+.erp-main article {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.erp-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.erp-collections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.erp-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Desktop Sticky Floating Glass Sidebar Wrapper */
+.erp-desktop-sidebar-wrap {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 12px 0 12px 12px;
+  flex: none;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+}
+
+/* Floating Glassmorphic Sidebar Card (Expanded & Slim Rail) */
+.glass-sidebar {
+  position: relative;
+  height: 100%;
+  width: 274px;
+  border-radius: 22px;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  color: #f4efe8;
+  background: linear-gradient(
+      165deg,
+      rgba(36, 26, 24, 0.86) 0%,
+      rgba(22, 16, 15, 0.9) 55%,
+      rgba(27, 20, 18, 0.88) 100%
+    );
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 24px 54px rgba(15, 8, 7, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), padding 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+.glass-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(150px 180px at 78% 44%, rgba(196, 242, 54, 0.16), transparent 72%),
+    radial-gradient(160px 140px at 18% 12%, rgba(227, 181, 99, 0.14), transparent 72%);
+  z-index: 0;
+}
+
+.glass-sidebar.is-collapsed {
+  width: 66px;
+  padding: 14px 9px 12px;
+}
+
+.glass-sidebar-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* Floating Edge Toggle Button (< / >) + Hover "Expand" Pill */
+.glass-edge-toggle-wrap {
+  position: absolute;
+  top: 20px;
+  right: -13px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.glass-edge-toggle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: #f9f6f0;
+  color: #1f1715;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.glass-edge-toggle:hover {
+  transform: scale(1.07);
+  background: #ffffff;
+}
+
+.glass-expand-tooltip {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #f7f3ec;
+  background: rgba(34, 25, 23, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  white-space: nowrap;
+}
+
+.glass-edge-toggle-wrap:hover .glass-expand-tooltip,
+.glass-edge-toggle:focus-visible + .glass-expand-tooltip {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Brand Header */
+.glass-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 12px;
+}
+
+.glass-sidebar.is-collapsed .glass-brand-row {
+  justify-content: center;
+  padding: 2px 0 10px;
+}
+
+.glass-brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 32% 30%, #d8ff49, #9bd81c);
+  color: #16180f;
+  box-shadow: 0 0 18px rgba(188, 240, 44, 0.36);
+}
+
+.glass-brand-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.glass-brand-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fffaf2;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.glass-brand-sub {
+  font-size: 11px;
+  color: rgba(235, 224, 212, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Search Bar / Collapsed Search Button */
+.glass-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 12px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.glass-search-box:focus-within {
+  border-color: rgba(216, 255, 73, 0.45);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.glass-search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #f8f2ea;
+  font-size: 12.5px;
+}
+
+.glass-search-input::placeholder {
+  color: rgba(235, 224, 212, 0.56);
+}
+
+.glass-kbd {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(235, 224, 212, 0.72);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex: none;
+}
+
+.glass-rail-icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(244, 236, 226, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.glass-rail-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.glass-rail-icon-btn.is-active {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.glass-rail-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid #201715;
+}
+
+.glass-rail-tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  opacity: 0;
+  pointer-events: none;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #f8f2ea;
+  background: rgba(28, 20, 18, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 60;
+}
+
+.glass-rail-icon-btn:hover .glass-rail-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Scrollable Nav Area */
+.glass-nav-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+
+.glass-sidebar.is-collapsed .glass-nav-scroll {
+  overflow-y: auto;
+  overflow-x: visible;
+  padding-right: 0;
+}
+
+.glass-nav-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.glass-nav-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+}
+
+.glass-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(235, 224, 212, 0.48);
+  padding: 8px 10px 4px;
+}
+
+.glass-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.11);
+  margin: 6px 8px;
+  flex: none;
+}
+
+.glass-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(244, 236, 226, 0.84);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+
+.glass-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.glass-nav-item.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.glass-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.glass-nav-left span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glass-pill-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f4efe8;
+  flex: none;
+}
+
+.glass-pill-badge.is-lime {
+  background: #c5f039;
+  border-color: #d6fb61;
+  color: #141a09;
+  font-weight: 700;
+}
+
+.glass-dot-inline {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Tree Connectors (Projects -> Sub-items aesthetic from Screenshot 1) */
+.glass-tree-list {
+  position: relative;
+  margin: 2px 0 4px 19px;
+  padding-left: 14px;
+  display: grid;
+  gap: 2px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.glass-tree-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: rgba(244, 236, 226, 0.78);
+  border: 1px solid transparent;
+  transition: all 0.16s ease;
+}
+
+.glass-tree-item::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.glass-tree-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.glass-tree-item.is-active {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Footer Utility Toggle & Profile */
+.glass-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  display: grid;
+  gap: 8px;
+}
+
+.glass-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: rgba(244, 236, 226, 0.85);
+}
+
+.glass-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.18s ease;
+}
+
+.glass-switch.is-on {
+  background: #c5f039;
+  border-color: #d6fb61;
+}
+
+.glass-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  transition: transform 0.18s ease;
+}
+
+.glass-switch.is-on .glass-switch-thumb {
+  transform: translateX(16px);
+  background: #141a09;
+}
+
+.glass-profile-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f4efe8;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.16s ease;
+}
+
+.glass-profile-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.glass-avatar {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: #c5f039;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+}
+
+.glass-online-dot {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34d399;
+  border: 2px solid #201715;
+}
+
+.glass-profile-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px 2px 0;
+}
+
+.glass-profile-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #f4efe8;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.glass-profile-action:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Mobile Floating Drawer Overlay + Left Rail Dock */
+.erp-mobile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  padding: 12px;
+  pointer-events: auto;
+}
+
+.erp-mobile-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 10, 9, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.erp-mobile-dock {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-height: calc(100dvh - 24px);
+  display: flex;
+}
+
+.erp-mobile-close-chip {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(28, 20, 18, 0.84);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.erp-mobile-only-btn {
+  display: none;
+}
+
 @media (max-width: 860px) {
   .shop-layout-grid {
     grid-template-columns: 1fr !important;
@@ -218,7 +1010,33 @@ textarea {
   .hide-mobile {
     display: none !important;
   }
-  .mobile-menu-trigger {
+  .mobile-menu-trigger,
+  .erp-mobile-only-btn {
     display: inline-flex !important;
+  }
+  .glass-sidebar {
+    width: min(290px, calc(100vw - 44px));
+  }
+  .glass-sidebar.is-collapsed {
+    width: 64px;
+  }
+}
+
+@media (max-width: 640px) {
+  .erp-form-grid,
+  .erp-collections-grid,
+  .erp-media-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .erp-main h1 {
+    font-size: 22px !important;
+    line-height: 1.25;
+  }
+  .erp-main small {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .erp-topbar-role-badge {
+    display: none;
   }
 }

@@ -65,7 +65,7 @@ export default function AdminDashboardPage() {
   if (!data) return null;
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 className="font-serif" style={{ margin: 0, color: 'var(--wine)', fontSize: 28 }}>
@@ -109,7 +109,7 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Primary KPI Grid */}
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
         <div className="kpp-card">
           <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 700 }}>
             Registered Customers
@@ -160,7 +160,7 @@ export default function AdminDashboardPage() {
       </section>
 
       {/* Orders, Raw Materials & Production */}
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: 16 }}>
         <div className="kpp-card">
           <h2 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)', fontSize: 20 }}>
             Orders by Operational Status

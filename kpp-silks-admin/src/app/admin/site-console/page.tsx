@@ -83,7 +83,7 @@ export default function SiteConsolePage() {
     .sort((a, b) => (a.handloom8_order || 999) - (b.handloom8_order || 999));
 
   return (
-    <div style={{ display: 'grid', gap: 22 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 22 }}>
       <div className="kpp-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 className="font-serif" style={{ margin: 0, color: 'var(--wine)' }}>Site Console &amp; Storefront Editor</h1>
@@ -107,7 +107,7 @@ export default function SiteConsolePage() {
       {msg && <div className="kpp-card" style={{ color: 'var(--wine)', fontWeight: 700, padding: 12 }}>{msg}</div>}
 
       {/* Top 8 & Handwoven 8 Ordered Showcases */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 18 }}>
         {[
           { key: 'top8' as const, title: 'Top 8 Showcase', items: top8Items, addId: top8AddId, setAddId: setTop8AddId },
           { key: 'handloom8' as const, title: 'Handwoven Linen & Soft Silk 8', items: hand8Items, addId: hand8AddId, setAddId: setHand8AddId }
@@ -188,7 +188,7 @@ export default function SiteConsolePage() {
       {/* 4 Core Weave Categories */}
       <section className="kpp-card">
         <h2 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)' }}>Categories (4 Core Weaves)</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 230px), 1fr))', gap: 14 }}>
           {config.categories.map((cat, idx) => (
             <div key={cat.name} style={{ padding: 14, border: '1px solid var(--line)', borderRadius: 6, background: '#faf6f0', display: 'grid', gap: 10 }}>
               <strong style={{ color: 'var(--wine)' }}>{cat.name}</strong>
@@ -225,7 +225,7 @@ export default function SiteConsolePage() {
       </section>
 
       {/* Hero, Festival & Craft Media */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 18 }}>
         <section className="kpp-card" style={{ display: 'grid', gap: 10 }}>
           <h2 className="font-serif" style={{ margin: 0, color: 'var(--wine)' }}>Hero Media</h2>
           <label className="kpp-label">
@@ -297,7 +297,7 @@ export default function SiteConsolePage() {
           </label>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+        <div className="erp-form-grid" style={{ marginTop: 12 }}>
           <label className="kpp-label">Offer Section Name<input className="kpp-input" value={config.offers.name} onChange={(e) => setConfig({ ...config, offers: { ...config.offers, name: e.target.value } })} /></label>
           <label className="kpp-label">Subtitle<input className="kpp-input" value={config.offers.subtitle} onChange={(e) => setConfig({ ...config, offers: { ...config.offers, subtitle: e.target.value } })} /></label>
         </div>
@@ -368,7 +368,7 @@ export default function SiteConsolePage() {
       <section className="kpp-card">
         <h2 className="font-serif" style={{ marginTop: 0, color: 'var(--wine)' }}>Custom Colour Swatches</h2>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-          <input className="kpp-input" style={{ width: 220 }} placeholder="Colour Name" value={newColorName} onChange={(e) => setNewColorName(e.target.value)} />
+          <input className="kpp-input" style={{ flex: '1 1 180px', maxWidth: 260 }} placeholder="Colour Name" value={newColorName} onChange={(e) => setNewColorName(e.target.value)} />
           <input type="color" value={newColorHex} onChange={(e) => setNewColorHex(e.target.value)} style={{ height: 40, width: 54 }} />
           <button
             type="button"

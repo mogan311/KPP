@@ -42,23 +42,23 @@ export default function SalesLedgerPage() {
   };
 
   return (
-    <div style={{ display: 'grid', gap: 20 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 20 }}>
       <div className="kpp-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
           <div>
             <h1 className="font-serif" style={{ margin: 0, color: 'var(--wine)' }}>Sales Ledger &amp; Invoice Archive</h1>
             <small style={{ color: 'var(--muted)' }}>Unified online and POS tax invoices with immutable tax snapshots and PDFs.</small>
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', width: '100%', maxWidth: 400 }}>
             <input
               type="search"
               className="kpp-input"
               placeholder="Search bill no, customer..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={{ width: 220 }}
+              style={{ flex: '1 1 180px', minWidth: 0 }}
             />
-            <select className="kpp-select" value={channel} onChange={(e) => setChannel(e.target.value)} style={{ width: 140 }}>
+            <select className="kpp-select" value={channel} onChange={(e) => setChannel(e.target.value)} style={{ flex: '0 1 140px', minWidth: 0 }}>
               <option value="">All Channels</option>
               <option value="online">Online</option>
               <option value="pos">POS</option>
