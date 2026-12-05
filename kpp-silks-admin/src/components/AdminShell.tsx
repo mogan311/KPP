@@ -245,7 +245,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               Password
               <PasswordInput
                 required
-                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />

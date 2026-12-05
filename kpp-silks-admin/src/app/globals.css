@@ -142,9 +142,14 @@ input[type='file'] {
   border-color: var(--wine);
 }
 
-input[type='password']::-ms-reveal,
-input[type='password']::-ms-clear {
-  display: none;
+.kpp-label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5b4d44;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .kpp-password-wrap {
@@ -153,6 +158,10 @@ input[type='password']::-ms-clear {
   align-items: center;
   width: 100%;
   min-width: 0;
+}
+
+.kpp-password-input {
+  padding-right: 40px;
 }
 
 .kpp-password-toggle {
@@ -174,19 +183,11 @@ input[type='password']::-ms-clear {
   transition: color 0.16s ease, background 0.16s ease;
 }
 
-.kpp-password-toggle:hover {
+.kpp-password-toggle:hover,
+.kpp-password-toggle:focus-visible {
   color: var(--wine);
   background: rgba(84, 30, 41, 0.08);
-}
-
-.kpp-label {
-  display: grid;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #5b4d44;
-  min-width: 0;
-  max-width: 100%;
+  outline: none;
 }
 
 .kpp-badge {

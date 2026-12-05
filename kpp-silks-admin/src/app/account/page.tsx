@@ -189,13 +189,7 @@ export default function AccountPage() {
               </label>
               <label className="kpp-label">
                 Password
-                <PasswordInput
-                  required
-                  minLength={6}
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                <PasswordInput required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
               </label>
               {authMsg && <p style={{ margin: 0, color: 'var(--wine)', fontSize: 12.5 }}>{authMsg}</p>}
               <button type="submit" disabled={busy} className="kpp-btn">

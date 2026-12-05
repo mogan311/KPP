@@ -3,13 +3,12 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 
-export interface PasswordInputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {}
+export type PasswordInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>;
 
 /**
- * Password input with an accessible show/hide eye toggle so users can verify typed characters.
+ * Reusable password input with an accessible Show/Hide eye toggle button.
  */
-export function PasswordInput({ className = 'kpp-input', style, ...props }: PasswordInputProps) {
+export function PasswordInput({ className = '', style, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
 
   return (
@@ -17,18 +16,19 @@ export function PasswordInput({ className = 'kpp-input', style, ...props }: Pass
       <input
         {...props}
         type={visible ? 'text' : 'password'}
-        className={className}
-        style={{ paddingRight: 40, ...style }}
+        className={`kpp-input kpp-password-input ${className}`.trim()}
+        style={style}
       />
       <button
         type="button"
         className="kpp-password-toggle"
-        onClick={() => setVisible((v) => !v)}
+        onClick={() => setVisible((prev) => !prev)}
+        onMouseDown={(e) => e.preventDefault()}
         aria-label={visible ? 'Hide password' : 'Show password'}
         aria-pressed={visible}
         title={visible ? 'Hide password' : 'Show password'}
       >
-        {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+        {visible ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>
     </div>
   );
