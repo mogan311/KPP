@@ -142,6 +142,43 @@ input[type='file'] {
   border-color: var(--wine);
 }
 
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
+.kpp-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.kpp-password-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.16s ease, background 0.16s ease;
+}
+
+.kpp-password-toggle:hover {
+  color: var(--wine);
+  background: rgba(84, 30, 41, 0.08);
+}
+
 .kpp-label {
   display: grid;
   gap: 5px;

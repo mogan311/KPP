@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { StoreFooter } from '@/components/StoreFooter';
 import { StoreHeader } from '@/components/StoreHeader';
+import { PasswordInput } from '@/components/PasswordInput';
 import { useStore } from '@/components/StoreProvider';
 import { INDIAN_STATES } from '@/lib/constants';
 import { formatDateIN, formatINR } from '@/lib/format';
@@ -188,7 +189,13 @@ export default function AccountPage() {
               </label>
               <label className="kpp-label">
                 Password
-                <input className="kpp-input" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <PasswordInput
+                  required
+                  minLength={6}
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
               </label>
               {authMsg && <p style={{ margin: 0, color: 'var(--wine)', fontSize: 12.5 }}>{authMsg}</p>}
               <button type="submit" disabled={busy} className="kpp-btn">

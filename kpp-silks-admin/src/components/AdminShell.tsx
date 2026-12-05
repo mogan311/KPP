@@ -31,6 +31,7 @@ import {
   X
 } from 'lucide-react';
 import type { PermissionKey } from '@/lib/types';
+import { PasswordInput } from './PasswordInput';
 import { useStore } from './StoreProvider';
 
 interface NavItem {
@@ -242,10 +243,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </label>
             <label className="kpp-label">
               Password
-              <input
-                className="kpp-input"
-                type="password"
+              <PasswordInput
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
