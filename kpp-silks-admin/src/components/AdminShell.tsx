@@ -47,15 +47,15 @@ interface NavItem {
 
 const ADMIN_NAV: NavItem[] = [
   { label: 'Dashboard', href: '/admin', permission: 'dashboard:read', icon: LayoutDashboard, section: 'main' },
-  { label: 'Orders', href: '/admin/orders', permission: 'orders:read', icon: ShoppingCart, section: 'main', dotColor: '#c5f039' },
+  { label: 'Orders', href: '/admin/orders', permission: 'orders:read', icon: ShoppingCart, section: 'main', dotColor: '#ebc26b' },
   { label: 'Catalog', href: '/admin/catalog', permission: 'catalog:read', icon: Package, section: 'main' },
   { label: 'Billing / POS', href: '/admin/pos', permission: 'billing:pos', icon: Receipt, section: 'main' },
-  { label: 'Raw Materials', href: '/admin/raw-materials', permission: 'inventory:read', icon: Boxes, section: 'operations', dotColor: '#c5f039' },
-  { label: 'Workers & Loom', href: '/admin/workers', permission: 'production:read', icon: Factory, section: 'operations', dotColor: '#f59e0b' },
-  { label: 'Site Console', href: '/admin/site-console', permission: 'site:read', icon: Globe, section: 'operations', dotColor: '#a78bfa' },
+  { label: 'Raw Materials', href: '/admin/raw-materials', permission: 'inventory:read', icon: Boxes, section: 'operations', dotColor: '#ebc26b' },
+  { label: 'Workers & Loom', href: '/admin/workers', permission: 'production:read', icon: Factory, section: 'operations', dotColor: '#7ea6ff' },
+  { label: 'Site Console', href: '/admin/site-console', permission: 'site:read', icon: Globe, section: 'operations', dotColor: '#34d399' },
   { label: 'Sales Ledger', href: '/admin/sales-ledger', permission: 'billing:read', icon: BookOpen, section: 'finance', dotColor: '#38bdf8' },
-  { label: 'GST Reports', href: '/admin/reports', permission: 'accounting:read', icon: FileSpreadsheet, section: 'finance', dotColor: '#e2c07d' },
-  { label: 'Monthly Close', href: '/admin/monthly-close', permission: 'accounting:read', icon: CalendarCheck, section: 'finance', dotColor: '#fb7185' },
+  { label: 'GST Reports', href: '/admin/reports', permission: 'accounting:read', icon: FileSpreadsheet, section: 'finance', dotColor: '#f5c76e' },
+  { label: 'Monthly Close', href: '/admin/monthly-close', permission: 'accounting:read', icon: CalendarCheck, section: 'finance', dotColor: '#c084fc' },
   { label: 'Settings', href: '/admin/settings', permission: 'dashboard:read', icon: Settings, section: 'system' }
 ];
 
@@ -511,7 +511,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                             >
                               <span
                                 className="glass-dot-inline"
-                                style={{ background: item.dotColor || '#c5f039' }}
+                                style={{ background: item.dotColor || '#ebc26b' }}
                               />
                               <span>{item.label}</span>
                             </Link>
