@@ -9,8 +9,6 @@ import {
   Boxes,
   CalendarCheck,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronsUpDown,
   ChevronUp,
   ExternalLink,
@@ -30,8 +28,7 @@ import {
   ShoppingCart,
   Sparkles,
   Sun,
-  X,
-  Zap
+  X
 } from 'lucide-react';
 import type { PermissionKey } from '@/lib/types';
 import { useStore } from './StoreProvider';
@@ -301,32 +298,34 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     return (
       <aside className={`glass-sidebar ${collapsed ? 'is-collapsed' : ''}`} aria-label="KPP ERP Navigation">
-        {/* Floating Circular Collapse / Expand Edge Handle */}
-        <div className="glass-edge-toggle-wrap">
-          <button
-            type="button"
-            className="glass-edge-toggle"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
-          </button>
-          {collapsed && <span className="glass-expand-tooltip">Expand</span>}
-        </div>
-
         <div className="glass-sidebar-inner">
-          {/* Brand Header */}
-          <Link href="/admin" onClick={handleNavClick} className="glass-brand-row">
-            <span className="glass-brand-badge">
-              <Zap size={17} strokeWidth={2.4} />
-            </span>
+          {/* Brand Header (Logo symbol toggles Expand / Collapse) */}
+          <div className="glass-brand-row">
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="glass-logo-toggle"
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+            >
+              <span className="glass-brand-badge">
+                <img
+                  src="/kpp-logo.png"
+                  alt="KPP Silks"
+                  className="glass-brand-logo-img"
+                />
+              </span>
+              <span className="glass-logo-tooltip">
+                {collapsed ? 'Expand' : 'Collapse'}
+              </span>
+            </button>
             {!collapsed && (
-              <span className="glass-brand-text">
+              <Link href="/admin" onClick={handleNavClick} className="glass-brand-text">
                 <span className="glass-brand-name">KPP Silks</span>
                 <span className="glass-brand-sub">ERP &amp; Loom Workspace</span>
-              </span>
+              </Link>
             )}
-          </Link>
+          </div>
 
           {/* Search Bar (Expanded) / Search Icon (Collapsed) */}
           {collapsed ? (
