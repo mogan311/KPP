@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -21,7 +21,8 @@ import {
   Menu,
   Moon,
   Package,
-  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Receipt,
   Search,
   Settings,
@@ -41,6 +42,12 @@ interface NavItem {
   icon: React.ComponentType<{ size?: number }>;
   section: 'main' | 'operations' | 'finance' | 'system';
   dotColor?: string;
+}
+
+interface FloatingTooltipState {
+  text: string;
+  top: number;
+  left: number;
 }
 
 const ADMIN_NAV: NavItem[] = [
@@ -63,15 +70,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
-  const [mobileCollapsed, setMobileCollapsed] = useState(false);
+  const [mobileRailHidden, setMobileRailHidden] = useState(false);
   const [nightMode, setNightMode] = useState(false);
   const [toolQuery, setToolQuery] = useState('');
   const [opsGroupOpen, setOpsGroupOpen] = useState(true);
   const [financeGroupOpen, setFinanceGroupOpen] = useState(true);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [pendingOrdersCount, setPendingOrdersCount] = useState<number | null>(null);
+  const [railTooltip, setRailTooltip] = useState<FloatingTooltipState | null>(null);
 
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const desktopSearchRef = useRef<HTMLInputElement | null>(null);
+  const mobileSearchRef = useRef<HTMLInputElement | null>(null);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -82,6 +91,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     try {
       const savedCollapse = localStorage.getItem('kpp-erp-sidebar-collapsed');
       if (savedCollapse === '1') setDesktopCollapsed(true);
+      const savedMobileHide = localStorage.getItem('kpp-erp-mobile-rail-hidden');
+      if (savedMobileHide === '1') setMobileRailHidden(true);
       const savedNight = localStorage.getItem('kpp-erp-night-mode');
       if (savedNight === '1') setNightMode(true);
     } catch {
@@ -90,16 +101,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    setRailTooltip(null);
+  }, [pathname, desktopCollapsed, sidebarOpen]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (window.innerWidth <= 768) {
           setSidebarOpen(true);
-          setMobileCollapsed(false);
+          setTimeout(() => mobileSearchRef.current?.focus(), 60);
         } else {
           setDesktopCollapsed(false);
+          setTimeout(() => desktopSearchRef.current?.focus(), 60);
         }
-        setTimeout(() => searchInputRef.current?.focus(), 60);
       } else if (e.key === 'Escape' && sidebarOpen) {
         setSidebarOpen(false);
       }
@@ -127,11 +142,41 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     };
   }, [auth.authenticated, auth.adminMember]);
 
+  const showFloatingTooltip = useCallback((target: HTMLElement, text: string) => {
+    if (typeof window === 'undefined') return;
+    const canHover = window.matchMedia?.('(hover: hover)')?.matches ?? true;
+    if (!canHover) return;
+    const rect = target.getBoundingClientRect();
+    setRailTooltip({
+      text,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 12
+    });
+  }, []);
+
+  const hideFloatingTooltip = useCallback(() => {
+    setRailTooltip(null);
+  }, []);
+
   const toggleDesktopCollapsed = () => {
+    setRailTooltip(null);
     setDesktopCollapsed((prev) => {
       const next = !prev;
       try {
         localStorage.setItem('kpp-erp-sidebar-collapsed', next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const toggleMobileRailHidden = () => {
+    setRailTooltip(null);
+    setMobileRailHidden((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('kpp-erp-mobile-rail-hidden', next ? '1' : '0');
       } catch {
         // ignore
       }
@@ -196,8 +241,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (!auth.authenticated || !auth.adminMember) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--cream)', padding: 20 }}>
-        <div className="kpp-card" style={{ maxWidth: 460, margin: '48px auto' }}>
+      <div style={{ minHeight: '100vh', background: 'var(--cream)', padding: 'clamp(14px, 4vw, 24px)' }}>
+        <div className="kpp-card" style={{ maxWidth: 460, margin: 'clamp(16px, 5vw, 48px) auto' }}>
           <span className="kpp-badge" style={{ marginBottom: 8 }}>Authorized Staff Only</span>
           <h1 className="font-serif" style={{ color: 'var(--wine)', margin: '4px 0 8px' }}>
             KPP Silks ERP Sign In
@@ -273,6 +318,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const isRouteActive = (href: string) =>
     href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
 
+  const activeNavLabel = ADMIN_NAV.find((item) => isRouteActive(item.href))?.label ?? 'Operations Console';
   const mainItems = visibleNav.filter((i) => i.section === 'main');
   const opsItems = visibleNav.filter((i) => i.section === 'operations');
   const financeItems = visibleNav.filter((i) => i.section === 'finance');
@@ -285,15 +331,26 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     collapsed: boolean;
     onToggleCollapse: () => void;
     closeOnNavigate: boolean;
-    inputRef?: React.RefObject<HTMLInputElement | null>;
+    inputRef: React.RefObject<HTMLInputElement | null>;
   }) => {
     const { collapsed, onToggleCollapse, closeOnNavigate, inputRef } = opts;
 
     const handleNavClick = () => {
+      setRailTooltip(null);
       if (closeOnNavigate) {
         setSidebarOpen(false);
       }
     };
+
+    const tooltipHandlers = (text: string) =>
+      collapsed
+        ? {
+            onMouseEnter: (e: React.MouseEvent<HTMLElement>) => showFloatingTooltip(e.currentTarget, text),
+            onMouseLeave: hideFloatingTooltip,
+            onFocus: (e: React.FocusEvent<HTMLElement>) => showFloatingTooltip(e.currentTarget, text),
+            onBlur: hideFloatingTooltip
+          }
+        : {};
 
     return (
       <aside className={`glass-sidebar ${collapsed ? 'is-collapsed' : ''}`} aria-label="KPP ERP Navigation">
@@ -302,10 +359,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="glass-brand-row">
             <button
               type="button"
-              onClick={onToggleCollapse}
+              onClick={() => {
+                setRailTooltip(null);
+                onToggleCollapse();
+              }}
               className="glass-logo-toggle"
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-expanded={!collapsed}
+              {...tooltipHandlers('Expand')}
             >
               <span className="glass-brand-badge">
                 <img
@@ -314,9 +375,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   className="glass-brand-logo-img"
                 />
               </span>
-              <span className="glass-logo-tooltip">
-                {collapsed ? 'Expand' : 'Collapse'}
-              </span>
+              {!collapsed && (
+                <span className="glass-logo-tooltip">Collapse</span>
+              )}
             </button>
             {!collapsed && (
               <Link href="/admin" onClick={handleNavClick} className="glass-brand-text">
@@ -332,14 +393,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               type="button"
               className="glass-rail-icon-btn"
               onClick={() => {
+                setRailTooltip(null);
                 onToggleCollapse();
-                setTimeout(() => searchInputRef.current?.focus(), 80);
+                setTimeout(() => inputRef.current?.focus(), 90);
               }}
               aria-label="Search tools"
               style={{ marginBottom: 4 }}
+              {...tooltipHandlers('Search tools')}
             >
               <Search size={17} />
-              <span className="glass-rail-tooltip">Search tools</span>
             </button>
           ) : (
             <div className="glass-search-box">
@@ -376,7 +438,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           )}
 
           {/* Navigation Content */}
-          <nav className="glass-nav-scroll">
+          <nav className="glass-nav-scroll" onScroll={hideFloatingTooltip}>
             {collapsed ? (
               <>
                 <div className="glass-divider" />
@@ -385,6 +447,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   const active = isRouteActive(item.href);
                   const showDot =
                     item.dotColor && (item.href !== '/admin/orders' || (pendingOrdersCount ?? 0) > 0);
+                  const tip =
+                    item.href === '/admin/orders' && pendingOrdersCount !== null
+                      ? `${item.label} (${pendingOrdersCount})`
+                      : item.label;
                   return (
                     <Link
                       key={item.href}
@@ -392,17 +458,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       onClick={handleNavClick}
                       className={`glass-rail-icon-btn ${active ? 'is-active' : ''}`}
                       aria-label={item.label}
+                      {...tooltipHandlers(tip)}
                     >
                       <Icon size={17} />
                       {showDot && (
                         <span className="glass-rail-dot" style={{ background: item.dotColor }} />
                       )}
-                      <span className="glass-rail-tooltip">
-                        {item.label}
-                        {item.href === '/admin/orders' && pendingOrdersCount !== null
-                          ? ` (${pendingOrdersCount})`
-                          : ''}
-                      </span>
                     </Link>
                   );
                 })}
@@ -419,12 +480,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       onClick={handleNavClick}
                       className={`glass-rail-icon-btn ${active ? 'is-active' : ''}`}
                       aria-label={item.label}
+                      {...tooltipHandlers(item.label)}
                     >
                       <Icon size={17} />
                       {item.dotColor && (
                         <span className="glass-rail-dot" style={{ background: item.dotColor }} />
                       )}
-                      <span className="glass-rail-tooltip">{item.label}</span>
                     </Link>
                   );
                 })}
@@ -440,9 +501,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       onClick={handleNavClick}
                       className={`glass-rail-icon-btn ${active ? 'is-active' : ''}`}
                       aria-label={item.label}
+                      {...tooltipHandlers(item.label)}
                     >
                       <Icon size={17} />
-                      <span className="glass-rail-tooltip">{item.label}</span>
                     </Link>
                   );
                 })}
@@ -594,26 +655,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   className="glass-rail-icon-btn"
                   onClick={toggleNightMode}
                   aria-label="Toggle night mode"
+                  {...tooltipHandlers(nightMode ? 'Day mode' : 'Night mode')}
                 >
                   {nightMode ? <Moon size={16} /> : <Sun size={16} />}
-                  <span className="glass-rail-tooltip">
-                    {nightMode ? 'Day mode' : 'Night mode'}
-                  </span>
                 </button>
                 <button
                   type="button"
                   className="glass-rail-icon-btn"
                   onClick={() => {
+                    setRailTooltip(null);
                     onToggleCollapse();
                     setProfileMenuOpen(true);
                   }}
                   aria-label="Staff account menu"
+                  {...tooltipHandlers(staffName)}
                 >
                   <span className="glass-avatar" style={{ width: 30, height: 30 }}>
                     {staffInitial}
                     <span className="glass-online-dot" />
                   </span>
-                  <span className="glass-rail-tooltip">{staffName}</span>
                 </button>
               </>
             ) : (
@@ -707,22 +767,50 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           collapsed: desktopCollapsed,
           onToggleCollapse: toggleDesktopCollapsed,
           closeOnNavigate: false,
-          inputRef: searchInputRef
+          inputRef: desktopSearchRef
+        })}
+      </div>
+
+      {/* Mobile Persistent Docked Slim Glass Icon Rail (Non-blocking beside page) */}
+      <div className={`erp-mobile-rail-dock ${mobileRailHidden || sidebarOpen ? 'is-hidden' : ''}`}>
+        {renderSidebar({
+          collapsed: true,
+          onToggleCollapse: () => setSidebarOpen(true),
+          closeOnNavigate: false,
+          inputRef: mobileSearchRef
         })}
       </div>
 
       {/* Main Content Area */}
-      <div className="erp-body">
+      <div className={`erp-body ${mobileRailHidden ? '' : 'has-mobile-rail'}`}>
         <header className="erp-topbar">
           <div className="erp-topbar-left">
             <button
               type="button"
               className="erp-mobile-only-btn"
-              onClick={() => {
-                setMobileCollapsed(false);
-                setSidebarOpen(true);
+              onClick={toggleMobileRailHidden}
+              aria-label={mobileRailHidden ? 'Show slim icon rail' : 'Hide slim icon rail'}
+              title={mobileRailHidden ? 'Show slim icon rail' : 'Hide slim icon rail'}
+              style={{
+                background: 'var(--surface-alt)',
+                border: '1px solid var(--line)',
+                borderRadius: 8,
+                padding: 7,
+                cursor: 'pointer',
+                color: 'var(--wine)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flex: 'none'
               }}
-              aria-label="Open glass sidebar menu"
+            >
+              {mobileRailHidden ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            </button>
+            <button
+              type="button"
+              className="erp-mobile-only-btn"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open full glass menu"
+              title="Open full menu"
               style={{
                 background: 'var(--surface-alt)',
                 border: '1px solid var(--line)',
@@ -737,32 +825,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               <Menu size={17} />
             </button>
-            <button
-              type="button"
-              className="erp-mobile-only-btn"
-              onClick={() => {
-                setMobileCollapsed(true);
-                setSidebarOpen(true);
-              }}
-              aria-label="Open slim icon rail"
-              title="Open slim icon rail"
-              style={{
-                background: 'var(--surface-alt)',
-                border: '1px solid var(--line)',
-                borderRadius: 8,
-                padding: 7,
-                cursor: 'pointer',
-                color: 'var(--wine)',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flex: 'none'
-              }}
-            >
-              <PanelLeft size={17} />
-            </button>
             <div className="erp-topbar-title">
               <BarChart3 size={16} style={{ flex: 'none' }} />
-              <span>KPP Silks ERP</span>
+              <span>KPP Silks &middot; {activeNavLabel}</span>
             </div>
           </div>
 
@@ -785,16 +850,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <main className="erp-main">{children}</main>
       </div>
 
-      {/* Mobile Floating Glass Sidebar (Supports Both Expanded & Slim Icon Rail Modes) */}
+      {/* Mobile Expanded Floating Glass Drawer Overlay */}
       {sidebarOpen && (
         <div className="erp-mobile-overlay">
           <div className="erp-mobile-scrim" onClick={() => setSidebarOpen(false)} />
           <div className="erp-mobile-dock">
             {renderSidebar({
-              collapsed: mobileCollapsed,
-              onToggleCollapse: () => setMobileCollapsed((v) => !v),
+              collapsed: false,
+              onToggleCollapse: () => setSidebarOpen(false),
               closeOnNavigate: true,
-              inputRef: searchInputRef
+              inputRef: mobileSearchRef
             })}
           </div>
           <button
@@ -805,6 +870,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           >
             <X size={16} />
           </button>
+        </div>
+      )}
+
+      {/* Non-clipped Fixed Floating Tooltip for Collapsed Icon Rail */}
+      {railTooltip && (
+        <div
+          className="glass-floating-tooltip"
+          role="tooltip"
+          style={{ top: railTooltip.top, left: railTooltip.left }}
+        >
+          {railTooltip.text}
         </div>
       )}
     </div>

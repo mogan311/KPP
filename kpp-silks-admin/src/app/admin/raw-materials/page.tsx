@@ -309,7 +309,7 @@ export default function RawMaterialsPage() {
       </div>
 
       {/* Live Totals Bar */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 14 }}>
         <div className="kpp-card">
           <small style={{ color: 'var(--muted)', display: 'block' }}>Store In Stock (KG Materials)</small>
           <strong style={{ fontSize: 22, color: 'var(--success)' }}>{formatMeasure(totals.in_stock_kg, 'kg')}</strong>
@@ -499,7 +499,7 @@ export default function RawMaterialsPage() {
             </label>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 14 }}>
             <label className="kpp-label">
               Quantity ({unitType === 'kg' ? 'KG' : 'Units'}) *
               <NumericInput
@@ -546,7 +546,7 @@ export default function RawMaterialsPage() {
             </label>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, alignItems: 'end' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))', gap: 14, alignItems: 'end' }}>
             <label className="kpp-label">
               Supplier (Optional)
               <div style={{ display: 'flex', gap: 6 }}>
@@ -618,7 +618,7 @@ export default function RawMaterialsPage() {
               border: '1px dashed var(--wine)',
               background: '#fdfaf6',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
               gap: 10,
               alignItems: 'end'
             }}

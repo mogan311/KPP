@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Playfair_Display } from 'next/font/google';
 import { StoreProvider } from '@/components/StoreProvider';
 import './globals.css';
@@ -14,6 +14,12 @@ const dmSans = DM_Sans({
   weight: ['400', '500', '600', '700'],
   variable: '--font-dm-sans'
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover'
+};
 
 export const metadata: Metadata = {
   title: 'KPP Silks · Authentic Handloom Sarees & ERP Platform',

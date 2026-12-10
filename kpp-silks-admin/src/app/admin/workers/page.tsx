@@ -682,7 +682,7 @@ export default function WorkersProductionPage() {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
           <div style={{ padding: '12px 14px', borderRadius: 6, background: '#f2fbf5', border: '1px solid #ccebd7' }}>
             <small style={{ color: '#166534', display: 'block', fontWeight: 600 }}>Raw Material In Stock Now (Store)</small>
             <strong style={{ fontSize: 19, color: '#14532d' }}>
@@ -1197,8 +1197,8 @@ export default function WorkersProductionPage() {
                 </div>
               ) : (
                 <form onSubmit={handleAssignSareeSubmit} style={{ display: 'grid', gap: 16 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
-                    <label className="kpp-label" style={{ gridColumn: 'span 2' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 14 }}>
+                    <label className="kpp-label erp-span-2">
                       Saree Name *
                       <input
                         className="kpp-input"
@@ -1386,7 +1386,7 @@ export default function WorkersProductionPage() {
                         </button>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12, marginBottom: 14 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 12, marginBottom: 14 }}>
                         <label className="kpp-label">
                           Sarees Came Inside Now *
                           <NumericInput

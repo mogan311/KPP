@@ -139,7 +139,7 @@ export default function ReportsAndGstPage() {
       {/* Period Summary & Net Profit */}
       {report && (
         <>
-          <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+          <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 16 }}>
             <div className="kpp-card">
               <small style={{ color: 'var(--muted)', fontWeight: 700, textTransform: 'uppercase' }}>Taxable Sales (Excl. GST)</small>
               <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--wine)', margin: '4px 0' }}>
@@ -224,7 +224,7 @@ export default function ReportsAndGstPage() {
         </p>
         {msg && <p style={{ color: 'var(--wine)', fontWeight: 700 }}>{msg}</p>}
 
-        <form onSubmit={handleCreateRule} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10, marginBottom: 18 }}>
+        <form onSubmit={handleCreateRule} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, marginBottom: 18 }}>
           <label className="kpp-label">
             Rule Name *
             <input className="kpp-input" required value={ruleName} onChange={(e) => setRuleName(e.target.value)} placeholder="e.g. Silk Sarees 5% GST" />

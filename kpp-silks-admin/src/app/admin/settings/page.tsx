@@ -122,7 +122,7 @@ export default function SettingsAndAuditPage() {
             </span>
           </div>
 
-          <form onSubmit={handleSaveBusiness} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+          <form onSubmit={handleSaveBusiness} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
             <label className="kpp-label">Legal Name *<input className="kpp-input" required value={biz.legal_name} onChange={(e) => setBiz({ ...biz, legal_name: e.target.value })} /></label>
             <label className="kpp-label">Trade Name *<input className="kpp-input" required value={biz.trade_name} onChange={(e) => setBiz({ ...biz, trade_name: e.target.value })} /></label>
             <label className="kpp-label">GSTIN (15-char) *<input className="kpp-input" minLength={15} maxLength={15} required value={biz.gstin} onChange={(e) => setBiz({ ...biz, gstin: e.target.value.toUpperCase() })} /></label>

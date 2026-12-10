@@ -119,8 +119,8 @@ export default function SiteConsolePage() {
                 {grp.title} ({grp.items.length}/8)
               </h2>
               {grp.items.length < 8 && candidates.length > 0 && (
-                <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-                  <select className="kpp-select" value={grp.addId || candidates[0].id} onChange={(e) => grp.setAddId(e.target.value)}>
+                <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+                  <select className="kpp-select" style={{ flex: '1 1 180px', minWidth: 0 }} value={grp.addId || candidates[0].id} onChange={(e) => grp.setAddId(e.target.value)}>
                     {candidates.map((p) => (
                       <option key={p.id} value={p.id}>#{p.sku} · {p.name}</option>
                     ))}
