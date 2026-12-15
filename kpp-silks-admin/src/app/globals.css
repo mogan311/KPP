@@ -344,7 +344,7 @@ input[type='file'] {
   gap: 10px;
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 50;
   min-width: 0;
 }
 
@@ -386,14 +386,27 @@ input[type='file'] {
 .erp-mobile-logo-badge {
   width: 34px;
   height: 34px;
-  padding: 3px;
-  border-radius: 10px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, rgba(96, 28, 44, 0.96), rgba(40, 10, 18, 0.98));
-  border: 1px solid rgba(242, 204, 128, 0.65);
-  box-shadow: 0 2px 8px rgba(40, 10, 18, 0.24);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transition: transform 0.18s ease;
+}
+
+.erp-mobile-logo-trigger:hover .erp-mobile-logo-badge,
+.erp-mobile-logo-trigger:active .erp-mobile-logo-badge {
+  transform: scale(1.06);
+}
+
+.erp-mobile-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(59, 19, 27, 0.55));
 }
 
 .erp-topbar-right {
@@ -581,25 +594,23 @@ input[type='file'] {
 }
 
 .glass-brand-badge {
-  width: 40px;
-  height: 40px;
-  padding: 4px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, rgba(96, 28, 44, 0.96), rgba(40, 10, 18, 0.98));
-  border: 1px solid rgba(242, 204, 128, 0.65);
-  box-shadow: 0 0 18px rgba(240, 198, 114, 0.28);
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transition: transform 0.18s ease, filter 0.18s ease;
 }
 
 .glass-logo-toggle:hover .glass-brand-badge,
 .glass-logo-toggle:focus-visible .glass-brand-badge {
-  transform: scale(1.06);
-  border-color: rgba(252, 228, 166, 0.95);
-  box-shadow: 0 0 22px rgba(240, 198, 114, 0.48);
+  transform: scale(1.07);
+  filter: drop-shadow(0 0 8px rgba(240, 198, 114, 0.45));
 }
 
 .glass-brand-logo-img {
@@ -607,7 +618,7 @@ input[type='file'] {
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
 }
 
 .glass-logo-tooltip {
@@ -1138,7 +1149,7 @@ input[type='file'] {
   }
   .erp-mobile-rail-dock {
     position: fixed;
-    top: max(8px, env(safe-area-inset-top));
+    top: 58px;
     left: 8px;
     bottom: max(8px, env(safe-area-inset-bottom));
     z-index: 45;
@@ -1150,18 +1161,16 @@ input[type='file'] {
     opacity: 0;
     pointer-events: none;
   }
-  .erp-body {
+  .erp-main {
+    padding: 10px;
     transition: padding-left 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .erp-body.has-mobile-rail {
-    padding-left: 64px;
+  .erp-body.has-mobile-rail .erp-main {
+    padding-left: 70px;
   }
   .erp-topbar {
     height: 52px;
-    padding: 0 10px;
-  }
-  .erp-main {
-    padding: 10px;
+    padding: 0 12px;
   }
   .kpp-card {
     padding: 12px;
@@ -1172,12 +1181,11 @@ input[type='file'] {
   .glass-sidebar.is-collapsed {
     width: 54px;
     padding: 10px 6px;
-    border-radius: 26px;
+    border-radius: 24px;
   }
   .erp-mobile-rail-dock .glass-brand-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
+    width: 34px;
+    height: 34px;
   }
   .erp-mobile-rail-dock .glass-rail-icon-btn {
     width: 36px;

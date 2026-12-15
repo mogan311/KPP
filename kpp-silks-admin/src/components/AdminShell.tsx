@@ -318,6 +318,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     closeOnNavigate: boolean;
     inputRef: React.RefObject<HTMLInputElement | null>;
     logoTooltipText?: string;
+    hideBrandRow?: boolean;
   }) => {
     const {
       collapsed,
@@ -326,7 +327,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       onCenterArrowClick,
       closeOnNavigate,
       inputRef,
-      logoTooltipText
+      logoTooltipText,
+      hideBrandRow
     } = opts;
 
     const handleNavClick = () => {
@@ -364,35 +366,37 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         <div className="glass-sidebar-inner">
           {/* Brand Header */}
-          <div className="glass-brand-row">
-            <button
-              type="button"
-              onClick={() => {
-                setRailTooltip(null);
-                onLogoClick();
-              }}
-              className="glass-logo-toggle"
-              aria-label={logoTooltipText || (collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
-              {...tooltipHandlers(logoTooltipText || 'Expand')}
-            >
-              <span className="glass-brand-badge">
-                <img
-                  src="/kpp-logo.png"
-                  alt="KPP Silks"
-                  className="glass-brand-logo-img"
-                />
-              </span>
+          {!hideBrandRow && (
+            <div className="glass-brand-row">
+              <button
+                type="button"
+                onClick={() => {
+                  setRailTooltip(null);
+                  onLogoClick();
+                }}
+                className="glass-logo-toggle"
+                aria-label={logoTooltipText || (collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
+                {...tooltipHandlers(logoTooltipText || 'Expand')}
+              >
+                <span className="glass-brand-badge">
+                  <img
+                    src="/kpp-logo.png"
+                    alt="KPP Silks"
+                    className="glass-brand-logo-img"
+                  />
+                </span>
+                {!collapsed && (
+                  <span className="glass-logo-tooltip">Collapse</span>
+                )}
+              </button>
               {!collapsed && (
-                <span className="glass-logo-tooltip">Collapse</span>
+                <Link href="/admin" onClick={handleNavClick} className="glass-brand-text">
+                  <span className="glass-brand-name">KPP Silks</span>
+                  <span className="glass-brand-sub">ERP &amp; Loom Workspace</span>
+                </Link>
               )}
-            </button>
-            {!collapsed && (
-              <Link href="/admin" onClick={handleNavClick} className="glass-brand-text">
-                <span className="glass-brand-name">KPP Silks</span>
-                <span className="glass-brand-sub">ERP &amp; Loom Workspace</span>
-              </Link>
-            )}
-          </div>
+            </div>
+          )}
 
           {/* Search Bar (Expanded) / Search Icon (Collapsed) */}
           {collapsed ? (
@@ -780,7 +784,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         })}
       </div>
 
-      {/* Mobile Slim Glass Icon Rail (Appears when clicking KPP Logo in topbar) */}
+      {/* Mobile Slim Glass Icon Rail (Appears smoothly right below topbar when clicking KPP Logo) */}
       <div className={`erp-mobile-rail-dock ${mobileNavStage !== 'rail' ? 'is-hidden' : ''}`}>
         {renderSidebar({
           collapsed: true,
@@ -789,7 +793,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           onCenterArrowClick: () => setMobileNavStage('full'),
           closeOnNavigate: false,
           inputRef: mobileSearchRef,
-          logoTooltipText: 'Close rail'
+          hideBrandRow: true
         })}
       </div>
 
@@ -797,23 +801,24 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className={`erp-body ${mobileNavStage === 'rail' ? 'has-mobile-rail' : ''}`}>
         <header className="erp-topbar">
           <div className="erp-topbar-left">
-            {/* Mobile Only: Only KPP Silks Logo (Hidden while slim rail already displays it) */}
-            {mobileNavStage === 'closed' && (
-              <button
-                type="button"
-                className="erp-mobile-logo-trigger"
-                onClick={() => setMobileNavStage('rail')}
-                aria-label="Open side navigation rail"
-              >
-                <span className="erp-mobile-logo-badge">
-                  <img
-                    src="/kpp-logo.png"
-                    alt="KPP Silks"
-                    className="glass-brand-logo-img"
-                  />
-                </span>
-              </button>
-            )}
+            {/* Mobile Only: Pure borderless KPP Silks Logo anchored in top-left */}
+            <button
+              type="button"
+              className="erp-mobile-logo-trigger"
+              onClick={() =>
+                setMobileNavStage((prev) => (prev === 'rail' ? 'closed' : 'rail'))
+              }
+              aria-label={mobileNavStage === 'rail' ? 'Close side navigation rail' : 'Open side navigation rail'}
+              aria-expanded={mobileNavStage !== 'closed'}
+            >
+              <span className="erp-mobile-logo-badge">
+                <img
+                  src="/kpp-logo.png"
+                  alt="KPP Silks"
+                  className="erp-mobile-logo-img"
+                />
+              </span>
+            </button>
             <div className="erp-topbar-title">
               <BarChart3 size={16} className="hide-mobile" style={{ flex: 'none' }} />
               <span className="hide-mobile">KPP Silks &middot; {activeNavLabel}</span>
