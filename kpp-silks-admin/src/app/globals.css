@@ -361,7 +361,7 @@ input[type='file'] {
   align-items: center;
   gap: 7px;
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--wine);
 }
@@ -370,6 +370,30 @@ input[type='file'] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.erp-mobile-logo-trigger {
+  display: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.erp-mobile-logo-badge {
+  width: 34px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(96, 28, 44, 0.96), rgba(40, 10, 18, 0.98));
+  border: 1px solid rgba(242, 204, 128, 0.65);
+  box-shadow: 0 2px 8px rgba(40, 10, 18, 0.24);
 }
 
 .erp-topbar-right {
@@ -500,6 +524,35 @@ input[type='file'] {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+}
+
+/* Center-length Arrow Handle (> / <) along right edge of glass sidebar */
+.glass-center-arrow {
+  position: absolute;
+  top: 50%;
+  right: -13px;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 24px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 204, 128, 0.62);
+  background: linear-gradient(180deg, rgba(72, 22, 35, 0.96), rgba(38, 10, 18, 0.98));
+  color: #f6d586;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(24, 5, 10, 0.48);
+  transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.glass-center-arrow:hover,
+.glass-center-arrow:focus-visible {
+  transform: translateY(-50%) scale(1.08);
+  border-color: rgba(252, 228, 166, 0.96);
+  color: #fffdf7;
+  outline: none;
 }
 
 /* Brand Header & Click-to-Expand Logo Symbol */
@@ -1056,7 +1109,8 @@ input[type='file'] {
   backdrop-filter: blur(10px);
 }
 
-.erp-mobile-only-btn {
+.erp-mobile-only-btn,
+.erp-mobile-only-text {
   display: none;
 }
 
@@ -1071,8 +1125,16 @@ input[type='file'] {
     display: none !important;
   }
   .mobile-menu-trigger,
-  .erp-mobile-only-btn {
+  .erp-mobile-only-btn,
+  .erp-mobile-logo-trigger {
     display: inline-flex !important;
+  }
+  .erp-mobile-only-text {
+    display: block !important;
+  }
+  .erp-topbar-title {
+    font-size: 15px;
+    font-weight: 700;
   }
   .erp-mobile-rail-dock {
     position: fixed;

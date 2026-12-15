@@ -9,6 +9,8 @@ import {
   Boxes,
   CalendarCheck,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronsUpDown,
   ChevronUp,
   ExternalLink,
@@ -18,11 +20,8 @@ import {
   Layers,
   LayoutDashboard,
   LogOut,
-  Menu,
   Moon,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   Receipt,
   Search,
   Settings,
@@ -68,9 +67,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { auth, refreshAuth, signOut } = useStore();
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileNavStage, setMobileNavStage] = useState<'closed' | 'rail' | 'full'>('closed');
   const [desktopCollapsed, setDesktopCollapsed] = useState(false);
-  const [mobileRailHidden, setMobileRailHidden] = useState(false);
   const [nightMode, setNightMode] = useState(false);
   const [toolQuery, setToolQuery] = useState('');
   const [opsGroupOpen, setOpsGroupOpen] = useState(true);
@@ -91,8 +89,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     try {
       const savedCollapse = localStorage.getItem('kpp-erp-sidebar-collapsed');
       if (savedCollapse === '1') setDesktopCollapsed(true);
-      const savedMobileHide = localStorage.getItem('kpp-erp-mobile-rail-hidden');
-      if (savedMobileHide === '1') setMobileRailHidden(true);
       const savedNight = localStorage.getItem('kpp-erp-night-mode');
       if (savedNight === '1') setNightMode(true);
     } catch {
@@ -102,26 +98,26 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setRailTooltip(null);
-  }, [pathname, desktopCollapsed, sidebarOpen]);
+  }, [pathname, desktopCollapsed, mobileNavStage]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (window.innerWidth <= 768) {
-          setSidebarOpen(true);
+          setMobileNavStage('full');
           setTimeout(() => mobileSearchRef.current?.focus(), 60);
         } else {
           setDesktopCollapsed(false);
           setTimeout(() => desktopSearchRef.current?.focus(), 60);
         }
-      } else if (e.key === 'Escape' && sidebarOpen) {
-        setSidebarOpen(false);
+      } else if (e.key === 'Escape' && mobileNavStage !== 'closed') {
+        setMobileNavStage(mobileNavStage === 'full' ? 'rail' : 'closed');
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [sidebarOpen]);
+  }, [mobileNavStage]);
 
   useEffect(() => {
     if (!auth.authenticated || !auth.adminMember) return;
@@ -164,19 +160,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       const next = !prev;
       try {
         localStorage.setItem('kpp-erp-sidebar-collapsed', next ? '1' : '0');
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
-
-  const toggleMobileRailHidden = () => {
-    setRailTooltip(null);
-    setMobileRailHidden((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem('kpp-erp-mobile-rail-hidden', next ? '1' : '0');
       } catch {
         // ignore
       }
@@ -329,16 +312,27 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const renderSidebar = (opts: {
     collapsed: boolean;
-    onToggleCollapse: () => void;
+    onLogoClick: () => void;
+    onExpandFromRail: () => void;
+    onCenterArrowClick: () => void;
     closeOnNavigate: boolean;
     inputRef: React.RefObject<HTMLInputElement | null>;
+    logoTooltipText?: string;
   }) => {
-    const { collapsed, onToggleCollapse, closeOnNavigate, inputRef } = opts;
+    const {
+      collapsed,
+      onLogoClick,
+      onExpandFromRail,
+      onCenterArrowClick,
+      closeOnNavigate,
+      inputRef,
+      logoTooltipText
+    } = opts;
 
     const handleNavClick = () => {
       setRailTooltip(null);
       if (closeOnNavigate) {
-        setSidebarOpen(false);
+        setMobileNavStage('closed');
       }
     };
 
@@ -354,19 +348,32 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
     return (
       <aside className={`glass-sidebar ${collapsed ? 'is-collapsed' : ''}`} aria-label="KPP ERP Navigation">
+        {/* Center-Length Arrow Mark (> / <) to expand full sidebar or collapse back to rail */}
+        <button
+          type="button"
+          className="glass-center-arrow"
+          onClick={() => {
+            setRailTooltip(null);
+            onCenterArrowClick();
+          }}
+          aria-label={collapsed ? 'Expand full sidebar' : 'Collapse sidebar to slim rail'}
+          {...tooltipHandlers('Expand full menu')}
+        >
+          {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+        </button>
+
         <div className="glass-sidebar-inner">
-          {/* Brand Header (Logo symbol toggles Expand / Collapse) */}
+          {/* Brand Header */}
           <div className="glass-brand-row">
             <button
               type="button"
               onClick={() => {
                 setRailTooltip(null);
-                onToggleCollapse();
+                onLogoClick();
               }}
               className="glass-logo-toggle"
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              aria-expanded={!collapsed}
-              {...tooltipHandlers('Expand')}
+              aria-label={logoTooltipText || (collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
+              {...tooltipHandlers(logoTooltipText || 'Expand')}
             >
               <span className="glass-brand-badge">
                 <img
@@ -394,7 +401,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               className="glass-rail-icon-btn"
               onClick={() => {
                 setRailTooltip(null);
-                onToggleCollapse();
+                onExpandFromRail();
                 setTimeout(() => inputRef.current?.focus(), 90);
               }}
               aria-label="Search tools"
@@ -664,7 +671,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   className="glass-rail-icon-btn"
                   onClick={() => {
                     setRailTooltip(null);
-                    onToggleCollapse();
+                    onExpandFromRail();
                     setProfileMenuOpen(true);
                   }}
                   aria-label="Staff account menu"
@@ -765,69 +772,52 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="erp-desktop-sidebar-wrap hide-mobile">
         {renderSidebar({
           collapsed: desktopCollapsed,
-          onToggleCollapse: toggleDesktopCollapsed,
+          onLogoClick: toggleDesktopCollapsed,
+          onExpandFromRail: () => setDesktopCollapsed(false),
+          onCenterArrowClick: toggleDesktopCollapsed,
           closeOnNavigate: false,
           inputRef: desktopSearchRef
         })}
       </div>
 
-      {/* Mobile Persistent Docked Slim Glass Icon Rail (Non-blocking beside page) */}
-      <div className={`erp-mobile-rail-dock ${mobileRailHidden || sidebarOpen ? 'is-hidden' : ''}`}>
+      {/* Mobile Slim Glass Icon Rail (Appears when clicking KPP Logo in topbar) */}
+      <div className={`erp-mobile-rail-dock ${mobileNavStage !== 'rail' ? 'is-hidden' : ''}`}>
         {renderSidebar({
           collapsed: true,
-          onToggleCollapse: () => setSidebarOpen(true),
+          onLogoClick: () => setMobileNavStage('closed'),
+          onExpandFromRail: () => setMobileNavStage('full'),
+          onCenterArrowClick: () => setMobileNavStage('full'),
           closeOnNavigate: false,
-          inputRef: mobileSearchRef
+          inputRef: mobileSearchRef,
+          logoTooltipText: 'Close rail'
         })}
       </div>
 
       {/* Main Content Area */}
-      <div className={`erp-body ${mobileRailHidden ? '' : 'has-mobile-rail'}`}>
+      <div className={`erp-body ${mobileNavStage === 'rail' ? 'has-mobile-rail' : ''}`}>
         <header className="erp-topbar">
           <div className="erp-topbar-left">
-            <button
-              type="button"
-              className="erp-mobile-only-btn"
-              onClick={toggleMobileRailHidden}
-              aria-label={mobileRailHidden ? 'Show slim icon rail' : 'Hide slim icon rail'}
-              title={mobileRailHidden ? 'Show slim icon rail' : 'Hide slim icon rail'}
-              style={{
-                background: 'var(--surface-alt)',
-                border: '1px solid var(--line)',
-                borderRadius: 8,
-                padding: 7,
-                cursor: 'pointer',
-                color: 'var(--wine)',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flex: 'none'
-              }}
-            >
-              {mobileRailHidden ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-            </button>
-            <button
-              type="button"
-              className="erp-mobile-only-btn"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open full glass menu"
-              title="Open full menu"
-              style={{
-                background: 'var(--surface-alt)',
-                border: '1px solid var(--line)',
-                borderRadius: 8,
-                padding: 7,
-                cursor: 'pointer',
-                color: 'var(--wine)',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flex: 'none'
-              }}
-            >
-              <Menu size={17} />
-            </button>
+            {/* Mobile Only: Only KPP Silks Logo (Hidden while slim rail already displays it) */}
+            {mobileNavStage === 'closed' && (
+              <button
+                type="button"
+                className="erp-mobile-logo-trigger"
+                onClick={() => setMobileNavStage('rail')}
+                aria-label="Open side navigation rail"
+              >
+                <span className="erp-mobile-logo-badge">
+                  <img
+                    src="/kpp-logo.png"
+                    alt="KPP Silks"
+                    className="glass-brand-logo-img"
+                  />
+                </span>
+              </button>
+            )}
             <div className="erp-topbar-title">
-              <BarChart3 size={16} style={{ flex: 'none' }} />
-              <span>KPP Silks &middot; {activeNavLabel}</span>
+              <BarChart3 size={16} className="hide-mobile" style={{ flex: 'none' }} />
+              <span className="hide-mobile">KPP Silks &middot; {activeNavLabel}</span>
+              <span className="erp-mobile-only-text">{activeNavLabel}</span>
             </div>
           </div>
 
@@ -850,14 +840,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <main className="erp-main">{children}</main>
       </div>
 
-      {/* Mobile Expanded Floating Glass Drawer Overlay */}
-      {sidebarOpen && (
+      {/* Mobile Expanded Full Glass Drawer Overlay (Appears when clicking center arrow > on slim rail) */}
+      {mobileNavStage === 'full' && (
         <div className="erp-mobile-overlay">
-          <div className="erp-mobile-scrim" onClick={() => setSidebarOpen(false)} />
+          <div className="erp-mobile-scrim" onClick={() => setMobileNavStage('closed')} />
           <div className="erp-mobile-dock">
             {renderSidebar({
               collapsed: false,
-              onToggleCollapse: () => setSidebarOpen(false),
+              onLogoClick: () => setMobileNavStage('rail'),
+              onExpandFromRail: () => setMobileNavStage('full'),
+              onCenterArrowClick: () => setMobileNavStage('rail'),
               closeOnNavigate: true,
               inputRef: mobileSearchRef
             })}
@@ -865,7 +857,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             className="erp-mobile-close-chip"
-            onClick={() => setSidebarOpen(false)}
+            onClick={() => setMobileNavStage('closed')}
             aria-label="Close navigation drawer"
           >
             <X size={16} />
